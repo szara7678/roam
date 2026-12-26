@@ -1,0 +1,35 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#101f2b">
+<title>ROAM 서울 v0.3 · 로봇 시뮬레이터</title>
+<style>/*STYLE*/</style></head><body>
+<canvas id="field"></canvas><canvas id="plan" hidden></canvas>
+<header>
+ <div class="glass brand"><span class="word"><svg viewBox="0 0 38 32" fill="none"><path d="M2 27 14 5H33L28 14H19L12 27Z" fill="currentColor"/><path d="M18 25 22 18H29L35 27H20Z" fill="currentColor"/></svg>ROAM</span><button id="places" title="서울 전역 · 장소 이동"><i data-i="pin"></i><span id="place">광화문광장</span><i data-i="chevron"></i></button></div>
+ <nav class="glass" id="modes"><button data-type="walk"><i data-i="walk"></i>도보</button><button data-type="bike"><i data-i="bike"></i>자전거</button><button data-type="rover" class="on"><i data-i="rover"></i>로버</button><button data-type="humanoid"><i data-i="bot"></i>휴머노이드</button></nav>
+ <div class="glass tools"><button id="camera" title="카메라 전환 (C)" aria-label="시점 전환"><i data-i="camera"></i><span>3인칭</span></button><button id="light" data-tab="light" title="빛과 날씨" aria-label="빛과 날씨"><i data-i="day"></i></button><button id="pause" title="일시정지 (P)" aria-label="일시정지"><i data-i="pause"></i></button><button id="help" title="사용 방법" aria-label="사용 방법"><i data-i="help"></i></button></div>
+</header>
+<div id="banner"></div><button id="pin" hidden></button>
+<div id="rail" class="glass">
+ <button data-tab="nav"><i data-i="target"></i>목적지</button>
+ <button data-tab="place"><i data-i="box"></i>배치</button>
+ <button data-tab="data"><i data-i="record"></i>기록</button>
+ <button data-tab="crop"><i data-i="crop"></i>지도 추출</button>
+ <button data-tab="lab"><i data-i="lab"></i>테스트</button>
+</div>
+<section id="panel" class="glass" hidden></section>
+<div id="recording" hidden></div>
+<div id="mini" class="glass"><canvas id="map" width="520" height="376" title="클릭하여 지도 확대"></canvas>
+<div id="miniTools"><button id="expand" title="전체 지도" aria-label="전체 지도"><i data-i="expand"></i></button><button id="plus" aria-label="확대">+</button><button id="minus" aria-label="축소">−</button></div>
+<div id="coord"></div></div>
+<a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+<footer class="glass" id="tips"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동</span><span><i data-i="mouse"></i> 드래그로 시점 회전</span><button id="changeCity"><i data-i="map"></i>서울 전역</button></footer>
+<div id="tele" class="glass">
+<div class="row"><span id="status">수동 주행</span><i data-i="activity"></i></div><div class="speed"><b id="speed">0.0</b> m/s</div>
+<div class="meter"><div id="meter"></div></div>
+<div class="row values"><span>거리 <b id="dist">0 m</b></span><span>충돌 <b id="hits">0</b></span></div><div id="profile"><div class="row"><b id="surface">광장</b><strong id="slope">0%</strong></div><div class="row"><span>추정 고도</span><b id="alt">30.7 m</b></div></div></div>
+<button id="brake" hidden><i data-i="stop"></i> 정지</button>
+<div id="stick"><div id="nub"></div></div><button id="gas" class="glass"><i data-i="fast"></i>가속</button>
+<div id="toast" hidden></div>
+<div id="loader"><span class="word">ROAM</span><div id="loadmsg">서울 지도를 불러오는 중</div><progress></progress></div>
+<input type="file" accept=".json,application/json" id="import" hidden>
+<script>/*APP*/</script></body></html>

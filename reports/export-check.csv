@@ -1,0 +1,31 @@
+﻿id,district,ref,centerX,centerZ,width,depth,minZ,maxZ,maxGridErrorM,triangles,invalid,staticCollisions,staticVisuals,libsdformat12,OpenUSD26_11,validators,curbBoxes,clippedCurbPieces,curbOpenings,folder
+district01,강남구,강남역,4540,8270,80,80,18.932049,24.674051,0.00000049,128,0,57,60,pass,pass,30,53,1,1,Districts/district01
+district02,강동구,천호역,12960,3780,80,80,17.121237,19.033598,0.00000050,128,0,2,5,pass,pass,30,0,0,0,Districts/district02
+district03,강북구,수유역,4330,-7270,80,80,33.25,33.737644,0.00000050,128,0,34,37,pass,pass,30,29,1,0,Districts/district03
+district04,강서구,마곡나루역,-13150,640,80,80,6.840585,7.839828,0.00000049,128,0,32,36,pass,pass,30,28,1,3,Districts/district04
+district05,관악구,서울대입구역,-2160,10140,80,80,34.663219,36.832195,0.00000050,128,0,28,31,pass,pass,30,24,1,1,Districts/district05
+district06,광진구,건대입구역,8290,3550,80,80,14.444628,15.743746,0.00000049,128,0,26,29,pass,pass,30,20,0,1,Districts/district06
+district07,구로구,신도림역,-7560,7100,80,80,9.419352,9.734365,0.00000050,128,0,3,5,pass,pass,30,0,0,0,Districts/district07
+district08,금천구,금천구청역,-7360,12960,80,80,10.302081,12.869642,0.00000049,128,0,2,4,pass,pass,30,0,0,0,Districts/district08
+district09,노원구,노원역,7380,-9120,80,80,24.831264,25.232395,0.00000050,128,0,9,14,pass,pass,30,5,0,1,Districts/district09
+district10,도봉구,창동역,6260,-8800,80,80,24.855345,26.270391,0.00000049,128,0,27,29,pass,pass,30,22,3,0,Districts/district10
+district11,동대문구,청량리역,6200,-910,80,80,20.299955,24.815607,0.00000050,128,0,2,6,pass,pass,30,0,0,0,Districts/district11
+district12,동작구,사당역,400,10620,80,80,18.485035,22.119957,0.00000050,128,0,1,5,pass,pass,30,0,0,0,Districts/district12
+district13,마포구,홍대입구역,-4510,1580,80,80,13.97613,18.200916,0.00000049,128,0,24,29,pass,pass,30,17,3,0,Districts/district13
+district14,서대문구,신촌역,-3050,1360,80,80,32.432503,36.135597,0.00000050,128,0,3,6,pass,pass,30,0,0,0,Districts/district14
+district15,서초구,고속터미널역,2460,7490,80,80,11.013582,12.469913,0.00000049,128,0,4,7,pass,pass,30,0,0,0,Districts/district15
+district16,성동구,성수역,7080,3100,80,80,13.950518,14.25,0.00000044,128,0,33,36,pass,pass,30,27,1,0,Districts/district16
+district17,성북구,성신여대입구역,3480,-2370,80,80,35.392334,40.295773,0.00000049,128,0,4,7,pass,pass,30,0,0,0,Districts/district17
+district18,송파구,잠실역,10920,6610,80,80,12.651031,14.149409,0.00000050,128,0,1,4,pass,pass,30,0,0,0,Districts/district18
+district19,양천구,오목교역,-8990,5300,80,80,8.434072,9.298384,0.00000049,128,0,7,9,pass,pass,30,0,0,0,Districts/district19
+district20,영등포구,여의도역,-4630,5590,80,80,13.318327,15.239198,0.00000048,128,0,2,4,pass,pass,30,0,0,0,Districts/district20
+district21,용산구,용산역,-1100,4670,80,80,12.716556,13.64306,0.00000048,128,0,2,3,pass,pass,30,0,0,0,Districts/district21
+district22,은평구,연신내역,-4930,-5160,80,80,28.227972,29.609463,0.00000048,128,0,37,41,pass,pass,30,34,2,2,Districts/district22
+district23,종로구,광화문광장,10,-10,80,80,30.21174,31.173868,0.00000050,128,0,11,16,pass,pass,30,8,2,4,Districts/district23
+district24,중구,시청역,50,780,80,80,31.045378,32.116867,0.00000048,128,0,33,38,pass,pass,30,31,2,2,Districts/district24
+district25,중랑구,상봉역,9590,-2660,80,80,20.598749,23.143089,0.00000049,128,0,33,35,pass,pass,30,27,2,0,Districts/district25
+Seoul_Center,종로구,광화문광장,0,0,1000,1240,26.203096,44.390358,0.00000050,24800,0,794,800,pass,pass,30,404,0,6,Seoul_Center
+Gangnam,강남구,강남역,4540,8270,240,240,16.672871,35.414078,0.00000050,1152,0,300,304,pass,pass,30,290,3,1,Gangnam
+Namsan,남산,산지,930,2450,200,200,182.254486,260.73407,0.00000050,800,0,5,9,pass,pass,30,0,0,0,Namsan
+Han_River,한강,한강과 물가,-2500,4620,360,360,3,13.575209,0.00000050,2592,0,2,5,pass,pass,30,0,0,0,Han_River
+Logistics_Lab,실습장,가상 물류 창고,0,0,50,44,0,0,,0,0,29,34,pass,pass,30,0,0,0,Logistics_Lab

@@ -1,0 +1,9 @@
+{
+  "matched": 218952,
+  "reference": 950497,
+  "coverage_percent": 23.036,
+  "median_abs_error_mm": 106.0,
+  "p90_abs_error_mm": 725.0,
+  "mean_abs_error_mm": 351.35,
+  "below_10_percent_relative": 88.76
+}

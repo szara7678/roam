@@ -1,0 +1,46 @@
+{
+  "frame": "X = east, Y = -south, Z = up - floor, metres",
+  "floor_m": 0.0,
+  "floor_source": "explicit",
+  "input_origin": null,
+  "depth_frames": 24,
+  "used_frames": 24,
+  "samples": 49878,
+  "excluded_samples": 0,
+  "excluded_ids": [],
+  "class_ids": {},
+  "samples_by_id": {
+    "255": 49878
+  },
+  "voxel_m": 0.05,
+  "vertices": 21432,
+  "vertices_by_id": {
+    "255": 21432
+  },
+  "pixel_stride": 2,
+  "optical_depth_max_m": 12.0,
+  "obstacle_band_m": [
+    0.12,
+    1.9
+  ],
+  "resolution_m": 0.1,
+  "map_origin_xy_m": [
+    -13.9,
+    -13.600000000000001
+  ],
+  "map_size_wh": [
+    277,
+    119
+  ],
+  "occupied_cells": 1020,
+  "free_cells": 7728,
+  "unknown_cells": 24215,
+  "obstacle_boxes": 640,
+  "input_license": null,
+  "input_elevation_notice": null,
+  "notes": [
+    "Static single-floor approximation. Unknown cells are unobserved, not certified free.",
+    "Unlabelled frames use class 255. Moving objects in those frames cannot be filtered.",
+    "No class dictionary. Only numeric exclusions apply."
+  ]
+}

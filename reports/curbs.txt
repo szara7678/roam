@@ -1,0 +1,10 @@
+PASS: curb taper, openings, occupancy, SDF and USDA.
+District start patches with curbs: 24 / 25 boxes: 32600
+rover crossing 47.025 m, contacts 0
+rover kerb 14.667 m, contacts 1
+humanoid crossing 47.030 m, contacts 0
+humanoid kerb 14.867 m, contacts 1
+walk crossing 47.020 m, contacts 0
+walk kerb 14.897 m, contacts 1
+bike crossing 47.008 m, contacts 0
+bike kerb 14.577 m, contacts 1

@@ -1,0 +1,782 @@
+[
+  {
+    "course": "동상 앞 이동",
+    "seed": 890,
+    "crowd": 14,
+    "status": "success",
+    "mode": "rover",
+    "scene": "seoul",
+    "task": "navigation",
+    "policy": "P",
+    "start": {
+      "x": 7,
+      "y": 30.736686515808106,
+      "z": -15,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 3,
+      "z": -38
+    },
+    "duration": 6,
+    "distance": 22.7332,
+    "collisions": 0,
+    "closestRay": 1.8343,
+    "reroutes": 0,
+    "goalError": 0.6132
+  },
+  {
+    "course": "동상 앞 이동",
+    "seed": 890,
+    "crowd": 14,
+    "status": "success",
+    "mode": "rover",
+    "scene": "seoul",
+    "task": "navigation",
+    "policy": "ROAM-BC",
+    "start": {
+      "x": 7,
+      "y": 30.736686515808106,
+      "z": -15,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 3,
+      "z": -38
+    },
+    "duration": 6.1,
+    "distance": 22.6594,
+    "collisions": 0,
+    "closestRay": 1.905,
+    "reroutes": 0,
+    "goalError": 0.6889
+  },
+  {
+    "course": "동상 우회",
+    "seed": 890,
+    "crowd": 14,
+    "status": "success",
+    "mode": "rover",
+    "scene": "seoul",
+    "task": "navigation",
+    "policy": "P",
+    "start": {
+      "x": 7,
+      "y": 30.736686515808106,
+      "z": -15,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 0,
+      "z": -78
+    },
+    "duration": 16.6,
+    "distance": 65.0734,
+    "collisions": 0,
+    "closestRay": 1.3619,
+    "reroutes": 0,
+    "goalError": 0.6848
+  },
+  {
+    "course": "동상 우회",
+    "seed": 890,
+    "crowd": 14,
+    "status": "success",
+    "mode": "rover",
+    "scene": "seoul",
+    "task": "navigation",
+    "policy": "ROAM-BC",
+    "start": {
+      "x": 7,
+      "y": 30.736686515808106,
+      "z": -15,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 0,
+      "z": -78
+    },
+    "duration": 16.9,
+    "distance": 65.0581,
+    "collisions": 0,
+    "closestRay": 1.2783,
+    "reroutes": 0,
+    "goalError": 0.6891
+  },
+  {
+    "course": "광장 배송",
+    "seed": 890,
+    "crowd": 14,
+    "status": "success",
+    "mode": "rover",
+    "scene": "seoul",
+    "task": "delivery",
+    "policy": "P",
+    "start": {
+      "x": 7,
+      "y": 30.736686515808106,
+      "z": -15,
+      "yaw": 0
+    },
+    "goal": {
+      "x": -6,
+      "z": -65
+    },
+    "duration": 13.6,
+    "distance": 53.2945,
+    "collisions": 0,
+    "closestRay": 1.1189,
+    "reroutes": 0,
+    "goalError": 0.6623
+  },
+  {
+    "course": "광장 배송",
+    "seed": 890,
+    "crowd": 14,
+    "status": "success",
+    "mode": "rover",
+    "scene": "seoul",
+    "task": "delivery",
+    "policy": "ROAM-BC",
+    "start": {
+      "x": 7,
+      "y": 30.736686515808106,
+      "z": -15,
+      "yaw": 0
+    },
+    "goal": {
+      "x": -6,
+      "z": -65
+    },
+    "duration": 14,
+    "distance": 53.2808,
+    "collisions": 0,
+    "closestRay": 1.204,
+    "reroutes": 0,
+    "goalError": 0.6834
+  },
+  {
+    "course": "실습장 배송",
+    "seed": 890,
+    "crowd": 4,
+    "status": "success",
+    "mode": "rover",
+    "scene": "factory",
+    "task": "delivery",
+    "policy": "P",
+    "start": {
+      "x": 0,
+      "y": 0,
+      "z": 14,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 5,
+      "z": -16
+    },
+    "duration": 15.2,
+    "distance": 37.3835,
+    "collisions": 0,
+    "closestRay": 2.621,
+    "reroutes": 0,
+    "goalError": 0.682
+  },
+  {
+    "course": "실습장 배송",
+    "seed": 890,
+    "crowd": 4,
+    "status": "success",
+    "mode": "rover",
+    "scene": "factory",
+    "task": "delivery",
+    "policy": "ROAM-BC",
+    "start": {
+      "x": 0,
+      "y": 0,
+      "z": 14,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 5,
+      "z": -16
+    },
+    "duration": 15.4,
+    "distance": 37.4282,
+    "collisions": 0,
+    "closestRay": 2.6692,
+    "reroutes": 0,
+    "goalError": 0.6631
+  },
+  {
+    "course": "방호벽 추가",
+    "seed": 890,
+    "crowd": 0,
+    "status": "success",
+    "mode": "rover",
+    "scene": "factory",
+    "task": "navigation",
+    "policy": "P",
+    "start": {
+      "x": 0,
+      "y": 0,
+      "z": 14,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 0,
+      "z": -16
+    },
+    "duration": 11.3,
+    "distance": 29.9483,
+    "collisions": 0,
+    "closestRay": 1.2167,
+    "reroutes": 1,
+    "goalError": 0.7043
+  },
+  {
+    "course": "방호벽 추가",
+    "seed": 890,
+    "crowd": 0,
+    "status": "success",
+    "mode": "rover",
+    "scene": "factory",
+    "task": "navigation",
+    "policy": "ROAM-BC",
+    "start": {
+      "x": 0,
+      "y": 0,
+      "z": 14,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 0,
+      "z": -16
+    },
+    "duration": 11.6,
+    "distance": 30.0289,
+    "collisions": 0,
+    "closestRay": 1.2576,
+    "reroutes": 1,
+    "goalError": 0.6347
+  },
+  {
+    "course": "동상 앞 이동",
+    "seed": 891,
+    "crowd": 14,
+    "status": "success",
+    "mode": "rover",
+    "scene": "seoul",
+    "task": "navigation",
+    "policy": "P",
+    "start": {
+      "x": 7,
+      "y": 30.736686515808106,
+      "z": -15,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 3,
+      "z": -38
+    },
+    "duration": 6,
+    "distance": 22.7332,
+    "collisions": 0,
+    "closestRay": 2.1827,
+    "reroutes": 0,
+    "goalError": 0.6132
+  },
+  {
+    "course": "동상 앞 이동",
+    "seed": 891,
+    "crowd": 14,
+    "status": "success",
+    "mode": "rover",
+    "scene": "seoul",
+    "task": "navigation",
+    "policy": "ROAM-BC",
+    "start": {
+      "x": 7,
+      "y": 30.736686515808106,
+      "z": -15,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 3,
+      "z": -38
+    },
+    "duration": 6.1,
+    "distance": 22.6609,
+    "collisions": 0,
+    "closestRay": 2.1172,
+    "reroutes": 0,
+    "goalError": 0.6874
+  },
+  {
+    "course": "동상 우회",
+    "seed": 891,
+    "crowd": 14,
+    "status": "success",
+    "mode": "rover",
+    "scene": "seoul",
+    "task": "navigation",
+    "policy": "P",
+    "start": {
+      "x": 7,
+      "y": 30.736686515808106,
+      "z": -15,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 0,
+      "z": -78
+    },
+    "duration": 28,
+    "distance": 101.993,
+    "collisions": 0,
+    "closestRay": 1.3863,
+    "reroutes": 1,
+    "goalError": 0.6707
+  },
+  {
+    "course": "동상 우회",
+    "seed": 891,
+    "crowd": 14,
+    "status": "success",
+    "mode": "rover",
+    "scene": "seoul",
+    "task": "navigation",
+    "policy": "ROAM-BC",
+    "start": {
+      "x": 7,
+      "y": 30.736686515808106,
+      "z": -15,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 0,
+      "z": -78
+    },
+    "duration": 20.9,
+    "distance": 69.7641,
+    "collisions": 0,
+    "closestRay": 1.4269,
+    "reroutes": 3,
+    "goalError": 0.6639
+  },
+  {
+    "course": "광장 배송",
+    "seed": 891,
+    "crowd": 14,
+    "status": "success",
+    "mode": "rover",
+    "scene": "seoul",
+    "task": "delivery",
+    "policy": "P",
+    "start": {
+      "x": 7,
+      "y": 30.736686515808106,
+      "z": -15,
+      "yaw": 0
+    },
+    "goal": {
+      "x": -6,
+      "z": -65
+    },
+    "duration": 13.6,
+    "distance": 53.2945,
+    "collisions": 0,
+    "closestRay": 2.3607,
+    "reroutes": 0,
+    "goalError": 0.6623
+  },
+  {
+    "course": "광장 배송",
+    "seed": 891,
+    "crowd": 14,
+    "status": "success",
+    "mode": "rover",
+    "scene": "seoul",
+    "task": "delivery",
+    "policy": "ROAM-BC",
+    "start": {
+      "x": 7,
+      "y": 30.736686515808106,
+      "z": -15,
+      "yaw": 0
+    },
+    "goal": {
+      "x": -6,
+      "z": -65
+    },
+    "duration": 14,
+    "distance": 53.2856,
+    "collisions": 0,
+    "closestRay": 2.5889,
+    "reroutes": 0,
+    "goalError": 0.6783
+  },
+  {
+    "course": "실습장 배송",
+    "seed": 891,
+    "crowd": 4,
+    "status": "success",
+    "mode": "rover",
+    "scene": "factory",
+    "task": "delivery",
+    "policy": "P",
+    "start": {
+      "x": 0,
+      "y": 0,
+      "z": 14,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 5,
+      "z": -16
+    },
+    "duration": 15.2,
+    "distance": 37.3835,
+    "collisions": 0,
+    "closestRay": 1.4456,
+    "reroutes": 0,
+    "goalError": 0.682
+  },
+  {
+    "course": "실습장 배송",
+    "seed": 891,
+    "crowd": 4,
+    "status": "success",
+    "mode": "rover",
+    "scene": "factory",
+    "task": "delivery",
+    "policy": "ROAM-BC",
+    "start": {
+      "x": 0,
+      "y": 0,
+      "z": 14,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 5,
+      "z": -16
+    },
+    "duration": 15.4,
+    "distance": 37.4327,
+    "collisions": 0,
+    "closestRay": 1.4678,
+    "reroutes": 0,
+    "goalError": 0.6585
+  },
+  {
+    "course": "방호벽 추가",
+    "seed": 891,
+    "crowd": 0,
+    "status": "success",
+    "mode": "rover",
+    "scene": "factory",
+    "task": "navigation",
+    "policy": "P",
+    "start": {
+      "x": 0,
+      "y": 0,
+      "z": 14,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 0,
+      "z": -16
+    },
+    "duration": 11.3,
+    "distance": 29.9483,
+    "collisions": 0,
+    "closestRay": 1.2167,
+    "reroutes": 1,
+    "goalError": 0.7043
+  },
+  {
+    "course": "방호벽 추가",
+    "seed": 891,
+    "crowd": 0,
+    "status": "success",
+    "mode": "rover",
+    "scene": "factory",
+    "task": "navigation",
+    "policy": "ROAM-BC",
+    "start": {
+      "x": 0,
+      "y": 0,
+      "z": 14,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 0,
+      "z": -16
+    },
+    "duration": 11.6,
+    "distance": 30.0289,
+    "collisions": 0,
+    "closestRay": 1.2576,
+    "reroutes": 1,
+    "goalError": 0.6347
+  },
+  {
+    "course": "동상 앞 이동",
+    "seed": 892,
+    "crowd": 14,
+    "status": "success",
+    "mode": "rover",
+    "scene": "seoul",
+    "task": "navigation",
+    "policy": "P",
+    "start": {
+      "x": 7,
+      "y": 30.736686515808106,
+      "z": -15,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 3,
+      "z": -38
+    },
+    "duration": 6,
+    "distance": 22.7332,
+    "collisions": 0,
+    "closestRay": 2.5233,
+    "reroutes": 0,
+    "goalError": 0.6132
+  },
+  {
+    "course": "동상 앞 이동",
+    "seed": 892,
+    "crowd": 14,
+    "status": "success",
+    "mode": "rover",
+    "scene": "seoul",
+    "task": "navigation",
+    "policy": "ROAM-BC",
+    "start": {
+      "x": 7,
+      "y": 30.736686515808106,
+      "z": -15,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 3,
+      "z": -38
+    },
+    "duration": 6.1,
+    "distance": 22.6635,
+    "collisions": 0,
+    "closestRay": 2.6212,
+    "reroutes": 0,
+    "goalError": 0.6848
+  },
+  {
+    "course": "동상 우회",
+    "seed": 892,
+    "crowd": 14,
+    "status": "success",
+    "mode": "rover",
+    "scene": "seoul",
+    "task": "navigation",
+    "policy": "P",
+    "start": {
+      "x": 7,
+      "y": 30.736686515808106,
+      "z": -15,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 0,
+      "z": -78
+    },
+    "duration": 16.6,
+    "distance": 65.0734,
+    "collisions": 0,
+    "closestRay": 1.7724,
+    "reroutes": 0,
+    "goalError": 0.6848
+  },
+  {
+    "course": "동상 우회",
+    "seed": 892,
+    "crowd": 14,
+    "status": "success",
+    "mode": "rover",
+    "scene": "seoul",
+    "task": "navigation",
+    "policy": "ROAM-BC",
+    "start": {
+      "x": 7,
+      "y": 30.736686515808106,
+      "z": -15,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 0,
+      "z": -78
+    },
+    "duration": 16.9,
+    "distance": 65.0577,
+    "collisions": 0,
+    "closestRay": 1.6982,
+    "reroutes": 0,
+    "goalError": 0.6896
+  },
+  {
+    "course": "광장 배송",
+    "seed": 892,
+    "crowd": 14,
+    "status": "success",
+    "mode": "rover",
+    "scene": "seoul",
+    "task": "delivery",
+    "policy": "P",
+    "start": {
+      "x": 7,
+      "y": 30.736686515808106,
+      "z": -15,
+      "yaw": 0
+    },
+    "goal": {
+      "x": -6,
+      "z": -65
+    },
+    "duration": 13.6,
+    "distance": 53.2945,
+    "collisions": 0,
+    "closestRay": 0.8917,
+    "reroutes": 0,
+    "goalError": 0.6623
+  },
+  {
+    "course": "광장 배송",
+    "seed": 892,
+    "crowd": 14,
+    "status": "success",
+    "mode": "rover",
+    "scene": "seoul",
+    "task": "delivery",
+    "policy": "ROAM-BC",
+    "start": {
+      "x": 7,
+      "y": 30.736686515808106,
+      "z": -15,
+      "yaw": 0
+    },
+    "goal": {
+      "x": -6,
+      "z": -65
+    },
+    "duration": 14.2,
+    "distance": 53.282,
+    "collisions": 0,
+    "closestRay": 0.7341,
+    "reroutes": 0,
+    "goalError": 0.6843
+  },
+  {
+    "course": "실습장 배송",
+    "seed": 892,
+    "crowd": 4,
+    "status": "success",
+    "mode": "rover",
+    "scene": "factory",
+    "task": "delivery",
+    "policy": "P",
+    "start": {
+      "x": 0,
+      "y": 0,
+      "z": 14,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 5,
+      "z": -16
+    },
+    "duration": 16.3,
+    "distance": 37.8669,
+    "collisions": 0,
+    "closestRay": 1.1943,
+    "reroutes": 2,
+    "goalError": 0.6658
+  },
+  {
+    "course": "실습장 배송",
+    "seed": 892,
+    "crowd": 4,
+    "status": "success",
+    "mode": "rover",
+    "scene": "factory",
+    "task": "delivery",
+    "policy": "ROAM-BC",
+    "start": {
+      "x": 0,
+      "y": 0,
+      "z": 14,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 5,
+      "z": -16
+    },
+    "duration": 16.5,
+    "distance": 38.8303,
+    "collisions": 0,
+    "closestRay": 2.0324,
+    "reroutes": 1,
+    "goalError": 0.6669
+  },
+  {
+    "course": "방호벽 추가",
+    "seed": 892,
+    "crowd": 0,
+    "status": "success",
+    "mode": "rover",
+    "scene": "factory",
+    "task": "navigation",
+    "policy": "P",
+    "start": {
+      "x": 0,
+      "y": 0,
+      "z": 14,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 0,
+      "z": -16
+    },
+    "duration": 11.3,
+    "distance": 29.9483,
+    "collisions": 0,
+    "closestRay": 1.2167,
+    "reroutes": 1,
+    "goalError": 0.7043
+  },
+  {
+    "course": "방호벽 추가",
+    "seed": 892,
+    "crowd": 0,
+    "status": "success",
+    "mode": "rover",
+    "scene": "factory",
+    "task": "navigation",
+    "policy": "ROAM-BC",
+    "start": {
+      "x": 0,
+      "y": 0,
+      "z": 14,
+      "yaw": 0
+    },
+    "goal": {
+      "x": 0,
+      "z": -16
+    },
+    "duration": 11.6,
+    "distance": 30.0289,
+    "collisions": 0,
+    "closestRay": 1.2576,
+    "reroutes": 1,
+    "goalError": 0.6347
+  }
+]

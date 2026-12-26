@@ -1,0 +1,29 @@
+name: simulation checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm test
+      - run: node elevation/test-curbs.mjs
+      - run: node elevation/test-ground-lidar.mjs
+      - run: node export-support/test.mjs
+      - run: npm run build
+      - run: python -m pip install -r gym/requirements.txt -r indoor/requirements.txt
+      - run: python -m unittest discover -s indoor
+      - run: python gym/test_env.py
+      - run: python indoor/fuse.py examples/warehouse.zip --floor 0 -o out/warehouse

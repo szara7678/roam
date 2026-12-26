@@ -1,0 +1,1434 @@
+import { attach, calibration, classes, preview } from './sensors.js';
+import { climates } from './lighting.js';
+import { preload } from './ground.js';
+import { loadCity, districtMap } from './city.js';
+import { openCity } from './citymap.js';
+
+import { demNotice } from './elevation/attribution.js';
+import { runCase, courses } from './suite.js';
+import {
+  Sun,
+  Sunset,
+  CloudRain,
+  Camera,
+  createElement,
+  MapPin,
+  ChevronDown,
+  Footprints,
+  Bike,
+  Bot,
+  Video,
+  Pause,
+  Play,
+  CircleHelp,
+  MapPinPlus,
+  Box,
+  CircleDot,
+  Crop,
+  FlaskConical,
+  Maximize2,
+  Mouse,
+  Activity,
+  Square,
+  ChevronsUp,
+  X,
+  Route,
+  Navigation,
+  FileDown,
+  MapPinned,
+  RotateCcw,
+  ScanLine,
+  Flag,
+  PersonStanding,
+  Check,
+  ChevronRight,
+  Boxes,
+  Package,
+  UserRound,
+  TriangleAlert,
+  Construction,
+  Warehouse,
+  Download,
+  FileUp,
+  LocateFixed,
+  Layers,
+  PackageCheck,
+  Focus,
+  Hand,
+} from 'lucide';
+import { init, Sim, robots } from './sim.js';
+import { View } from './view.js';
+import { gps, len, clamp, spawns } from './layout.js';
+import { makeAtlas, mapDraw } from './map.js';
+import { checkPolicy, base } from './nav.js';
+import { exportWorld } from './exporter2.js';
+import { strToU8, zipSync } from 'fflate';
+const $ = (id) => document.getElementById(id),
+  $$ = (s) => [...document.querySelectorAll(s)],
+  pnl = $('panel');
+const icons = {
+  day: Sun,
+  sunset: Sunset,
+  wet: CloudRain,
+  photo: Camera,
+  pin: MapPin,
+  chevron: ChevronDown,
+  walk: Footprints,
+  bike: Bike,
+  bot: PersonStanding,
+  camera: Video,
+  pause: Pause,
+  play: Play,
+  help: CircleHelp,
+  target: MapPinPlus,
+  box: Box,
+  record: CircleDot,
+  crop: Crop,
+  lab: FlaskConical,
+  expand: Maximize2,
+  mouse: Mouse,
+  activity: Activity,
+  stop: Square,
+  fast: ChevronsUp,
+  x: X,
+  route: Route,
+  nav: Navigation,
+  file: FileDown,
+  map: MapPinned,
+  reset: RotateCcw,
+  scan: ScanLine,
+  flag: Flag,
+  check: Check,
+  right: ChevronRight,
+  pallet: Boxes,
+  crate: Package,
+  person: UserRound,
+  cone: TriangleAlert,
+  barrier: Construction,
+  factory: Warehouse,
+  download: Download,
+  up: FileUp,
+  center: LocateFixed,
+  layers: Layers,
+  delivery: PackageCheck,
+  focus: Focus,
+  hand: Hand,
+};
+const rover =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><rect x="3" y="7" width="18" height="10" rx="3"/><path d="M9 7V4h6v3M3 13H1v6h4v-2m16-4h2v6h-4v-2M7 12h1m8 0h1M10 14h4"/></svg>';
+const icon = (i) => (i === 'rover' ? rover : createElement(icons[i]).outerHTML);
+$$('[data-i]').forEach((e) => (e.outerHTML = icon(e.dataset.i)));
+const names = { walk: '도보', bike: '자전거', rover: '로버', humanoid: '휴머노이드' },
+  goods = { crate: '상자', cone: '안전콘', barrier: '방호벽', pallet: '팔레트', person: '보행자' };
+let sim,
+  view,
+  atlas,
+  tab = '',
+  aim = '',
+  selection = 'crate',
+  paused = false,
+  local = 0,
+  record = false,
+  logs = [],
+  shots = {},
+  photos = true,
+  captured = 0,
+  laser = false,
+  grid = false;
+let mapRange = 144,
+  big = false,
+  focus = {},
+  wide = 210,
+  crop = null,
+  lastRender = 0,
+  toastTimer,
+  keys = {},
+  stick = [0, 0],
+  boost = false,
+  latest = '';
+
+const field = $('field'),
+  plan = $('plan'),
+  mini = $('map'),
+  modes = ['3인칭', '1인칭', '항공뷰'];
+function msg(s) {
+  $('toast').textContent = s;
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => ($('toast').hidden = true), 3100);
+}
+function save(name, raw, type = 'application/zip') {
+  const el = document.createElement('a'),
+    url = URL.createObjectURL(new Blob([raw], { type }));
+  el.href = url;
+  el.download = 'ROAM_' + name;
+  document.body.append(el);
+  el.click();
+  el.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+function note(s) {
+  if (s === 'picked') {
+    msg('화물을 실었습니다. 배송지로 이동합니다.');
+    return;
+  }
+  if (s === 'manual') {
+    msg('직접 조작으로 전환했습니다.');
+    return;
+  }
+  if (!tab && !aim) panel('result');
+  else msg(s === 'success' ? '도착했습니다. 테스트에서 결과를 확인하세요.' : '경로가 막혔습니다.');
+}
+function resetRecord() {
+  record = false;
+  logs = [];
+  shots = {};
+  captured = 0;
+}
+let zone = null,
+  swapping = false,
+  lastSwap = 0;
+function setup(i, center = null, auto = false) {
+  const [label, x, z, a] = center
+      ? [
+          ['직접 지정', '현재 위치'].includes(center.station)
+            ? center.n
+            : center.station || center.n || '지도 선택',
+        ]
+      : spawns[i],
+    name = i === 4 ? 'factory' : 'seoul',
+    type = sim?.type || 'rover',
+    policy = sim ? sim.policy : base;
+  const before = sim;
+  if (center || sim?.scene.center || sim?.scene.name !== name) {
+    const next = new Sim(name, 890, center);
+    if (auto && len(next.pos, before.pos) > 1.6) {
+      next.world.free();
+      throw Error('지도 경계에 장애물이 있습니다. 다른 방향으로 이동해 주세요.');
+    }
+    next.note = note;
+    next.policy = policy;
+    if (center) next.crowd(sim?.people.length ?? 14);
+    if (auto) {
+      for (const key of ['distance', 'hits', 'ascent', 'descent', 'crossed', 'maxGrade', 'frame', 't'])
+        next[key] = before[key];
+      next.spawn(type, before.pos.x, before.pos.z, before.pos.yaw);
+      next.v = before.v;
+      next.w = before.w;
+      for (const v of before.items)
+        if (next.nav.isIn(v) && next.place(v.kind, v.x, v.z)) {
+          const b = next.items.at(-1).body;
+          b.setTranslation(v.body.translation(), true);
+          b.setRotation(v.body.rotation(), true);
+          b.setLinvel(v.body.linvel(), true);
+        }
+    } else if (center) next.spawn(type, next.pos.x, next.pos.z, center.yaw ?? next.pos.yaw);
+    try {
+      if (view) view.setup(next);
+    } catch (err) {
+      next.world.free();
+      if (view && before) view.setup(before);
+      throw err;
+    }
+    atlas = makeAtlas(next.scene);
+    sim = next;
+    if (before) before.world.free();
+    mapRange = sim.factory ? 48 : 144;
+  }
+  if (!auto && record) {
+    record = false;
+    msg('위치 변경으로 기록을 멈췄습니다. 기록 메뉴에서 저장할 수 있습니다.');
+  }
+  if (!center) sim.spawn(type, x, z, a);
+  if (!auto) {
+    sim.distance = sim.hits = sim.maxGrade = sim.ascent = sim.descent = sim.crossed = 0;
+    sim.result = null;
+    if (view) {
+      view.follow(sim);
+      view.reset();
+    }
+  }
+  local = i;
+  zone = center;
+  $('place').textContent = label;
+  $('credit').hidden = sim.factory;
+  crop = null;
+  panel('');
+  mapMode(!view);
+  if (view && before) {
+    view.sync(sim, laser, grid);
+    view.draw();
+  }
+  refresh();
+}
+async function changeZone(p, auto = false) {
+  if (swapping) return;
+  swapping = true;
+  if (!auto) {
+    clearKeys();
+    $('loader').hidden = false;
+    $('loadmsg').textContent = '서울 3D 지도 준비 중';
+  }
+  try {
+    await loadCity((f) => ($('loadmsg').textContent = '서울 지도 ' + Math.round(f * 100) + '%'));
+    await new Promise((r) => setTimeout(r, 48));
+    if (p.station === '광화문광장' && !auto) setup(0);
+    else setup(-1, p, auto);
+    if (!auto && len(p, sim.pos) > 2)
+      msg('가까운 통행 지점으로 ' + len(p, sim.pos).toFixed(1) + ' m 조정했습니다.');
+    if (auto) msg('이웃 구역을 불러왔습니다.');
+  } catch (e) {
+    msg(e.message);
+    console.error(e);
+  } finally {
+    last = lastSwap = performance.now();
+    acc = 0;
+    swapping = false;
+    $('loader').hidden = true;
+  }
+}
+async function selectCity() {
+  clearKeys();
+  panel('');
+  $('loader').hidden = false;
+  $('loadmsg').textContent = '서울 지도 불러오는 중';
+  try {
+    await loadCity((f) => ($('loadmsg').textContent = '서울 지도 ' + Math.round(f * 100) + '%'));
+    openCity(sim.pos.x, sim.pos.z, (p) => changeZone(p), districtMap);
+  } catch (e) {
+    msg(e.message);
+  } finally {
+    $('loader').hidden = true;
+  }
+}
+function localGoal() {
+  const p = sim.pos;
+  for (let t = 25; t >= 4; t -= 3)
+    for (const a of [0, -0.4, 0.4, -0.8, 0.8, 1.6, -1.6, Math.PI]) {
+      const q = { x: p.x - Math.sin(p.yaw + a) * t, z: p.z - Math.cos(p.yaw + a) * t };
+      if (!sim.nav.isIn(q) || sim.nav.base[sim.nav.idx(q)]) continue;
+      let free = true;
+      for (let h = 1; h < t; h++)
+        if (sim.nav.base[sim.nav.idx({ x: p.x + ((q.x - p.x) * h) / t, z: p.z + ((q.z - p.z) * h) / t })]) {
+          free = false;
+          break;
+        }
+      if (free) return q;
+    }
+  return null;
+}
+function mapMode(on, range) {
+  big = !view || on;
+  plan.hidden = !big;
+  field.hidden = big;
+  $('mini').hidden = big;
+  $('pin').hidden = true;
+  focus = { x: sim.pos.x, z: sim.pos.z };
+  wide =
+    range ||
+    (sim.factory
+      ? Math.max(60, (52 * innerWidth) / innerHeight)
+      : Math.max(162, (183 * innerWidth) / innerHeight));
+  if (!view && !on) wide = sim.factory ? 38 : 75;
+  $('camera').innerHTML =
+    icon(big ? 'layers' : 'camera') + '<span>' + (big ? '지도' : modes[view.mode]) + '</span>';
+  $('expand').innerHTML = icon('expand');
+  renderMaps();
+}
+function mode(type) {
+  if (record) {
+    record = false;
+    msg('모드를 바꿔 기록을 멈췄습니다.');
+  }
+  if (sim.type !== type) {
+    sim.spawn(type);
+    sim.result = null;
+    view?.follow(sim);
+  }
+  $$('[data-type]').forEach((b) => b.classList.toggle('on', b.dataset.type === type));
+  panel('');
+  view?.reset();
+  if (big && view) mapMode(false);
+  msg(names[type] + ' 모드');
+  refresh();
+}
+function togglePause(force) {
+  paused = force ?? !paused;
+  $('pause').innerHTML = icon(paused ? 'play' : 'pause');
+  $('pause').title = paused ? '계속 (P)' : '일시정지 (P)';
+  $('pause').setAttribute('aria-label', $('pause').title);
+  refresh();
+}
+function setAim(s) {
+  aim = s;
+  document.body.classList.toggle('aim', !!s);
+  refresh();
+}
+function go(p, delivery = false) {
+  if (!sim.routeTo({ x: +p.x.toFixed(3), z: +p.z.toFixed(3) }, delivery)) {
+    msg('통과 가능한 지면을 선택하세요. 건물 내부나 지도 밖은 이동할 수 없습니다.');
+    return;
+  }
+  setAim('');
+  panel('');
+  if (big && view) mapMode(false);
+  if (view) {
+    view.orbit = view.elev = 0;
+  }
+  togglePause(false);
+}
+function cancel() {
+  if (aim) {
+    setAim('');
+    return;
+  }
+  if (tab) {
+    action('close');
+    return;
+  }
+  if (big && view) {
+    mapMode(false);
+    return;
+  }
+  if (sim.job) sim.report('manual');
+}
+const btn = (id, text, i, extra = 'wide') =>
+  '<button data-act="' + id + '" class="' + extra + '">' + (i ? icon(i) : '') + text + '</button>';
+const cols = (...children) => '<div class="cols">' + children.join('') + '</div>';
+const opt = (id, text, on) =>
+  '<label><input type="checkbox" data-action="' + id + '" ' + (on ? 'checked' : '') + '>' + text + '</label>';
+const stats = (items) =>
+  '<dl>' + items.map(([key, v]) => '<dt>' + key + '</dt><dd>' + v + '</dd>').join('') + '</dl>';
+let scores = null,
+  testing = false;
+const title = {
+  compare: '동일 조건 비교',
+  places: '시작 위치',
+  nav: '목적지 지정',
+  place: '환경 편집',
+  lab: '주행 테스트',
+  crop: '3D 지도 추출',
+  light: '빛과 날씨',
+  data: '센서 기록',
+  help: 'ROAM 서울',
+  result: '테스트 결과',
+};
+const policyName = () =>
+  sim.policy === base ? '학습 정책 · ROAM-BC' : sim.policy ? '가져온 정책' : '기본 경로 추종';
+function panel(t) {
+  document.body.classList.toggle('editing', !!t);
+  if (t !== tab) {
+    pnl.scrollTop = 0;
+    if (aim) setAim('');
+  }
+  tab = t;
+  pnl.hidden = !t;
+  pnl.classList.toggle('left', t === 'places');
+  $$('[data-tab]').forEach((b) => b.classList.toggle('on', t === b.dataset.tab));
+  if (!t) {
+    pnl.innerHTML = '';
+    refresh();
+    return;
+  }
+  let s = '<h2>' + title[t] + btn('close', '', 'x', 'close') + '</h2>';
+  const goal = sim.factory ? '출고 구역 B' : zone ? '근처의 빈 길' : '세종대왕 동상 앞';
+  if (t === 'places') {
+    s +=
+      btn('city', '서울 전역에서 선택', 'map', 'primary wide') +
+      '<p>25개 구의 역이나 지도를 눌러 이동하세요. 선택한 곳 주변 1 × 1.24 km를 불러옵니다.</p>' +
+      cols(btn('dong', '세종대로 횡단', 'walk'), btn('namsan', '남산 오르막', 'route')) +
+      '<hr><small>서울 · 종로구</small>';
+    spawns.forEach(([n], i) => {
+      if (i === 4) s += '<hr><small>실내 · 가상 공간</small>';
+      s += btn(
+        'spawn' + i,
+        n,
+        local === i ? 'check' : i === 4 ? 'factory' : 'pin',
+        'wide place ' + (i === local ? 'active' : ''),
+      );
+    });
+    s +=
+      '<p>시작 위치와 주행 수치가 초기화됩니다. 다른 구역이나 실습장으로 이동하면 배치한 물체도 지워집니다.</p>';
+  }
+  if (t === 'nav') {
+    s +=
+      '<p>바닥이나 지도를 눌러 목적지를 정하세요. 주행 중에 직접 조작하면 자동 주행이 끝납니다.</p>' +
+      btn('choose', '목적지 찍기', 'target', 'primary wide') +
+      btn('atlas', '넓은 지도에서 선택', 'map') +
+      '<h3>추천 경로</h3>' +
+      btn('example', goal, 'nav') +
+      btn(
+        'mission',
+        sim.factory ? '입고 A → 출고 B 배송' : zone ? '시작점에서 픽업 후 배송' : '광장 남쪽 → 북쪽 배송',
+        'delivery',
+      ) +
+      '<p>현재 제어 방식은 <b>' +
+      policyName() +
+      '</b>입니다. 테스트에서 교체할 수 있습니다.</p>';
+    if (sim.job) s += btn('stop', '주행 종료', 'stop');
+  }
+  if (t === 'place') {
+    s +=
+      '<p>물체를 고른 뒤 놓을 곳을 누르세요. 연속으로 놓을 수 있습니다.</p><div class="cols">' +
+      Object.entries(goods)
+        .map(([k, v]) => btn('obj-' + k, v, k, k === selection ? 'active' : ''))
+        .join('') +
+      '</div>';
+    s +=
+      '<h3>움직이는 보행자 <output id="count">' +
+      sim.people.length +
+      '명</output></h3><input aria-label="보행자 수" id="crowd" type="range" min="0" max="45" value="' +
+      sim.people.length +
+      '">' +
+      btn('clear', '배치한 물체 모두 지우기', 'reset') +
+      '<small>상자·안전콘·팔레트는 떨어지고 밀립니다. 방호벽은 바닥에 고정됩니다.</small>';
+  }
+  if (t === 'lab') {
+    s +=
+      '<p>목적지 이동 또는 화물을 픽업한 뒤 배송하는 과정을 시험합니다.</p>' +
+      btn('example', goal + '까지 이동', 'nav', 'primary wide') +
+      btn('delivery', '배송 목적지 찍기', 'delivery') +
+      btn('mission', '기본 배송 코스 실행', 'route');
+    if (sim.result) s += btn('result', '최근 결과 보기', 'activity');
+    s +=
+      btn('compare', '동일 조건에서 정책 비교', 'activity') +
+      '<h3>이동 제어</h3>' +
+      cols(
+        btn('bc', '학습 정책', '', sim.policy === base ? 'active' : ''),
+        btn('simple', '경로 추종', '', sim.policy === null ? 'active' : ''),
+      ) +
+      btn('policy', '정책 JSON 불러오기', 'up', 'wide ' + (sim.policy && sim.policy !== base ? 'active' : '')) +
+      '<small id="policyInfo"></small>' +
+      btn('weights', '기본 정책 내려받기', 'download') +
+      '<hr>' +
+      opt('laser', 'LiDAR 광선 표시', laser) +
+      opt('grid', '1 m 격자 표시', grid) +
+      btn('restart', '시작 위치로 돌아가기', 'reset');
+    s +=
+      '<p>외부 이동 정책은 roam-v1 형식으로 변환한 5입력·2출력 모델을 지원합니다. 관절 제어는 지원하지 않습니다.</p>';
+  }
+  if (t === 'light') {
+    if (!view || sim.factory) s += '<p>서울 야외에서 조명을 바꿀 수 있습니다.</p>';
+    else {
+      s +=
+        '<div id="environments">' +
+        climates
+          .map((cfg, i) =>
+            btn(
+              'climate' + i,
+              '<span>' + cfg.label + '</span>' + (view.light === i ? icon('check') : ''),
+              cfg.id,
+              'wide sky' + i + (view.light === i ? ' chosen' : ''),
+            ),
+          )
+          .join('') +
+        '</div>';
+      s += '<p>조명과 노면 반사가 달라집니다. 마찰력과 제동 거리는 같습니다.</p>';
+      if (!view.scene.cpu) s += opt('grade', '접촉 음영과 하이라이트 보정', view.usePost);
+      s += '<small>전방 센서에는 선택한 환경이 기록됩니다.</small>';
+    }
+  }
+  if (t === 'data') {
+    if (view) {
+      s +=
+        '<div class="channels">' +
+        [
+          ['rgb', 'RGB'],
+          ['depth', '깊이'],
+          ['semantic', '분할'],
+        ]
+          .map(([id, text]) => btn('feed' + id, text, '', id === channel ? 'active' : ''))
+          .join('') +
+        '</div><canvas width="320" height="180" id="feed"></canvas><div id="sampleInfo"></div>';
+      s += btn('snapshot', '현재 프레임 ZIP', 'photo');
+      s +=
+        '<a class="labLink" href="./lab.html" target="_blank" rel="noopener">센서 실험실에서 ZIP과 점군 보기 ↗</a>';
+    }
+    s += '<p>주행 상태와 수평·하향 LiDAR를 10 Hz로 이 기기에 저장합니다.</p><div id="readings"></div>';
+    s += opt('laser', 'LiDAR 광선 표시', laser);
+    if (view) s += opt('photos', 'RGB · 깊이 · 분할 320×180, 최대 2 Hz', photos);
+    s += btn(
+      'record',
+      record ? '기록 중지' : logs.length ? '새 기록 시작' : '기록 시작',
+      record ? 'stop' : 'record',
+      'primary wide',
+    );
+    if (logs.length || record)
+      s += btn('log', '주행 기록 JSONL', 'download') + btn('dataset', '데이터 세트 ZIP', 'file');
+    s +=
+      '<small>새 기록은 이전 기록을 덮어씁니다. 한 번에 최대 18,000프레임, 센서 영상 300세트까지 저장합니다. 새로고침 전 내려받으세요.</small>';
+  }
+  if (t === 'crop') {
+    if (!crop) around(sim.factory ? 20 : 100);
+    s +=
+      '<p>현재 위치 주변의 범위를 고르거나 지도 위에서 사각형을 그리세요.</p>' +
+      cols(
+        btn('small', sim.factory ? '10 m' : '50 m', '', ''),
+        btn('large', sim.factory ? '25 m' : '200 m', '', ''),
+      ) +
+      btn('rect', '지도에서 직접 자르기', 'crop') +
+      btn('whole', '현재 구역 전체 선택', 'map') +
+      '<h3>추출 범위</h3><div id="extent"></div>' +
+      btn('export', '시뮬레이터용 ZIP 저장', 'file', 'primary wide') +
+      '<p>Gazebo SDF, Isaac Sim USDA, OBJ, Nav2 점유 지도와 좌표 정보가 들어갑니다. 장식과 움직이는 사람·차량은 제외합니다.</p><small>경계에 걸린 동적 물체는 고정됩니다. 회전은 수평 방향만 반영합니다.</small>';
+  }
+  if (t === 'result' && sim.result) {
+    const o = sim.result;
+    s +=
+      '<p><strong>' +
+      { success: '목표 도착', blocked: '진행 불가', manual: '수동 종료' }[o.status] +
+      '</strong> · ' +
+      names[o.mode] +
+      ' · ' +
+      (o.task === 'delivery' ? '배송' : '이동') +
+      '</p>';
+    s +=
+      stats([
+        ['주행 시간', o.duration.toFixed(1) + ' 초'],
+        ['이동 거리', o.distance.toFixed(2) + ' m'],
+        ['목표 오차', o.goalError.toFixed(2) + ' m'],
+        ['충돌', o.collisions + ' 회'],
+        ['경로 재탐색', o.reroutes + ' 회'],
+        ['가장 짧은 LiDAR 측정값', o.closestRay.toFixed(2) + ' m'],
+      ]) +
+      btn('report', '결과 JSON 저장', 'download', 'primary wide') +
+      btn('again', '같은 출발점에서 재시도', 'reset');
+  }
+  if (t === 'compare') {
+    s +=
+      '<p>같은 출발점과 보행자 초기 상태에서 경로 추종과 학습 정책을 비교합니다. 외부 정책을 선택하지 않으면 ROAM-BC를 사용합니다. 편집한 물체는 포함하지 않습니다.</p>';
+    if (testing) s += '<strong>두 주행을 계산하는 중입니다…</strong>';
+    else if (scores) {
+      const [a, b] = scores;
+      s += '<h3>' + a.course + ' · ' + names[a.mode] + '</h3><small id="comparisonName"></small>';
+      const fields = [
+        ['도착', (v) => (v.status === 'success' ? '성공' : v.status === 'timeout' ? '시간 초과' : '막힘')],
+        ['시간', (v) => v.duration.toFixed(1) + '초'],
+        ['거리', (v) => v.distance.toFixed(1) + ' m'],
+        ['도착 오차', (v) => v.goalError.toFixed(2) + ' m'],
+        ['충돌', (v) => v.collisions + '회'],
+        ['재탐색', (v) => v.reroutes + '회'],
+      ];
+      s +=
+        '<table><thead><tr><th>항목</th><th>경로 추종</th><th>학습 정책</th></tr></thead><tbody>' +
+        fields
+          .map(([k, f]) => '<tr><td>' + k + '</td><td>' + f(a) + '</td><td>' + f(b) + '</td></tr>')
+          .join('') +
+        '</tbody></table>' +
+        btn('scores', '비교 결과 저장', 'download', 'wide primary');
+    }
+    s += '<h3>시험 코스</h3>';
+    for (let i = 0; i < courses.length; i++) s += btn('case' + i, courses[i].label, 'route', 'wide place');
+  }
+  if (t === 'help')
+    s +=
+      '<p>왼쪽 위 장소 이름에서 서울 전역을 선택하세요. 수동으로 멀리 이동하면 이웃 구역을 불러옵니다. 자동 주행과 내보내기는 현재 구역에서 가능합니다. 민트색은 보행로, 흰색은 횡단보도입니다.</p>' +
+      stats([
+        ['이동 · 회전', 'WASD / 방향키'],
+        ['가속 · 정지', 'Shift / Space'],
+        ['카메라 회전 · 줌', '드래그 / 휠'],
+        ['시점 · 지도', 'C / M'],
+        ['일시정지 · 취소', 'P / Esc'],
+      ]) +
+      '<p>모바일은 왼쪽 조이스틱으로 이동하고 두 손가락으로 확대합니다. 지면을 한 번 눌러 바로 자동 이동할 수도 있습니다.</p>' +
+      btn('restore', '기본 시점 복원', 'focus') +
+      btn('lab', '주행 테스트 열기', 'lab') +
+      '<hr><small>ROAM v0.3 · Rapier 3D · 60 Hz<br>서울 OSM 지도와 Copernicus GLO-30 지표면을 사용합니다. 약 25 × 31 m 간격의 자료에서 지면을 추정합니다. 도로와 보도 정보가 연결되는 구간에 가상 경계석과 횡단부를 추가했습니다. 실측 경사로나 교량 높이는 포함되지 않습니다. 보도 폭과 일부 횡단 방향은 추정치입니다. 건물 높이는 태그, 층수 또는 추정값이며 건물 외관과 가로 시설, 인물, 차량은 가상입니다. 실제 안전성 검증용으로 사용할 수 없습니다.</small><p><small>' +
+      demNotice +
+      '</small><p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a></p>' +
+      btn('osm', '가공 지도 JSON 저장', 'download') +
+      btn('notices', '오픈소스 라이선스', 'file');
+  pnl.innerHTML = s;
+  if (t === 'data' && view) updateFeed();
+  if ($('comparisonName'))
+    $('comparisonName').textContent =
+      '정책 ' + scores[1].policy + ' · 보행자 ' + scores[0].crowd + '명 · 시드 890';
+  if ($('policyInfo'))
+    $('policyInfo').textContent =
+      '선택한 방식 · ' +
+      (sim.policy && sim.policy !== base
+        ? String(sim.policy.name || '사용자 정책').slice(0, 48)
+        : policyName());
+  if ($('crowd'))
+    $('crowd').oninput = (e) => {
+      sim.crowd(+e.target.value);
+      $('count').textContent = sim.people.length + '명';
+    };
+  refresh();
+}
+function around(size) {
+  const [x0, z0, x1, z1] = sim.scene.bounds,
+    x = clamp(sim.pos.x, x0 + size / 2, x1 - size / 2),
+    z = clamp(sim.pos.z, z0 + size / 2, z1 - size / 2);
+  crop = { x0: x - size / 2, z0: z - size / 2, x1: x + size / 2, z1: z + size / 2 };
+}
+function showCrop() {
+  mapMode(true, Math.max((crop.x1 - crop.x0) * 1.35, ((crop.z1 - crop.z0) * 1.5 * innerWidth) / innerHeight));
+  focus = { x: (crop.x0 + crop.x1) / 2, z: (crop.z0 + crop.z1) / 2 };
+  panel('crop');
+}
+function exportMap() {
+  const scene = sim.scene,
+    box = sim.props(),
+    markers = [
+      ...scene.markers,
+      { ...sim.pos, absoluteY: true, label: '현재 위치' },
+      ...(sim.job?.stops || []).map((v, i) => ({ ...v, label: '목표 ' + (i + 1) })),
+    ];
+  msg('지도를 자르고 있습니다…');
+  setTimeout(() => {
+    try {
+      const bytes = exportWorld({ ...scene, markers, rect: crop, boxes: [...scene.boxes, ...box] });
+      save(scene.name + '_world.zip', bytes);
+      msg('지도 ZIP을 만들었습니다.');
+    } catch (e) {
+      msg('추출 실패 · ' + e.message);
+    }
+  }, 50);
+}
+let channel = 'rgb',
+  lastSensor = -1;
+function readSensor() {
+  view.sync(sim, laser, grid);
+  return view.measure();
+}
+function updateFeed(obs) {
+  if (!$('feed') || !view) return;
+  const a = obs || readSensor();
+  lastSensor = performance.now();
+  preview(a, $('feed'), channel);
+  const idx = 90 * 320 + 160,
+    z = a.depth[idx];
+  $('sampleInfo').innerHTML =
+    channel === 'semantic'
+      ? [...new Set(a.semantic)]
+          .sort((a, b) => a - b)
+          .map((i) => '<span><i style="background:' + classes[i].color + '"></i>' + classes[i].name + '</span>')
+          .join('')
+      : channel === 'depth'
+        ? '<span>밝은색이 가까움 · 검은색은 범위 밖</span>'
+        : '<span>전방 카메라 · 수직 화각 70°</span>';
+  $('sampleInfo').innerHTML +=
+    '<div>중앙 ' +
+    classes[a.semantic[idx]].name +
+    ' · ' +
+    (z ? (z / 1000).toFixed(2) + ' m' : '거리 미측정') +
+    '</div>';
+}
+function dataSave(zip, single = false) {
+  const rows = single ? [sim.sample(true)] : logs,
+    files = single ? {} : shots;
+  if (single) {
+    const obs = readSensor();
+    attach(rows[0], files, 0, obs);
+    updateFeed(obs);
+  }
+
+  if (!rows.length) {
+    msg('첫 기록을 기다려 주세요.');
+    return;
+  }
+  const lines = rows.map((o) => JSON.stringify(o)).join('\n') + '\n';
+  if (!zip) return save('run.jsonl', lines, 'application/x-ndjson');
+  const metadata = {
+    format: 'roam-log-v1',
+    frame: 'east x, up y, south z; radians from north, positive CCW',
+    origin: rows[0].scene === 'seoul' ? [37.57245, 126.97688] : null,
+    lidar: '120 rays CCW, index 0 forward, 30 m max, height 0.42 m',
+    rgb: '320x180 JPEG, vertical FOV 70 deg, pitch down 0.09 rad relative to grade. Rover forward 0.62m, height 0.76m; other forward 0.31m, height 1.57m',
+    camera: calibration,
+    groundLidar:
+      '120 slant ranges, downward tilt 6 degrees, same order as lidar, max 12 m. Ground, curb and object returns.',
+    cameraHz: single ? null : 2,
+    rateHz: single ? null : 10,
+    frames: rows.length,
+    photos: single ? 1 : captured,
+    coordinates: 'm, rad, s. speed signed; action [m/s, rad/s]',
+    elevation: demNotice,
+    license: 'Seoul map data © OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright',
+  };
+  save(
+    single ? 'ROAM_frame.zip' : 'ROAM_dataset.zip',
+    zipSync(
+      { 'run.jsonl': strToU8(lines), 'metadata.json': strToU8(JSON.stringify(metadata, null, 2)), ...files },
+      { level: 2 },
+    ),
+  );
+}
+function choose(s) {
+  panel('');
+  setAim(s);
+}
+function action(k) {
+  if (k.startsWith('climate') && view && !sim.factory) {
+    const index = Number(k.slice(7));
+    view.setLight(index);
+    $('light').innerHTML = icon(climates[index].id);
+    panel('light');
+    return;
+  }
+  if (k.startsWith('feed')) {
+    channel = k.slice(4);
+    $$('.channels button').forEach((b) => b.classList.toggle('active', b.dataset.act === k));
+    updateFeed();
+    return;
+  }
+  if (k === 'snapshot') return dataSave(true, true);
+
+  if (k.startsWith('case')) {
+    if (testing) return;
+    testing = true;
+    const index = +k.slice(4),
+      policy = sim.policy || base,
+      type = sim.type;
+    panel('compare');
+    setTimeout(() => {
+      try {
+        scores = [runCase(index, null, 890, type), runCase(index, policy, 890, type)];
+      } catch (e) {
+        msg('비교 실패 · ' + e.message);
+      } finally {
+        testing = false;
+        if (tab === 'compare') panel('compare');
+        last = performance.now();
+      }
+    }, 85);
+    return;
+  }
+  if (k.startsWith('spawn')) return setup(+k.slice(5));
+  if (k.startsWith('obj-')) {
+    selection = k.slice(4);
+    choose('place');
+    return;
+  }
+  switch (k) {
+    case 'city':
+      selectCity();
+      break;
+    case 'dong':
+      setup(0);
+      sim.spawn(sim.type, 7, -15, -Math.PI / 2);
+      view?.reset();
+      msg('앞으로 40 m · 세종대로 동쪽 횡단');
+      break;
+    case 'namsan':
+      changeZone({ x: 435.4, z: 2069.4, yaw: -1.97270715424, n: '중구', station: '남산 오르막' });
+      break;
+    case 'close':
+      if (tab === 'crop' && view) mapMode(false);
+      panel('');
+      break;
+    case 'choose':
+      choose('goal');
+      break;
+    case 'atlas':
+      mapMode(true);
+      choose('goal');
+      break;
+    case 'example':
+      if (zone) {
+        const q = localGoal();
+        if (q) go(q);
+        else msg('목적지를 직접 지정하세요.');
+        break;
+      }
+      go(sim.factory ? { x: 5, z: -16 } : { x: 3, z: -38 });
+      break;
+    case 'mission':
+      if (zone) {
+        const q = localGoal();
+        if (q) go(q, true);
+        else msg('목적지를 직접 지정하세요.');
+        break;
+      }
+      go(sim.factory ? { x: 5, z: -16 } : { x: -6, z: -65 }, true);
+      break;
+    case 'delivery':
+      choose('delivery');
+      break;
+    case 'stop':
+      sim.report('manual');
+      panel('');
+      break;
+    case 'clear':
+      sim.clear();
+      msg('배치한 물체를 지웠습니다.');
+      break;
+    case 'restart':
+      setup(local, zone);
+      break;
+    case 'restore':
+      if (view) {
+        view.mode = 0;
+        view.reset();
+      }
+      mapMode(false);
+      panel('');
+      break;
+    case 'lab':
+    case 'result':
+      panel(k);
+      break;
+    case 'compare':
+      scores = null;
+      panel('compare');
+      break;
+    case 'scores':
+      save('compare.json', JSON.stringify(scores, null, 2), 'application/json');
+      break;
+    case 'report':
+      save('result.json', JSON.stringify(sim.result, null, 2), 'application/json');
+      break;
+    case 'again': {
+      const o = sim.result;
+      sim.spawn(o.mode, o.start.x, o.start.z, o.start.yaw);
+      view?.follow(sim);
+      go(o.goal, o.task === 'delivery');
+      break;
+    }
+    case 'simple':
+    case 'bc':
+      sim.stop();
+      sim.policy = k === 'simple' ? null : base;
+      panel('lab');
+      break;
+    case 'weights':
+      save('policy.json', JSON.stringify(base), 'application/json');
+      break;
+    case 'policy':
+      $('import').click();
+      break;
+    case 'record':
+      if (!record) {
+        resetRecord();
+        togglePause(false);
+      }
+      record = !record;
+      panel('data');
+      break;
+    case 'log':
+    case 'dataset':
+      dataSave(k === 'dataset');
+      break;
+    case 'small':
+    case 'large':
+      around((sim.factory ? [10, 25] : [50, 200])[k === 'small' ? 0 : 1]);
+      showCrop();
+      break;
+    case 'whole': {
+      const [x0, z0, x1, z1] = sim.scene.bounds;
+      crop = { x0, z0, x1, z1 };
+      showCrop();
+      break;
+    }
+    case 'rect':
+      if (!big) mapMode(true);
+      choose('crop');
+      break;
+    case 'export':
+      exportMap();
+      break;
+    case 'notices':
+      save('licenses.txt', document.getElementById('licenses').textContent, 'text/plain');
+      break;
+    case 'osm':
+      if (sim.factory) msg('서울에서 사용할 수 있습니다.');
+      else save('seoul.json', JSON.stringify(sim.scene.geo), 'application/json');
+      break;
+  }
+}
+pnl.onclick = (e) => {
+  const k = e.target.closest('[data-act]')?.dataset.act;
+  if (k) action(k);
+};
+pnl.onchange = (e) => {
+  if (e.target.dataset.action === 'laser') laser = e.target.checked;
+  if (e.target.dataset.action === 'grade' && view) view.usePost = e.target.checked;
+  if (e.target.dataset.action === 'photos') photos = e.target.checked;
+  if (e.target.dataset.action === 'grid') grid = e.target.checked;
+};
+$('import').onchange = async (e) => {
+  try {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 16000000) throw Error('16 MB 이하의 정책을 선택하세요.');
+    const m = checkPolicy(JSON.parse(await file.text()));
+    m.name = String(m.name || '사용자 정책').slice(0, 48);
+    sim.stop();
+    sim.policy = m;
+    panel('lab');
+    msg('이동 정책을 불러왔습니다.');
+  } catch (e) {
+    msg('불러오기 실패 · ' + e.message);
+  } finally {
+    e.target.value = '';
+  }
+};
+function refresh() {
+  if (!sim) return;
+  const o = sim.pos,
+    job = sim.job;
+  $('speed').textContent = sim.speed.toFixed(1);
+  $('hits').textContent = sim.hits;
+  const slope = 100 * sim.scene.grade(o.x, o.z, o.yaw);
+  $('profile').hidden = sim.factory;
+  if (!sim.factory) {
+    $('slope').textContent = (slope > 0.05 ? '+' : '') + slope.toFixed(1) + '%';
+    $('alt').textContent = sim.H(o.x, o.z).toFixed(1) + ' m';
+    $('surface').textContent = {
+      path: '보행로',
+      park: '녹지',
+      plaza: '광장',
+      road: '차도',
+      sidewalk: '인도',
+      sidewalk_offset: '인도 · 추정',
+      crossing: '횡단보도',
+      water: '수면',
+      ground: '일반 지면',
+    }[sim.nav.surface(o)];
+  }
+  $('dist').textContent = sim.distance.toFixed(sim.distance < 100 ? 1 : 0) + ' m';
+  $('status').textContent = paused
+    ? '일시정지'
+    : job
+      ? job.delivery
+        ? '배송 중'
+        : '자동 주행'
+      : sim.type === 'walk'
+        ? '자유 보행'
+        : '수동 주행';
+  $('meter').style.width = clamp((sim.speed / robots[sim.type][2]) * 100, 3, 100) + '%';
+  $('coord').textContent = sim.factory
+    ? 'X ' + o.x.toFixed(1) + ' m  ·  Z ' + o.z.toFixed(1) + ' m'
+    : gps(o.x, o.z)
+        .map((v, i) => v.toFixed(5) + (i ? '° E' : '° N'))
+        .join('  ·  ');
+  $('recording').hidden = !record;
+  if (record) $('recording').textContent = '●  REC   ' + (logs.length / 10).toFixed(1) + ' s';
+  $('brake').hidden = !job && !aim && (!big || !view);
+  const stop = aim ? '선택 끝내기' : job ? '정지' : '3D로 돌아가기';
+  $('brake').classList.toggle('return', !job);
+  if ($('brake').textContent.trim() !== stop)
+    $('brake').innerHTML = icon(job && !aim ? 'stop' : 'x') + ' ' + stop;
+  const label =
+    paused && !aim
+      ? '일시정지'
+      : aim === 'goal'
+        ? '목적지로 쓸 지면을 누르세요'
+        : aim === 'delivery'
+          ? '화물을 배송할 지면을 누르세요'
+          : aim === 'place'
+            ? goods[selection] + ' 배치 · 놓을 곳을 누르세요'
+            : aim === 'crop'
+              ? '드래그해서 추출 영역을 그리세요'
+              : job
+                ? (job.delivery ? (job.stage ? '배송 중' : '픽업 중') : '목적지까지') +
+                  ' · ' +
+                  len(o, sim.route.at(-1)).toFixed(1) +
+                  ' m'
+                : big
+                  ? view
+                    ? '지도 · 드래그로 이동'
+                    : '2D 지도 · WebGL 미지원'
+                  : '';
+  if (label !== latest) {
+    latest = label;
+    $('banner').innerHTML = label
+      ? '<div>' + icon(paused ? 'pause' : aim ? 'focus' : job ? 'route' : 'map') + label + '</div>'
+      : '';
+  }
+  if ($('readings'))
+    $('readings').innerHTML = stats([
+      ['최근접 LiDAR', sim.near.toFixed(2) + ' m'],
+      ['기록 프레임', logs.length + ' / 18,000'],
+      ['센서 영상', captured + ' 세트'],
+    ]);
+  if ($('extent') && crop)
+    $('extent').innerHTML = stats([
+      ['크기', (crop.x1 - crop.x0).toFixed(1) + ' × ' + (crop.z1 - crop.z0).toFixed(1) + ' m'],
+      ['중심 X, Z', ((crop.x0 + crop.x1) / 2).toFixed(1) + ', ' + ((crop.z0 + crop.z1) / 2).toFixed(1)],
+    ]);
+}
+function renderMaps() {
+  if (!sim) return;
+  if (big) mapDraw(plan, atlas, sim, focus, wide, tab === 'crop' || aim === 'crop' ? crop : null, true, laser);
+  else mapDraw(mini, atlas, sim, sim.pos, mapRange, tab === 'crop' ? crop : null, false);
+}
+function marker() {
+  const pin = $('pin');
+  pin.hidden = true;
+  if (big || aim || tab || !sim.job || !view) return;
+  const dest = sim.route.at(-1),
+    d = len(dest, sim.pos),
+    pos = view.screen(dest.x, sim.H(dest.x, dest.z) + 2.25, dest.z);
+  if (pos.inside && pos.y > 130 && d > 3) {
+    pin.hidden = false;
+    pin.style.left = pos.x + 'px';
+    pin.style.top = pos.y + 'px';
+    pin.innerHTML =
+      icon('pin') + (sim.job.delivery && !sim.job.stage ? '픽업' : '목적지') + ' <b>' + d.toFixed(1) + ' m</b>';
+  }
+}
+function clearKeys() {
+  keys = {};
+  stick = [0, 0];
+  boost = false;
+  $('nub').style.transform = '';
+}
+function stop() {
+  if (aim) {
+    setAim('');
+    return;
+  }
+  if (tab === 'crop') panel('');
+  if (sim.job) {
+    sim.report('manual');
+    return;
+  }
+  if (big && view) mapMode(false);
+}
+function cycle() {
+  if (aim === 'crop' || tab === 'crop') {
+    setAim('');
+    panel('');
+  }
+  if (!view) {
+    mapMode(true, wide > 100 ? 60 : 340);
+    return;
+  }
+  if (!big) view.mode = (view.mode + 1) % 3;
+  view.reset();
+  mapMode(false);
+  msg(modes[view.mode]);
+}
+$('pause').onclick = () => togglePause();
+$('brake').onclick = stop;
+$('camera').onclick = cycle;
+for (let id of ['places', 'help']) $(id).onclick = () => panel(tab === id ? '' : id);
+$$('[data-tab]').forEach(
+  (b) =>
+    (b.onclick = () => {
+      const t = b.dataset.tab;
+      if (tab === t) {
+        action('close');
+        return;
+      }
+      if (tab === 'crop' && t !== 'crop' && view) mapMode(false);
+      if (t === 'crop') {
+        around(sim.factory ? 20 : 100);
+        showCrop();
+      } else panel(t);
+    }),
+);
+$$('[data-type]').forEach((b) => (b.onclick = () => mode(b.dataset.type)));
+$('plus').onclick = () => {
+  mapRange = Math.max(18, mapRange / 1.6);
+  renderMaps();
+};
+$('minus').onclick = () => {
+  mapRange = Math.min(1600, mapRange * 1.6);
+  renderMaps();
+};
+$('expand').onclick = () => mapMode(true);
+function keyboard(e, on) {
+  if (document.getElementById('city-map')?.open || swapping || !sim || e.metaKey || e.ctrlKey || e.altKey)
+    return;
+  const k = e.code;
+  if (k === 'Space' || k.startsWith('Arrow')) e.preventDefault();
+  keys[k] = on;
+  if (!on || e.repeat) return;
+  if (k === 'KeyC') cycle();
+  if (k === 'KeyP') togglePause();
+  if (k === 'KeyM') {
+    if (aim === 'crop' || tab === 'crop') {
+      setAim('');
+      panel('');
+    }
+    mapMode(!big);
+  }
+  if (k === 'Escape') cancel();
+  if (k === 'KeyR') view?.reset();
+  if (k === 'Space') {
+    if (sim.job) sim.report('manual');
+    sim.v = sim.w = 0;
+    clearKeys();
+  }
+}
+onkeydown = (e) => keyboard(e, true);
+onkeyup = (e) => keyboard(e, false);
+onblur = clearKeys;
+const pads = $('stick');
+let down = null;
+function moved(e) {
+  if (down !== e.pointerId) return;
+  const b = pads.getBoundingClientRect(),
+    x = e.clientX - b.left - b.width / 2,
+    y = e.clientY - b.top - b.height / 2,
+    s = Math.max(b.width * 0.31, Math.hypot(x, y));
+  stick = [-y / s, -x / s];
+  $('nub').style.transform = 'translate(' + (x / s) * 31 + 'px,' + (y / s) * 31 + 'px)';
+}
+pads.onpointerdown = (e) => {
+  down = e.pointerId;
+  pads.setPointerCapture(down);
+  moved(e);
+};
+pads.onpointermove = moved;
+pads.onlostpointercapture = () => {
+  stick = [0, 0];
+  down = null;
+  $('nub').style.transform = '';
+};
+$('gas').onpointerdown = (e) => {
+  boost = true;
+  $('gas').setPointerCapture(e.pointerId);
+};
+$('gas').onlostpointercapture = () => (boost = false);
+function pointAt(cv, x, y) {
+  if (cv === field) return view.pick(x, y);
+  const b = cv.getBoundingClientRect(),
+    c = cv === mini ? sim.pos : focus,
+    s = (cv === mini ? mapRange : wide) / b.width;
+  return { x: c.x + (x - b.x - b.width / 2) * s, z: c.z + (y - b.y - b.height / 2) * s };
+}
+function cropRect(a, b) {
+  const [x0, z0, x1, z1] = sim.scene.bounds;
+  return {
+    x0: clamp(Math.min(a.x, b.x), x0, x1),
+    x1: clamp(Math.max(a.x, b.x), x0, x1),
+    z0: clamp(Math.min(a.z, b.z), z0, z1),
+    z1: clamp(Math.max(a.z, b.z), z0, z1),
+  };
+}
+for (const cv of [field, plan, mini]) {
+  let start = null,
+    zoom = null;
+  cv.onpointerdown = (e) => {
+    if (start && start.id !== e.pointerId && aim !== 'crop' && cv !== mini) {
+      cv.setPointerCapture(e.pointerId);
+      zoom = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        d: Math.max(1, Math.hypot(start.x - e.clientX, start.y - e.clientY)),
+        wide,
+        scale: view?.zoom,
+        height: view?.mapHeight,
+      };
+      start.moved = true;
+      return;
+    }
+    if (start || !sim || e.button > 0) return;
+    cv.setPointerCapture(e.pointerId);
+    start = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      a: view?.orbit,
+      b: view?.elev,
+      focus: { ...focus },
+      p: pointAt(cv, e.clientX, e.clientY),
+      moved: false,
+    };
+  };
+  cv.onpointermove = (e) => {
+    if (start && zoom) {
+      if (e.pointerId === start.id) {
+        start.x = e.clientX;
+        start.y = e.clientY;
+      }
+      if (e.pointerId === zoom.id) {
+        zoom.x = e.clientX;
+        zoom.y = e.clientY;
+      }
+      const q = zoom.d / Math.max(1, Math.hypot(start.x - zoom.x, start.y - zoom.y));
+      if (cv === plan) wide = clamp(q * zoom.wide, 10, Math.max(1750, (1600 * innerWidth) / innerHeight));
+      else if (view?.mode === 2) view.mapHeight = clamp(q * zoom.height, 6, 240);
+      else if (view) view.zoom = clamp(q * zoom.scale, 0.48, 3.8);
+      renderMaps();
+      return;
+    }
+    if (!start || e.pointerId !== start.id) return;
+    let dx = e.clientX - start.x,
+      dy = e.clientY - start.y;
+    if (!start.moved && Math.hypot(dx, dy) < 5) return;
+    start.moved = true;
+    if (aim === 'crop' && cv === plan) {
+      crop = cropRect(start.p, pointAt(cv, e.clientX, e.clientY));
+      renderMaps();
+    } else if (cv === plan) {
+      focus = {
+        x: clamp(start.focus.x - (dx * wide) / innerWidth, atlas.x0, atlas.x1),
+        z: clamp(start.focus.z - (dy * wide) / innerWidth, atlas.z0, atlas.z1),
+      };
+      renderMaps();
+    } else if (cv === field) {
+      view.orbit = start.a + dx * 0.006;
+      view.elev = clamp(start.b - dy * 0.004, -0.28, 1);
+    }
+  };
+  cv.onpointerup = (e) => {
+    if (!start || start.id !== e.pointerId) return;
+    const s = start;
+    start = null;
+    if (aim === 'crop' && cv === plan) {
+      const r = cropRect(s.p, pointAt(cv, e.clientX, e.clientY));
+      if (r.x1 - r.x0 < 2 || r.z1 - r.z0 < 2) {
+        msg('가로와 세로를 각각 2 m 이상 선택하세요.');
+        return;
+      }
+      crop = r;
+      setAim('');
+      panel('crop');
+      return;
+    }
+    if (s.moved) return;
+    if (tab && !aim) {
+      action('close');
+      return;
+    }
+    if (cv === mini && !aim) {
+      mapMode(true);
+      return;
+    }
+    const p = pointAt(cv, e.clientX, e.clientY);
+    if (!p) {
+      msg('하늘 대신 지면을 눌러 주세요.');
+      return;
+    }
+    if (aim === 'place') {
+      if (!sim.place(selection, p.x, p.z)) msg('빈 공간에 놓아 주세요. 물체 96개, 보행자 45명까지 가능합니다.');
+      else msg(goods[selection] + ' 배치 완료');
+      return;
+    }
+    go(p, aim === 'delivery');
+  };
+  cv.onlostpointercapture = () => {
+    start = null;
+    zoom = null;
+  };
+  cv.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      const q = Math.exp(clamp(e.deltaY, -180, 180) * 0.0018);
+      if (cv === plan) wide = clamp(wide * q, 10, Math.max(1750, (1600 * innerWidth) / innerHeight));
+      else if (cv === mini) mapRange = clamp(mapRange * q, 18, 1600);
+      else if (view.mode === 2) view.mapHeight = clamp(view.mapHeight * q, 6, 240);
+      else view.zoom = clamp(view.zoom * q, 0.48, 3.8);
+      renderMaps();
+    },
+    { passive: false },
+  );
+}
+function logFrame() {
+  const o = sim.sample(true);
+  if (photos && view && captured < 300 && sim.frame % 30 === 0) {
+    const obs = readSensor();
+    attach(o, shots, logs.length, obs);
+    updateFeed(obs);
+    captured++;
+  }
+  logs.push(o);
+  if (logs.length >= 18000) {
+    record = false;
+    msg('최대 기록 프레임에 도달했습니다.');
+    if (tab === 'data') panel('data');
+  }
+}
+let last = 0,
+  acc = 0;
+let lastDraw = 0;
+// Both interactive WebGL and the software rasterizer run the same 60 Hz physics.
+// Give software rendering its own clock. It must keep working in browser views
+// that suspend animation frames while the user is operating a native menu.
+function schedule() {
+  if (view?.scene.cpu) {
+    const delay =
+      swapping || tab === 'places' || document.getElementById('city-map')?.open
+        ? 80
+        : Math.max(8, (sim.speed > 0.05 ? 30 : 50) - (performance.now() - last));
+    setTimeout(() => tick(performance.now()), delay);
+  } else requestAnimationFrame(tick);
+}
+function tick(time) {
+  acc += Math.max(0, Math.min(0.28, (time - (last || time)) / 1000));
+  last = time;
+  if (swapping || tab === 'places' || document.getElementById('city-map')?.open) {
+    acc = 0;
+    schedule();
+    return;
+  }
+  if (!paused && (!document.hidden || keys.KeyW || keys.KeyS || stick[0] || stick[1])) {
+    let forward = +!!(keys.KeyW || keys.ArrowUp) - !!(keys.KeyS || keys.ArrowDown),
+      turn = +!!(keys.KeyA || keys.ArrowLeft) - !!(keys.KeyD || keys.ArrowRight);
+    while (acc >= 1 / 60) {
+      sim.step(forward || stick[0], turn || stick[1], boost || keys.ShiftLeft || keys.ShiftRight);
+      acc -= 1 / 60;
+      if (record && sim.frame % 6 === 0) logFrame();
+    }
+  } else acc = 0;
+  if (!big && view && (!view.scene.cpu || time - lastDraw > (sim.speed > 0.05 ? 16 : 44))) {
+    lastDraw = time;
+    view.sync(sim, laser, grid);
+    view.draw();
+    marker();
+  }
+  if (tab === 'data' && view && !paused && time - lastSensor > 670) updateFeed();
+  if (time - lastRender > 90) {
+    refresh();
+    renderMaps();
+    if (
+      !big &&
+      !aim &&
+      !tab &&
+      !sim.factory &&
+      !sim.job &&
+      !paused &&
+      sim.speed > 0.1 &&
+      time - lastSwap > 4000
+    ) {
+      const [a, b, c, d] = sim.scene.bounds,
+        { x, z } = sim.pos;
+      if (Math.min(x - a, z - b, c - x, d - z) < 64) {
+        changeZone({ x, z, continue: true, n: '서울 · 이동 중' }, true);
+      }
+    }
+    lastRender = time;
+  }
+  schedule();
+}
+async function run() {
+  await Promise.all([init(), preload()]);
+  try {
+    view = new View(field);
+  } catch (e) {
+    console.warn(e);
+    view = null;
+  }
+  try {
+    setup(0);
+    if (view) {
+      view.sync(sim, false, false);
+      view.draw();
+    }
+  } catch (e) {
+    if (!view) throw e;
+    console.error(e);
+    view = null;
+    setup(0);
+    msg('3D 장면 오류 · ' + e.message);
+  }
+  $('loader').hidden = true;
+  window.onresize = () => {
+    view?.resize();
+    renderMaps();
+  };
+  schedule();
+}
+run().catch((e) => {
+  $('loadmsg').textContent = '실행 오류 · ' + e.message;
+  console.error(e);
+});
+
+$('changeCity').onclick = selectCity;

@@ -1,0 +1,12 @@
+PASS seoul check_env, seeding, pedestrian motion and persistent worker
+PASS factory check_env, collision termination, goal and yaw options
+PASS invalid actions, timeout and reset requirement
+seoul walk success time=14.950s distance=0.711m contacts=0 return=47.789
+seoul bike success time=5.233s distance=0.670m contacts=0 return=48.800
+seoul rover success time=8.650s distance=0.709m contacts=0 return=48.421
+seoul humanoid success time=16.133s distance=0.712m contacts=0 return=47.668
+factory walk success time=10.767s distance=0.709m contacts=0 return=36.211
+factory bike success time=3.983s distance=0.615m contacts=0 return=36.985
+factory rover success time=6.233s distance=0.697m contacts=0 return=36.673
+factory humanoid success time=11.600s distance=0.718m contacts=0 return=36.122
+PASS 8/8 rollouts
