@@ -7,7 +7,7 @@ import { westTower, theatre, graniteTower, eastFrontage } from './plaza.js';
 import { landmarks } from './landmarks.js';
 import { categories, shopBuilder, upperFloor } from './street-retail.js';
 import { photos } from './ground.js';
-import { foliage, glazingPlate } from './street-materials.js';
+import { foliage, glazingPlate, elevationPass } from './street-materials.js';
 import { rng } from './layout.js';
 
 export { texture };
@@ -84,7 +84,7 @@ function sky(scene, photo) {
         `
       varying vec3 vRay;
       void main(){
-        vec3 rd=normalize(vRay),sun=normalize(vec3(.555,.752,.37));
+        vec3 rd=normalize(vRay),sun=normalize(vec3(-.49,.73,.49));
         float h=max(rd.y,0.),mu=max(0.,dot(rd,sun));
         vec3 color=seSky(rd,sun);
         vec2 p=rd.xz/(h+.061)*1.26+vec2(4.091,7.94);
@@ -155,7 +155,7 @@ function glazing(material, photo) {
         vec3 lateral=vec3(-N.z,0.,N.x);
         N=normalize(N+lateral*((seed-.5)*.018+warp.x*.013)+
           vec3(0.,(seHash(pane+9.)-.5)*.02+warp.y*.018,0.));
-        vec3 R=reflect(E,N),lightDir=normalize(vec3(.555,.752,.37));
+        vec3 R=reflect(E,N),lightDir=normalize(vec3(-.49,.73,.49));
         vec3 reflection=seSky(R,lightDir);
         float clouds=seNoise(R.xz*4.4/(max(R.y,0.)+.12));
         reflection=mix(reflection,vec3(.955,.974,1.),.41*smoothstep(.52,.85,clouds));
@@ -172,7 +172,7 @@ function glazing(material, photo) {
         reflectedCity+=vec3(.094,.084,.059)*lines*step(.947,blade);
         reflectedCity*=.71+.29*smoothstep(-.12,.16,v);
         reflection=mix(reflectedCity,reflection,mask);
-        float F=.26+.52*pow(1.-clamp(abs(dot(N,E)),0.,1.),4.);
+        float F=.173+.59*pow(1.-clamp(abs(dot(N,E)),0.,1.),4.);
         float glint=pow(max(0.,dot(R,lightDir)),230.);
         outgoingLight=mix(outgoingLight,reflection*vec3(.65,.825,.93),F*seGlass);
         outgoingLight+=seGlass*glint*vec3(1.,.953,.84)*.75;
@@ -570,6 +570,7 @@ function wallTexture(style) {
           }
       }
       if (photos.district) glazingPlate(c, photos.district.image, style);
+      if (photos.elevations) elevationPass(c, photos.elevations.image, style);
       patina(c, rasterW, rasterH, r, curtain ? 4 : 8, true);
     },
     true,
@@ -1801,7 +1802,7 @@ function architecture(scene, l, height, art, photo) {
     const tall = h >= 7.1 && !historic,
       opening = tall && near && !plazaOffice && !insurance && !publicBldg && (market || (hw > 7 && hd > 7));
     const lobby = min(top, bottom + (opening ? min(h * (market ? 0.46 : 0.39), 4.14) : 0));
-    const floors = max(1, round((top - lobby) / (apt ? 3.1 : 3.68)));
+    const floors = insurance ? 23 : embassy ? 7 : max(1, round((top - lobby) / (apt ? 3.1 : 3.68)));
     const neutral = [0xf8f4ed, 0xc7d9e4, 0xf9e6cf, 0xb6bbc0, 0xedf4ff, 0xd3c2a8, 0xe1e5dc];
     const baseColor = historic ? 0xb7482c : h < 4.2 ? 0xbab4a2 : neutral[(seed >>> 12) % neutral.length];
     const tint = plazaOffice
@@ -1809,7 +1810,7 @@ function architecture(scene, l, height, art, photo) {
       : insurance
         ? 0xe4efff
         : tower
-          ? 0x4d606e
+          ? 0x8e9a9e
           : museum
             ? 0xf9fcff
             : style === 1
@@ -2060,7 +2061,7 @@ function architecture(scene, l, height, art, photo) {
     }
     if (plazaOffice) westTower(scene, art, bottom, top, prepared);
     if (embassy || museum) eastFrontage(scene, art, bottom, top, prepared, museum);
-    if (insurance) graniteTower(art, bottom, top);
+    if (insurance) graniteTower(art, bottom, top, face);
     const indices = roof(p, top, historic ? 0x424952 : 0xbac0ba);
     if (tall && near && min(hw, hd) > 11) {
       let center = null,

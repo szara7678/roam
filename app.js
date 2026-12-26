@@ -1,6 +1,6 @@
-import dagger from './policy/dagger.json' with { type: 'json' };
-import rl from './policy/rl.json' with { type: 'json' };
-import { courses10, scenario10 } from './policy/scenarios10.js';
+import dagger from './policy/dagger11.json' with { type: 'json' };
+import rl from './policy/rl11.json' with { type: 'json' };
+import { courses11, scenario11 } from './policy/scenarios11.js';
 import { visionLimit, visionRisk } from './policy/vision.js';
 import demo from './policy/demo.json' with { type: 'json' };
 import { fit, examples } from './policy/fit.js';
@@ -630,10 +630,13 @@ function panel(t) {
   }
   if (t === 'trials') {
     s +=
-      '<small>광화문 · 남산 · 실내 / 35초 제한</small>' +
+      '<small>8개 코스 · 5개 정책 · 35초 제한</small>' +
+      '<h3>v1.0 실패 조건으로 다시 주행</h3>' +
+      cols(btn('repeatBC', '시간 초과 · BC'), btn('repeatDA', '접촉 · DAgger')) +
+      '<small>보행자 12명 · 시드 10100 / 10111<br>v1.1의 물성과 정책으로 바로 출발합니다.</small>' +
       '<h3>1. 시험 환경</h3><div class="trialChoices">' +
-      courses10
-        .map((id, i) => btn('scene10-' + id, fieldTrials[i], '', trialID === id ? 'active' : ''))
+      courses11
+        .map((id, i) => btn('scene11-' + id, fieldTrials[i], '', trialID === id ? 'active' : ''))
         .join('') +
       '</div>' +
       '<div class="trialSeed"><span>시드</span><input aria-label="시드" id="trialSeed" type="number" min="1" max="999999" value="' +
@@ -642,7 +645,7 @@ function panel(t) {
       '<h3>2. 정책을 눌러 출발</h3>' +
       '<div class="trialChoices">' +
       stock
-        .map((p, i) => btn('trial10-' + i, p?.name || '기본 추종 P', '', sim.policy === p ? 'active' : ''))
+        .map((p, i) => btn('trial11-' + i, p?.name || '기본 추종 P', '', sim.policy === p ? 'active' : ''))
         .join('') +
       '</div>' +
       '<p>선택한 코스로 이동하며 현재 배치와 주행이 초기화됩니다. 같은 시드는 시작 자세와 보행자 조건을 재현합니다. 직접 조작하면 시험이 종료됩니다.</p>' +
@@ -692,7 +695,7 @@ function panel(t) {
         btn('dagger', 'ROAM-DAgger', '', sim.policy === dagger ? 'active' : ''),
         btn('rl', 'ROAM-RL', '', sim.policy === rl ? 'active' : ''),
       ) +
-      '<small>AntBot 교정 모방 1,668개 · 보상 기반 계수 탐색 84회. 다른 기체의 성능은 평가하지 않았습니다.</small>' +
+      '<small>AntBot 교사 명령 2,229개 · 보상 기반 계수 탐색 112회. 다른 기체의 성능은 평가하지 않았습니다.</small>' +
       cols(btn('exportDagger', 'DAgger 저장', 'download', ''), btn('exportRL', 'RL 저장', 'download', '')) +
       (myDemo
         ? btn(
@@ -820,7 +823,7 @@ function panel(t) {
           '<small>시드 ' +
           activeTrial.seed +
           ' · ' +
-          fieldTrials[courses10.indexOf(activeTrial.id)] +
+          fieldTrials[courses11.indexOf(activeTrial.id)] +
           ' · 추정 ' +
           Number(o.energyWh || 0).toFixed(3) +
           ' Wh</small>'
@@ -887,7 +890,7 @@ function panel(t) {
       '<p>모바일은 왼쪽 조이스틱으로 이동하고 두 손가락으로 확대합니다. 지면을 한 번 눌러 바로 자동 이동할 수도 있습니다.</p>' +
       btn('restore', '기본 시점 복원', 'focus') +
       btn('lab', '주행 테스트 열기', 'lab') +
-      '<hr><small>ROAM v1.0 · Rapier 3D · 60 Hz<br>서울 OSM 지도와 Copernicus GLO-30 지표면을 사용합니다. 약 25 × 31 m 간격의 자료에서 지면을 추정합니다. 도로와 보도 정보가 연결되는 구간에 가상 경계석과 횡단부를 추가했습니다. 실측 경사로나 교량 높이는 포함되지 않습니다. 보도 폭과 일부 횡단 방향은 추정치입니다. 건물 높이는 태그, 층수 또는 추정값이며 건물 외관과 가로 시설, 인물, 차량은 가상입니다. 실제 안전성 검증용으로 사용할 수 없습니다.</small><p><small>' +
+      '<hr><small>ROAM v1.1 · Rapier 3D · 60 Hz<br>서울 OSM 지도와 Copernicus GLO-30 지표면을 사용합니다. 약 25 × 31 m 간격의 자료에서 지면을 추정합니다. 도로와 보도 정보가 연결되는 구간에 가상 경계석과 횡단부를 추가했습니다. 실측 경사로나 교량 높이는 포함되지 않습니다. 보도 폭과 일부 횡단 방향은 추정치입니다. 건물 높이는 태그, 층수 또는 추정값이며 건물 외관과 가로 시설, 인물, 차량은 가상입니다. 실제 안전성 검증용으로 사용할 수 없습니다.</small><p><small>' +
       demNotice +
       '</small><p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a></p>' +
       btn('osm', '가공 지도 JSON 저장', 'download') +
@@ -1019,7 +1022,7 @@ function choose(s) {
   panel('');
   setAim(s);
 }
-async function startTrial10(model) {
+async function startTrial11(model) {
   if (swapping) return;
   const id = trialID,
     seed = trialSeed;
@@ -1032,7 +1035,7 @@ async function startTrial10(model) {
   try {
     if (id === 'hill') await loadCity(() => {});
     await new Promise((resolve) => setTimeout(resolve, 30));
-    trial = scenario10(id, seed, model);
+    trial = scenario11(id, seed, model);
     const next = trial.sim;
     next.note = (s) => {
       if (activeTrial?.sim === next && !activeTrial.result) activeTrial.result = next.result;
@@ -1067,7 +1070,7 @@ async function startTrial10(model) {
       view.sync(sim, laser, grid);
       view.draw();
     }
-    $('place').textContent = fieldTrials[courses10.indexOf(id)];
+    $('place').textContent = fieldTrials[courses11.indexOf(id)];
     $('credit').hidden = sim.factory;
     mapMode(!view);
     togglePause(false);
@@ -1090,19 +1093,24 @@ function action(k) {
     panel(k);
     return;
   }
-  if (k.startsWith('scene10-') || k.startsWith('trial10-')) {
+  if (k === 'repeatBC' || k === 'repeatDA') {
+    trialID = 'crowd';
+    trialSeed = k === 'repeatBC' ? 10100 : 10111;
+    return startTrial11(k === 'repeatBC' ? base : dagger);
+  }
+  if (k.startsWith('scene11-') || k.startsWith('trial11-')) {
     const value = Number($('trialSeed')?.value ?? trialSeed);
     if (value < 1 || value > 999999 || !Number.isInteger(value)) {
       msg('1부터 999999 사이의 정수 시드를 넣으세요.');
       return;
     }
     trialSeed = value;
-    if (k.startsWith('scene10-')) {
+    if (k.startsWith('scene11-')) {
       trialID = k.slice(8);
       panel('trials');
       return;
     }
-    return startTrial10(stock[Number(k.slice(8))]);
+    return startTrial11(stock[Number(k.slice(8))]);
   }
   if (k === 'exportRL' || k === 'exportDagger') {
     const p = k === 'exportRL' ? rl : dagger;
@@ -1461,6 +1469,7 @@ function refresh() {
         ['총질량', fmt(a.massKg, 1) + ' kg'],
         ['마찰계수 μ', fmt(a.mu)],
         ['노면 경사', fmt(a.grade * 100, 1) + '%'],
+        ['차체 피치 / 롤', fmt(a.bodyPitchRad * 180 / Math.PI) + '° / ' + fmt(a.bodyRollRad * 180 / Math.PI) + '°'],
         ['제동거리 추정', fmt(a.brakingM) + ' m'],
         ['소비량 추정', fmt(a.energyWh, 3) + ' Wh'],
         ...(cameraAssist
@@ -1485,7 +1494,15 @@ function refresh() {
             '</td></tr>',
         )
         .join('') +
-      '</tbody></table>';
+      '</tbody></table>' +
+      '<h3>바퀴별 하중과 접지력</h3>' +
+      w.map((t,i) => {
+        const pct = Math.min(100, Math.max(0, t.utilization * 100));
+        return '<div class="forceLine"><span>' + ['앞 왼쪽','앞 오른쪽','뒤 왼쪽','뒤 오른쪽'][i] +
+          '</span><b>' + fmt(t.normalN,0) + ' N</b><meter min="0" max="100" low="70" high="95" optimum="0" value="' +
+          pct + '" aria-label="마찰력 사용률"></meter><span>' + fmt(pct,0) + '%</span></div>';
+      }).join('') +
+      '<small>바퀴가 지면을 누르는 힘(N)과 현재 사용 중인 마찰력의 비율입니다. 100%에서 마찰 한계에 도달합니다.</small>';
   }
   const explain = $('intentReadout');
   if (explain) {

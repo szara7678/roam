@@ -1,0 +1,2335 @@
+[
+  {
+    "course": "crowd",
+    "seed": 10100,
+    "policy": "ROAM-BC",
+    "status": "timeout",
+    "seconds": 35,
+    "contacts": 0,
+    "pedestrian_contact": 0,
+    "metres": 39.3441,
+    "goal_error_m": 10.4405,
+    "reroutes": 7,
+    "min_human_gap_m": 0.35327,
+    "braking_events": 90,
+    "energy_Wh": 0.89984,
+    "max_grade_pct": 1.06019,
+    "peak_mps": 1.94729,
+    "payload_kg": 0,
+    "wet": 0,
+    "people": 12,
+    "start_x": 7.2362,
+    "start_z": -15,
+    "start_yaw": -0.54805,
+    "goal_x": 6.73221,
+    "goal_z": -27,
+    "stoppedSec": 3.2,
+    "turningSec": 10,
+    "behind": 4,
+    "path": [
+      {
+        "t": 0,
+        "x": 7.2362,
+        "z": -15,
+        "remaining": 12.0106,
+        "via": [
+          6.7322,
+          -27
+        ],
+        "backwards": false
+      },
+      {
+        "t": 1.5,
+        "x": 7.2856,
+        "z": -16.9694,
+        "remaining": 10.0459,
+        "via": [
+          6.4,
+          -17
+        ],
+        "backwards": false
+      },
+      {
+        "t": 11.3,
+        "x": -0.1085,
+        "z": -23.0179,
+        "remaining": 7.9153,
+        "via": [
+          3.4,
+          -19.4
+        ],
+        "backwards": false
+      },
+      {
+        "t": 12.5,
+        "x": -0.1651,
+        "z": -23.1899,
+        "remaining": 7.8798,
+        "via": [
+          -0.2,
+          -26.6
+        ],
+        "backwards": false
+      },
+      {
+        "t": 13.8,
+        "x": 0.1544,
+        "z": -24.337,
+        "remaining": 7.0964,
+        "via": [
+          -0.2,
+          -24.8
+        ],
+        "backwards": true
+      },
+      {
+        "t": 15,
+        "x": 0.0246,
+        "z": -25.0163,
+        "remaining": 6.9948,
+        "via": [
+          -0.2,
+          -23
+        ],
+        "backwards": true
+      },
+      {
+        "t": 16.6,
+        "x": -0.0014,
+        "z": -25.0418,
+        "remaining": 7.0126,
+        "via": [
+          -2.6,
+          -27.2
+        ],
+        "backwards": true
+      },
+      {
+        "t": 29.5,
+        "x": 5.2663,
+        "z": -37.8796,
+        "remaining": 10.9779,
+        "via": [
+          6.4,
+          -38.6
+        ],
+        "backwards": true
+      }
+    ],
+    "approach": []
+  },
+  {
+    "course": "crowd",
+    "seed": 10102,
+    "policy": "ROAM-DAgger",
+    "status": "timeout",
+    "seconds": 35,
+    "contacts": 0,
+    "pedestrian_contact": 0,
+    "metres": 40.6424,
+    "goal_error_m": 10.4491,
+    "reroutes": 9,
+    "min_human_gap_m": 0.66064,
+    "braking_events": 67,
+    "energy_Wh": 1.03893,
+    "max_grade_pct": 1.01877,
+    "peak_mps": 1.98095,
+    "payload_kg": 0,
+    "wet": 0,
+    "people": 12,
+    "start_x": 7.28161,
+    "start_z": -15,
+    "start_yaw": -1.12751,
+    "goal_x": 6.63466,
+    "goal_z": -27,
+    "stoppedSec": 2.1,
+    "turningSec": 14.8,
+    "behind": 8,
+    "path": [
+      {
+        "t": 0,
+        "x": 7.2816,
+        "z": -15,
+        "remaining": 12.0174,
+        "via": [
+          6.6347,
+          -27
+        ],
+        "backwards": false
+      },
+      {
+        "t": 1.3,
+        "x": 7.7693,
+        "z": -16.286,
+        "remaining": 10.7739,
+        "via": [
+          3.4,
+          -15.8
+        ],
+        "backwards": true
+      },
+      {
+        "t": 2.5,
+        "x": 7.3503,
+        "z": -17.0017,
+        "remaining": 10.0238,
+        "via": [
+          5.8,
+          -15.2
+        ],
+        "backwards": true
+      },
+      {
+        "t": 12.5,
+        "x": 6.0292,
+        "z": -22.1026,
+        "remaining": 4.9347,
+        "via": [
+          0.4,
+          -22.4
+        ],
+        "backwards": true
+      },
+      {
+        "t": 13.7,
+        "x": 5.7882,
+        "z": -22.8773,
+        "remaining": 4.2087,
+        "via": [
+          5.2,
+          -22.4
+        ],
+        "backwards": true
+      },
+      {
+        "t": 21.7,
+        "x": 0.7241,
+        "z": -27.622,
+        "remaining": 5.9432,
+        "via": [
+          0.4,
+          -27.2
+        ],
+        "backwards": true
+      },
+      {
+        "t": 22.9,
+        "x": 0.855,
+        "z": -27.6976,
+        "remaining": 5.8217,
+        "via": [
+          -0.2,
+          -26.6
+        ],
+        "backwards": true
+      },
+      {
+        "t": 28.6,
+        "x": 0.3468,
+        "z": -22.3649,
+        "remaining": 7.8117,
+        "via": [
+          0.4,
+          -20
+        ],
+        "backwards": true
+      },
+      {
+        "t": 31.9,
+        "x": 1.5239,
+        "z": -18.785,
+        "remaining": 9.675,
+        "via": [
+          1.6,
+          -18.2
+        ],
+        "backwards": true
+      },
+      {
+        "t": 34,
+        "x": 2.4041,
+        "z": -17.6014,
+        "remaining": 10.3068,
+        "via": [
+          2.8,
+          -20.6
+        ],
+        "backwards": false
+      }
+    ],
+    "approach": []
+  },
+  {
+    "course": "crowd",
+    "seed": 10110,
+    "policy": "ROAM-RL",
+    "status": "timeout",
+    "seconds": 35,
+    "contacts": 0,
+    "pedestrian_contact": 0,
+    "metres": 34.1788,
+    "goal_error_m": 7.9863,
+    "reroutes": 14,
+    "min_human_gap_m": 0.13701,
+    "braking_events": 38,
+    "energy_Wh": 0.83505,
+    "max_grade_pct": 1.01877,
+    "peak_mps": 1.95876,
+    "payload_kg": 0,
+    "wet": 0,
+    "people": 12,
+    "start_x": 7.46324,
+    "start_z": -15,
+    "start_yaw": -0.34534,
+    "goal_x": 7.2445,
+    "goal_z": -27,
+    "stoppedSec": 5.4,
+    "turningSec": 0,
+    "behind": 7,
+    "path": [
+      {
+        "t": 0,
+        "x": 7.4632,
+        "z": -15,
+        "remaining": 12.002,
+        "via": [
+          7.2445,
+          -27
+        ],
+        "backwards": false
+      },
+      {
+        "t": 2.8,
+        "x": 7.4857,
+        "z": -19.2185,
+        "remaining": 7.7852,
+        "via": [
+          7.2445,
+          -27
+        ],
+        "backwards": false
+      },
+      {
+        "t": 4,
+        "x": 7.4709,
+        "z": -19.7355,
+        "remaining": 7.2681,
+        "via": [
+          4.6,
+          -18.8
+        ],
+        "backwards": true
+      },
+      {
+        "t": 15.9,
+        "x": -0.3115,
+        "z": -26.4195,
+        "remaining": 7.5782,
+        "via": [
+          -0.2,
+          -23
+        ],
+        "backwards": true
+      },
+      {
+        "t": 17.2,
+        "x": -0.0898,
+        "z": -26.5901,
+        "remaining": 7.3457,
+        "via": [
+          -0.8,
+          -26.6
+        ],
+        "backwards": true
+      },
+      {
+        "t": 18.4,
+        "x": -0.0819,
+        "z": -26.5888,
+        "remaining": 7.3379,
+        "via": [
+          -2,
+          -23
+        ],
+        "backwards": true
+      },
+      {
+        "t": 20.3,
+        "x": -0.9227,
+        "z": -24.2305,
+        "remaining": 8.624,
+        "via": [
+          -2.6,
+          -24.2
+        ],
+        "backwards": true
+      },
+      {
+        "t": 22.8,
+        "x": -3.3167,
+        "z": -23.9129,
+        "remaining": 11.0031,
+        "via": [
+          -0.8,
+          -25.4
+        ],
+        "backwards": false
+      },
+      {
+        "t": 24.2,
+        "x": -3.429,
+        "z": -23.8948,
+        "remaining": 11.116,
+        "via": [
+          1,
+          -27.8
+        ],
+        "backwards": false
+      },
+      {
+        "t": 25.6,
+        "x": -3.4521,
+        "z": -24.8836,
+        "remaining": 10.904,
+        "via": [
+          1,
+          -27.8
+        ],
+        "backwards": false
+      },
+      {
+        "t": 26.8,
+        "x": -2.8103,
+        "z": -25.4939,
+        "remaining": 10.167,
+        "via": [
+          0.4,
+          -22.4
+        ],
+        "backwards": false
+      },
+      {
+        "t": 29.3,
+        "x": -0.289,
+        "z": -23.9023,
+        "remaining": 8.1455,
+        "via": [
+          -0.2,
+          -26.6
+        ],
+        "backwards": false
+      },
+      {
+        "t": 30.7,
+        "x": 0.0051,
+        "z": -23.5232,
+        "remaining": 8.031,
+        "via": [
+          -0.2,
+          -23
+        ],
+        "backwards": true
+      },
+      {
+        "t": 31.9,
+        "x": 0.1482,
+        "z": -23.4327,
+        "remaining": 7.9425,
+        "via": [
+          -0.2,
+          -23.6
+        ],
+        "backwards": true
+      },
+      {
+        "t": 33.1,
+        "x": 0.1902,
+        "z": -23.1528,
+        "remaining": 8.0352,
+        "via": [
+          1,
+          -23
+        ],
+        "backwards": false
+      }
+    ],
+    "approach": []
+  },
+  {
+    "course": "crowd",
+    "seed": 10111,
+    "policy": "ROAM-DAgger",
+    "status": "success",
+    "seconds": 27.6,
+    "contacts": 1,
+    "pedestrian_contact": 1,
+    "metres": 33.2137,
+    "goal_error_m": 0.2041,
+    "reroutes": 7,
+    "min_human_gap_m": 0.00025,
+    "braking_events": 50,
+    "energy_Wh": 0.81363,
+    "max_grade_pct": 1.01877,
+    "peak_mps": 1.98392,
+    "payload_kg": 0,
+    "wet": 0,
+    "people": 12,
+    "start_x": 7.48594,
+    "start_z": -15,
+    "start_yaw": -0.63507,
+    "goal_x": 7.19572,
+    "goal_z": -27,
+    "stoppedSec": 2.1,
+    "turningSec": 7,
+    "behind": 3,
+    "path": [
+      {
+        "t": 0,
+        "x": 7.4859,
+        "z": -15,
+        "remaining": 12.0035,
+        "via": [
+          7.1957,
+          -27
+        ],
+        "backwards": false
+      },
+      {
+        "t": 1.6,
+        "x": 7.6212,
+        "z": -17.1665,
+        "remaining": 9.8427,
+        "via": [
+          4.6,
+          -15.2
+        ],
+        "backwards": true
+      },
+      {
+        "t": 2.8,
+        "x": 7.4512,
+        "z": -17.7039,
+        "remaining": 9.2996,
+        "via": [
+          7,
+          -15.8
+        ],
+        "backwards": true
+      },
+      {
+        "t": 12,
+        "x": 0.0675,
+        "z": -16.996,
+        "remaining": 12.2838,
+        "via": [
+          -0.2,
+          -16.4
+        ],
+        "backwards": true
+      },
+      {
+        "t": 23,
+        "x": 7.1969,
+        "z": -23.2329,
+        "remaining": 3.7671,
+        "via": [
+          7.1957,
+          -27
+        ],
+        "backwards": false
+      },
+      {
+        "t": 24.2,
+        "x": 7.1961,
+        "z": -24.8037,
+        "remaining": 2.1963,
+        "via": [
+          7.1957,
+          -27
+        ],
+        "backwards": false
+      },
+      {
+        "t": 25.5,
+        "x": 7.197,
+        "z": -25.7476,
+        "remaining": 1.2524,
+        "via": [
+          7.1957,
+          -27
+        ],
+        "backwards": false
+      },
+      {
+        "t": 26.7,
+        "x": 7.1976,
+        "z": -26.2187,
+        "remaining": 0.7813,
+        "via": [
+          7.1957,
+          -27
+        ],
+        "backwards": false
+      }
+    ],
+    "approach": [
+      {
+        "t": 22.9,
+        "x": 7.1965,
+        "z": -23.0374,
+        "v": 1.9594,
+        "target": 1.9594,
+        "front": 2.6721,
+        "nearest": 2.6721,
+        "person": 9,
+        "gap": 2.1452,
+        "hits": 0
+      },
+      {
+        "t": 23,
+        "x": 7.1969,
+        "z": -23.2329,
+        "v": 1.9381,
+        "target": 1.9381,
+        "front": 2.3525,
+        "nearest": 2.3525,
+        "person": 9,
+        "gap": 1.815,
+        "hits": 0
+      },
+      {
+        "t": 23.1,
+        "x": 7.1973,
+        "z": -23.4264,
+        "v": 1.9179,
+        "target": 1.9179,
+        "front": 2.0517,
+        "nearest": 2.0208,
+        "person": 9,
+        "gap": 1.4935,
+        "hits": 0
+      },
+      {
+        "t": 23.2,
+        "x": 7.1975,
+        "z": -23.6172,
+        "v": 1.8603,
+        "target": 1.6697,
+        "front": 1.8641,
+        "nearest": 1.7133,
+        "person": 9,
+        "gap": 1.1845,
+        "hits": 0
+      },
+      {
+        "t": 23.3,
+        "x": 7.1977,
+        "z": -23.7885,
+        "v": 1.7017,
+        "target": 1.9836,
+        "front": 7.2737,
+        "nearest": 1.4347,
+        "person": 9,
+        "gap": 0.9079,
+        "hits": 0
+      },
+      {
+        "t": 23.4,
+        "x": 7.1979,
+        "z": -23.9695,
+        "v": 1.8866,
+        "target": 1.9838,
+        "front": 6.9951,
+        "nearest": 1.166,
+        "person": 9,
+        "gap": 0.6454,
+        "hits": 0
+      },
+      {
+        "t": 23.5,
+        "x": 7.198,
+        "z": -24.1659,
+        "v": 1.9839,
+        "target": 1.9839,
+        "front": 6.6697,
+        "nearest": 0.9813,
+        "person": 9,
+        "gap": 0.4814,
+        "hits": 0
+      },
+      {
+        "t": 23.6,
+        "x": 7.198,
+        "z": -24.3633,
+        "v": 1.9263,
+        "target": 1.1855,
+        "front": 6.37,
+        "nearest": 0.811,
+        "person": 9,
+        "gap": 0.3132,
+        "hits": 0
+      },
+      {
+        "t": 23.7,
+        "x": 7.1981,
+        "z": -24.5358,
+        "v": 1.5805,
+        "target": 0,
+        "front": 0.8373,
+        "nearest": 0.6646,
+        "person": 9,
+        "gap": 0.168,
+        "hits": 0
+      },
+      {
+        "t": 23.8,
+        "x": 7.1981,
+        "z": -24.6736,
+        "v": 1.2347,
+        "target": 0,
+        "front": 0.6067,
+        "nearest": 0.5443,
+        "person": 9,
+        "gap": 0.0588,
+        "hits": 0
+      },
+      {
+        "t": 23.9,
+        "x": 7.1959,
+        "z": -24.7706,
+        "v": 0.5144,
+        "target": 0,
+        "front": 0.4789,
+        "nearest": 0.4752,
+        "person": 9,
+        "gap": 0.0002,
+        "hits": 1
+      },
+      {
+        "t": 24,
+        "x": 7.196,
+        "z": -24.8012,
+        "v": 0.1619,
+        "target": 0,
+        "front": 0.4953,
+        "nearest": 0.4953,
+        "person": 9,
+        "gap": 0.0258,
+        "hits": 1
+      },
+      {
+        "t": 24.1,
+        "x": 7.1961,
+        "z": -24.8037,
+        "v": 0,
+        "target": 0,
+        "front": 0.5579,
+        "nearest": 0.5579,
+        "person": 9,
+        "gap": 0.1033,
+        "hits": 1
+      },
+      {
+        "t": 24.2,
+        "x": 7.1961,
+        "z": -24.8037,
+        "v": 0,
+        "target": 0,
+        "front": 0.6583,
+        "nearest": 0.6583,
+        "person": 9,
+        "gap": 0.2025,
+        "hits": 1
+      },
+      {
+        "t": 24.3,
+        "x": 7.1962,
+        "z": -24.8037,
+        "v": 0,
+        "target": 0,
+        "front": 0.7775,
+        "nearest": 0.7775,
+        "person": 9,
+        "gap": 0.3159,
+        "hits": 1
+      },
+      {
+        "t": 24.4,
+        "x": 7.1963,
+        "z": -24.8037,
+        "v": 0,
+        "target": 0,
+        "front": 0.9074,
+        "nearest": 0.8982,
+        "person": 9,
+        "gap": 0.4396,
+        "hits": 1
+      },
+      {
+        "t": 24.5,
+        "x": 7.1964,
+        "z": -24.8046,
+        "v": 0.0524,
+        "target": 0.2336,
+        "front": 1.0435,
+        "nearest": 0.9693,
+        "person": 9,
+        "gap": 0.493,
+        "hits": 1
+      },
+      {
+        "t": 24.6,
+        "x": 7.1965,
+        "z": -24.821,
+        "v": 0.2444,
+        "target": 1.7835,
+        "front": 4.7182,
+        "nearest": 0.9742,
+        "person": 9,
+        "gap": 0.5119,
+        "hits": 1
+      },
+      {
+        "t": 24.7,
+        "x": 7.1966,
+        "z": -24.8567,
+        "v": 0.4365,
+        "target": 1.9847,
+        "front": 4.5607,
+        "nearest": 1.0223,
+        "person": 9,
+        "gap": 0.5365,
+        "hits": 1
+      },
+      {
+        "t": 24.8,
+        "x": 7.1967,
+        "z": -24.9115,
+        "v": 0.6285,
+        "target": 1.9846,
+        "front": 4.4248,
+        "nearest": 1.0366,
+        "person": 9,
+        "gap": 0.57,
+        "hits": 1
+      },
+      {
+        "t": 24.9,
+        "x": 7.1968,
+        "z": -24.9855,
+        "v": 0.8205,
+        "target": 1.9846,
+        "front": 4.2253,
+        "nearest": 1.0208,
+        "person": 9,
+        "gap": 0.5454,
+        "hits": 1
+      }
+    ]
+  },
+  {
+    "course": "crowd",
+    "seed": 10113,
+    "policy": "P",
+    "status": "timeout",
+    "seconds": 35,
+    "contacts": 0,
+    "pedestrian_contact": 0,
+    "metres": 33.1641,
+    "goal_error_m": 0.6703,
+    "reroutes": 12,
+    "min_human_gap_m": 0.41424,
+    "braking_events": 41,
+    "energy_Wh": 0.8193,
+    "max_grade_pct": 1.01877,
+    "peak_mps": 1.99999,
+    "payload_kg": 0,
+    "wet": 0,
+    "people": 12,
+    "start_x": 6.49135,
+    "start_z": -15,
+    "start_yaw": -1.21453,
+    "goal_x": 7.09818,
+    "goal_z": -27,
+    "stoppedSec": 12.4,
+    "turningSec": 13.5,
+    "behind": 8,
+    "path": [
+      {
+        "t": 0,
+        "x": 6.4913,
+        "z": -15,
+        "remaining": 12.0153,
+        "via": [
+          7.0982,
+          -27
+        ],
+        "backwards": false
+      },
+      {
+        "t": 1.8,
+        "x": 6.7942,
+        "z": -16.7546,
+        "remaining": 10.2499,
+        "via": [
+          4.6,
+          -15.2
+        ],
+        "backwards": true
+      },
+      {
+        "t": 3.7,
+        "x": 6.5529,
+        "z": -17.2302,
+        "remaining": 9.785,
+        "via": [
+          7,
+          -16.4
+        ],
+        "backwards": true
+      },
+      {
+        "t": 4.9,
+        "x": 6.4839,
+        "z": -17.1001,
+        "remaining": 9.919,
+        "via": [
+          0.4,
+          -17.6
+        ],
+        "backwards": false
+      },
+      {
+        "t": 6.1,
+        "x": 6.4618,
+        "z": -17.0493,
+        "remaining": 9.9711,
+        "via": [
+          7,
+          -17
+        ],
+        "backwards": true
+      },
+      {
+        "t": 7.3,
+        "x": 6.4619,
+        "z": -17.0485,
+        "remaining": 9.9718,
+        "via": [
+          7,
+          -17.6
+        ],
+        "backwards": false
+      },
+      {
+        "t": 8.5,
+        "x": 6.4693,
+        "z": -17.0479,
+        "remaining": 9.972,
+        "via": [
+          6.4,
+          -14.6
+        ],
+        "backwards": true
+      },
+      {
+        "t": 9.7,
+        "x": 6.5121,
+        "z": -16.9996,
+        "remaining": 10.0176,
+        "via": [
+          7,
+          -17.6
+        ],
+        "backwards": false
+      },
+      {
+        "t": 10.9,
+        "x": 6.5303,
+        "z": -16.9894,
+        "remaining": 10.0267,
+        "via": [
+          1.6,
+          -20
+        ],
+        "backwards": false
+      },
+      {
+        "t": 12.1,
+        "x": 6.5313,
+        "z": -16.9894,
+        "remaining": 10.0267,
+        "via": [
+          7,
+          -16.4
+        ],
+        "backwards": true
+      },
+      {
+        "t": 13.3,
+        "x": 6.5324,
+        "z": -16.9894,
+        "remaining": 10.0266,
+        "via": [
+          2.8,
+          -15.8
+        ],
+        "backwards": true
+      },
+      {
+        "t": 14.5,
+        "x": 6.5334,
+        "z": -16.9894,
+        "remaining": 10.0265,
+        "via": [
+          6.4,
+          -16.4
+        ],
+        "backwards": true
+      },
+      {
+        "t": 15.7,
+        "x": 6.5344,
+        "z": -16.9894,
+        "remaining": 10.0265,
+        "via": [
+          1,
+          -12.8
+        ],
+        "backwards": true
+      }
+    ],
+    "approach": []
+  },
+  {
+    "course": "crowd",
+    "seed": 10114,
+    "policy": "ROAM-RL",
+    "status": "timeout",
+    "seconds": 35,
+    "contacts": 0,
+    "pedestrian_contact": 0,
+    "metres": 41.2116,
+    "goal_error_m": 7.3814,
+    "reroutes": 7,
+    "min_human_gap_m": 0.33098,
+    "braking_events": 38,
+    "energy_Wh": 0.89179,
+    "max_grade_pct": 1.01877,
+    "peak_mps": 1.95977,
+    "payload_kg": 0,
+    "wet": 0,
+    "people": 12,
+    "start_x": 6.51405,
+    "start_z": -15,
+    "start_yaw": -1.50426,
+    "goal_x": 7.04941,
+    "goal_z": -27,
+    "stoppedSec": 2.4,
+    "turningSec": 0,
+    "behind": 3,
+    "path": [
+      {
+        "t": 0,
+        "x": 6.5141,
+        "z": -15,
+        "remaining": 12.0119,
+        "via": [
+          7.0494,
+          -27
+        ],
+        "backwards": false
+      },
+      {
+        "t": 3.5,
+        "x": 7.4971,
+        "z": -19.7536,
+        "remaining": 7.2602,
+        "via": [
+          1,
+          -19.4
+        ],
+        "backwards": false
+      },
+      {
+        "t": 4.7,
+        "x": 7.0106,
+        "z": -20.6476,
+        "remaining": 6.3525,
+        "via": [
+          6.4,
+          -20
+        ],
+        "backwards": true
+      },
+      {
+        "t": 15.4,
+        "x": -1.0495,
+        "z": -25.0613,
+        "remaining": 8.3277,
+        "via": [
+          -2,
+          -26
+        ],
+        "backwards": true
+      },
+      {
+        "t": 16.6,
+        "x": -0.8743,
+        "z": -25.63,
+        "remaining": 8.0413,
+        "via": [
+          0.4,
+          -20
+        ],
+        "backwards": false
+      },
+      {
+        "t": 17.8,
+        "x": -0.8733,
+        "z": -25.63,
+        "remaining": 8.0403,
+        "via": [
+          -0.2,
+          -23
+        ],
+        "backwards": false
+      },
+      {
+        "t": 24,
+        "x": 2.539,
+        "z": -19.6622,
+        "remaining": 8.6132,
+        "via": [
+          7,
+          -23.6
+        ],
+        "backwards": false
+      },
+      {
+        "t": 25.8,
+        "x": 4.2925,
+        "z": -19.6196,
+        "remaining": 7.8785,
+        "via": [
+          2.8,
+          -20
+        ],
+        "backwards": true
+      }
+    ],
+    "approach": []
+  },
+  {
+    "course": "crowd",
+    "seed": 10126,
+    "policy": "ROAM-Demo",
+    "status": "timeout",
+    "seconds": 35,
+    "contacts": 0,
+    "pedestrian_contact": 0,
+    "metres": 39.2216,
+    "goal_error_m": 0.1937,
+    "reroutes": 9,
+    "min_human_gap_m": 0.32245,
+    "braking_events": 75,
+    "energy_Wh": 0.87032,
+    "max_grade_pct": 1.01877,
+    "peak_mps": 2,
+    "payload_kg": 0,
+    "wet": 0,
+    "people": 12,
+    "start_x": 6.7865,
+    "start_z": -15,
+    "start_yaw": 1.219,
+    "goal_x": 7.46416,
+    "goal_z": -27,
+    "stoppedSec": 6.7,
+    "turningSec": 10.3,
+    "behind": 8,
+    "path": [
+      {
+        "t": 0,
+        "x": 6.7865,
+        "z": -15,
+        "remaining": 12.0191,
+        "via": [
+          7.4642,
+          -27
+        ],
+        "backwards": false
+      },
+      {
+        "t": 1.1,
+        "x": 6.3877,
+        "z": -15.6128,
+        "remaining": 11.4379,
+        "via": [
+          4.6,
+          -17
+        ],
+        "backwards": false
+      },
+      {
+        "t": 10.5,
+        "x": 0.4844,
+        "z": -27.4258,
+        "remaining": 6.9927,
+        "via": [
+          -0.2,
+          -26.6
+        ],
+        "backwards": true
+      },
+      {
+        "t": 11.7,
+        "x": 0.587,
+        "z": -27.5059,
+        "remaining": 6.8957,
+        "via": [
+          -0.2,
+          -28.4
+        ],
+        "backwards": true
+      },
+      {
+        "t": 12.9,
+        "x": 0.588,
+        "z": -27.5059,
+        "remaining": 6.8947,
+        "via": [
+          -0.2,
+          -26.6
+        ],
+        "backwards": true
+      },
+      {
+        "t": 14.1,
+        "x": 0.589,
+        "z": -27.5059,
+        "remaining": 6.8937,
+        "via": [
+          0.4,
+          -37.4
+        ],
+        "backwards": true
+      },
+      {
+        "t": 15.3,
+        "x": 0.6093,
+        "z": -27.5144,
+        "remaining": 6.8741,
+        "via": [
+          -0.2,
+          -26.6
+        ],
+        "backwards": true
+      },
+      {
+        "t": 16.5,
+        "x": 0.6117,
+        "z": -27.5152,
+        "remaining": 6.8718,
+        "via": [
+          -0.2,
+          -26.6
+        ],
+        "backwards": true
+      },
+      {
+        "t": 17.7,
+        "x": 0.6366,
+        "z": -27.3572,
+        "remaining": 6.8369,
+        "via": [
+          -0.2,
+          -26.6
+        ],
+        "backwards": true
+      },
+      {
+        "t": 20.3,
+        "x": -0.393,
+        "z": -25.0646,
+        "remaining": 8.092,
+        "via": [
+          -2,
+          -23.6
+        ],
+        "backwards": true
+      }
+    ],
+    "approach": []
+  },
+  {
+    "course": "crowd",
+    "seed": 10148,
+    "policy": "ROAM-DAgger",
+    "status": "timeout",
+    "seconds": 35,
+    "contacts": 0,
+    "pedestrian_contact": 0,
+    "metres": 33.6052,
+    "goal_error_m": 2.4441,
+    "reroutes": 9,
+    "min_human_gap_m": 0.37179,
+    "braking_events": 51,
+    "energy_Wh": 0.87419,
+    "max_grade_pct": 1.01877,
+    "peak_mps": 1.98412,
+    "payload_kg": 0,
+    "wet": 0,
+    "people": 12,
+    "start_x": 7.28599,
+    "start_z": -15,
+    "start_yaw": 1.04496,
+    "goal_x": 7.3912,
+    "goal_z": -27,
+    "stoppedSec": 4.7,
+    "turningSec": 15.9,
+    "behind": 5,
+    "path": [
+      {
+        "t": 0,
+        "x": 7.286,
+        "z": -15,
+        "remaining": 12.0005,
+        "via": [
+          7.3912,
+          -27
+        ],
+        "backwards": false
+      },
+      {
+        "t": 1.1,
+        "x": 6.8743,
+        "z": -16.0183,
+        "remaining": 10.9939,
+        "via": [
+          -0.2,
+          -15.8
+        ],
+        "backwards": true
+      },
+      {
+        "t": 9,
+        "x": -2.5727,
+        "z": -18.8277,
+        "remaining": 12.8867,
+        "via": [
+          -0.8,
+          -17.6
+        ],
+        "backwards": false
+      },
+      {
+        "t": 10.2,
+        "x": -2.2892,
+        "z": -19.0968,
+        "remaining": 12.4968,
+        "via": [
+          -2.6,
+          -19.4
+        ],
+        "backwards": true
+      },
+      {
+        "t": 13.2,
+        "x": 0.4075,
+        "z": -22.2807,
+        "remaining": 8.4287,
+        "via": [
+          0.4,
+          -21.2
+        ],
+        "backwards": true
+      },
+      {
+        "t": 20.4,
+        "x": 4.2554,
+        "z": -18.8798,
+        "remaining": 8.7046,
+        "via": [
+          3.4,
+          -18.2
+        ],
+        "backwards": true
+      },
+      {
+        "t": 22.2,
+        "x": 4.3333,
+        "z": -19.0872,
+        "remaining": 8.4832,
+        "via": [
+          7.6,
+          -21.8
+        ],
+        "backwards": false
+      },
+      {
+        "t": 23.4,
+        "x": 4.2758,
+        "z": -19.2753,
+        "remaining": 8.3293,
+        "via": [
+          4.6,
+          -18.8
+        ],
+        "backwards": true
+      },
+      {
+        "t": 26.3,
+        "x": 5.1756,
+        "z": -19.1651,
+        "remaining": 8.1421,
+        "via": [
+          4.6,
+          -19.4
+        ],
+        "backwards": false
+      },
+      {
+        "t": 34,
+        "x": 7.6349,
+        "z": -23.8552,
+        "remaining": 3.1543,
+        "via": [
+          7.3912,
+          -27
+        ],
+        "backwards": false
+      }
+    ],
+    "approach": []
+  },
+  {
+    "course": "crowd",
+    "seed": 10156,
+    "policy": "P",
+    "status": "timeout",
+    "seconds": 35,
+    "contacts": 0,
+    "pedestrian_contact": 0,
+    "metres": 41.1768,
+    "goal_error_m": 8.8239,
+    "reroutes": 6,
+    "min_human_gap_m": 0.64068,
+    "braking_events": 45,
+    "energy_Wh": 0.97598,
+    "max_grade_pct": 1.06019,
+    "peak_mps": 2,
+    "payload_kg": 0,
+    "wet": 0,
+    "people": 12,
+    "start_x": 7.46762,
+    "start_z": -15,
+    "start_yaw": -1.27287,
+    "goal_x": 7.00103,
+    "goal_z": -27,
+    "stoppedSec": 6,
+    "turningSec": 11.6,
+    "behind": 3,
+    "path": [
+      {
+        "t": 0,
+        "x": 7.4676,
+        "z": -15,
+        "remaining": 12.0091,
+        "via": [
+          7.001,
+          -27
+        ],
+        "backwards": false
+      },
+      {
+        "t": 2,
+        "x": 7.6057,
+        "z": -16.9242,
+        "remaining": 10.0939,
+        "via": [
+          -0.8,
+          -17
+        ],
+        "backwards": false
+      },
+      {
+        "t": 6.2,
+        "x": 1.6541,
+        "z": -17.2008,
+        "remaining": 11.1631,
+        "via": [
+          1.6,
+          -18.2
+        ],
+        "backwards": false
+      },
+      {
+        "t": 17.7,
+        "x": 1.2364,
+        "z": -27.7538,
+        "remaining": 5.8137,
+        "via": [
+          0.4,
+          -29
+        ],
+        "backwards": true
+      },
+      {
+        "t": 31.2,
+        "x": 6.897,
+        "z": -36.062,
+        "remaining": 9.0626,
+        "via": [
+          5.2,
+          -38
+        ],
+        "backwards": true
+      },
+      {
+        "t": 33.1,
+        "x": 6.8482,
+        "z": -35.8195,
+        "remaining": 8.8209,
+        "via": [
+          9.4,
+          -33.8
+        ],
+        "backwards": false
+      },
+      {
+        "t": 34.3,
+        "x": 6.8391,
+        "z": -35.8224,
+        "remaining": 8.8239,
+        "via": [
+          7.6,
+          -36.8
+        ],
+        "backwards": true
+      }
+    ],
+    "approach": []
+  },
+  {
+    "course": "crowd",
+    "seed": 10167,
+    "policy": "ROAM-DAgger",
+    "status": "timeout",
+    "seconds": 35,
+    "contacts": 0,
+    "pedestrian_contact": 0,
+    "metres": 50.7292,
+    "goal_error_m": 5.6672,
+    "reroutes": 5,
+    "min_human_gap_m": 0.5057,
+    "braking_events": 41,
+    "energy_Wh": 0.97303,
+    "max_grade_pct": 1.06019,
+    "peak_mps": 1.98473,
+    "payload_kg": 0,
+    "wet": 0,
+    "people": 12,
+    "start_x": 6.67737,
+    "start_z": -15,
+    "start_yaw": -1.35989,
+    "goal_x": 7.46455,
+    "goal_z": -27,
+    "stoppedSec": 1.8,
+    "turningSec": 8.7,
+    "behind": 4,
+    "path": [
+      {
+        "t": 0,
+        "x": 6.6774,
+        "z": -15,
+        "remaining": 12.0258,
+        "via": [
+          7.4645,
+          -27
+        ],
+        "backwards": false
+      },
+      {
+        "t": 1.6,
+        "x": 7.4192,
+        "z": -16.6046,
+        "remaining": 10.3955,
+        "via": [
+          3.4,
+          -16.4
+        ],
+        "backwards": true
+      },
+      {
+        "t": 6.7,
+        "x": 1.1243,
+        "z": -17.3907,
+        "remaining": 11.5124,
+        "via": [
+          7.6,
+          -24.2
+        ],
+        "backwards": false
+      },
+      {
+        "t": 11,
+        "x": 4.7195,
+        "z": -21.9176,
+        "remaining": 5.7763,
+        "via": [
+          -2,
+          -17.6
+        ],
+        "backwards": true
+      },
+      {
+        "t": 12.2,
+        "x": 5.0725,
+        "z": -22.2938,
+        "remaining": 5.2793,
+        "via": [
+          0.4,
+          -22.4
+        ],
+        "backwards": true
+      },
+      {
+        "t": 32.7,
+        "x": 7.9163,
+        "z": -33.0513,
+        "remaining": 6.0681,
+        "via": [
+          7.6,
+          -35.6
+        ],
+        "backwards": true
+      }
+    ],
+    "approach": []
+  },
+  {
+    "course": "crowd",
+    "seed": 10172,
+    "policy": "ROAM-BC",
+    "status": "timeout",
+    "seconds": 35,
+    "contacts": 0,
+    "pedestrian_contact": 0,
+    "metres": 46.5676,
+    "goal_error_m": 1.3367,
+    "reroutes": 4,
+    "min_human_gap_m": 0.50199,
+    "braking_events": 76,
+    "energy_Wh": 0.87969,
+    "max_grade_pct": 1.06015,
+    "peak_mps": 1.9873,
+    "payload_kg": 0,
+    "wet": 0,
+    "people": 12,
+    "start_x": 6.79089,
+    "start_z": -15,
+    "start_yaw": 0.29147,
+    "goal_x": 7.22069,
+    "goal_z": -27,
+    "stoppedSec": 2.5,
+    "turningSec": 6.9,
+    "behind": 2,
+    "path": [
+      {
+        "t": 0,
+        "x": 6.7909,
+        "z": -15,
+        "remaining": 12.0077,
+        "via": [
+          7.2207,
+          -27
+        ],
+        "backwards": false
+      },
+      {
+        "t": 2.1,
+        "x": 6.8789,
+        "z": -17.9405,
+        "remaining": 9.066,
+        "via": [
+          7.6,
+          -17
+        ],
+        "backwards": true
+      },
+      {
+        "t": 6,
+        "x": 7.772,
+        "z": -16.253,
+        "remaining": 10.7611,
+        "via": [
+          7,
+          -19.4
+        ],
+        "backwards": false
+      },
+      {
+        "t": 7.9,
+        "x": 7.7686,
+        "z": -16.0494,
+        "remaining": 10.9643,
+        "via": [
+          0.4,
+          -22.4
+        ],
+        "backwards": false
+      },
+      {
+        "t": 16.8,
+        "x": -0.1896,
+        "z": -26.3302,
+        "remaining": 7.4405,
+        "via": [
+          -1.4,
+          -27.8
+        ],
+        "backwards": true
+      }
+    ],
+    "approach": []
+  },
+  {
+    "course": "crowd",
+    "seed": 10177,
+    "policy": "P",
+    "status": "timeout",
+    "seconds": 35,
+    "contacts": 0,
+    "pedestrian_contact": 0,
+    "metres": 26.4004,
+    "goal_error_m": 9.3306,
+    "reroutes": 13,
+    "min_human_gap_m": 0.39152,
+    "braking_events": 48,
+    "energy_Wh": 0.97656,
+    "max_grade_pct": 1.01877,
+    "peak_mps": 1.99943,
+    "payload_kg": 0,
+    "wet": 0,
+    "people": 12,
+    "start_x": 6.90441,
+    "start_z": -15,
+    "start_yaw": -1.15718,
+    "goal_x": 6.97684,
+    "goal_z": -27,
+    "stoppedSec": 10.8,
+    "turningSec": 16.2,
+    "behind": 9,
+    "path": [
+      {
+        "t": 0,
+        "x": 6.9044,
+        "z": -15,
+        "remaining": 12.0002,
+        "via": [
+          6.9768,
+          -27
+        ],
+        "backwards": false
+      },
+      {
+        "t": 2.1,
+        "x": 7.1205,
+        "z": -17.3758,
+        "remaining": 9.6253,
+        "via": [
+          3.4,
+          -16.4
+        ],
+        "backwards": true
+      },
+      {
+        "t": 3.3,
+        "x": 7.0097,
+        "z": -17.9004,
+        "remaining": 9.0996,
+        "via": [
+          2.8,
+          -15.2
+        ],
+        "backwards": true
+      },
+      {
+        "t": 5.8,
+        "x": 3.8581,
+        "z": -15.9642,
+        "remaining": 11.4681,
+        "via": [
+          4,
+          -14.6
+        ],
+        "backwards": true
+      },
+      {
+        "t": 8.5,
+        "x": 3.7366,
+        "z": -14.6152,
+        "remaining": 12.8016,
+        "via": [
+          5.2,
+          -13.4
+        ],
+        "backwards": true
+      },
+      {
+        "t": 13.6,
+        "x": 7.4707,
+        "z": -15.726,
+        "remaining": 11.2848,
+        "via": [
+          5.8,
+          -16.4
+        ],
+        "backwards": false
+      },
+      {
+        "t": 18.1,
+        "x": 4.8446,
+        "z": -18.3395,
+        "remaining": 8.9191,
+        "via": [
+          4.6,
+          -17.6
+        ],
+        "backwards": true
+      },
+      {
+        "t": 19.3,
+        "x": 4.918,
+        "z": -18.7619,
+        "remaining": 8.4915,
+        "via": [
+          3.4,
+          -18.2
+        ],
+        "backwards": true
+      },
+      {
+        "t": 22.1,
+        "x": 2.9488,
+        "z": -18.7527,
+        "remaining": 9.1784,
+        "via": [
+          3.4,
+          -18.2
+        ],
+        "backwards": true
+      },
+      {
+        "t": 24.1,
+        "x": 2.6448,
+        "z": -18.9661,
+        "remaining": 9.1274,
+        "via": [
+          -0.2,
+          -23
+        ],
+        "backwards": false
+      },
+      {
+        "t": 25.3,
+        "x": 2.6459,
+        "z": -18.9661,
+        "remaining": 9.1269,
+        "via": [
+          2.8,
+          -20.6
+        ],
+        "backwards": false
+      },
+      {
+        "t": 26.5,
+        "x": 2.6348,
+        "z": -18.9792,
+        "remaining": 9.1206,
+        "via": [
+          2.8,
+          -18.2
+        ],
+        "backwards": true
+      },
+      {
+        "t": 27.7,
+        "x": 2.6357,
+        "z": -18.9794,
+        "remaining": 9.1201,
+        "via": [
+          3.4,
+          -19.4
+        ],
+        "backwards": false
+      },
+      {
+        "t": 28.9,
+        "x": 2.6367,
+        "z": -18.9794,
+        "remaining": 9.1196,
+        "via": [
+          1.6,
+          -18.2
+        ],
+        "backwards": true
+      }
+    ],
+    "approach": []
+  },
+  {
+    "course": "crowd",
+    "seed": 10177,
+    "policy": "ROAM-BC",
+    "status": "timeout",
+    "seconds": 35,
+    "contacts": 0,
+    "pedestrian_contact": 0,
+    "metres": 40.6048,
+    "goal_error_m": 10.031,
+    "reroutes": 6,
+    "min_human_gap_m": 0.29376,
+    "braking_events": 87,
+    "energy_Wh": 0.97832,
+    "max_grade_pct": 1.01876,
+    "peak_mps": 1.9765,
+    "payload_kg": 0,
+    "wet": 0,
+    "people": 12,
+    "start_x": 6.90441,
+    "start_z": -15,
+    "start_yaw": -1.15718,
+    "goal_x": 6.97684,
+    "goal_z": -27,
+    "stoppedSec": 3.2,
+    "turningSec": 11.5,
+    "behind": 4,
+    "path": [
+      {
+        "t": 0,
+        "x": 6.9044,
+        "z": -15,
+        "remaining": 12.0002,
+        "via": [
+          6.9768,
+          -27
+        ],
+        "backwards": false
+      },
+      {
+        "t": 2,
+        "x": 7.3288,
+        "z": -17.4714,
+        "remaining": 9.5351,
+        "via": [
+          3.4,
+          -16.4
+        ],
+        "backwards": true
+      },
+      {
+        "t": 7.9,
+        "x": 1.14,
+        "z": -17.734,
+        "remaining": 10.9511,
+        "via": [
+          -0.2,
+          -17
+        ],
+        "backwards": true
+      },
+      {
+        "t": 11,
+        "x": -0.9482,
+        "z": -16.9267,
+        "remaining": 12.8171,
+        "via": [
+          5.2,
+          -22.4
+        ],
+        "backwards": false
+      },
+      {
+        "t": 16,
+        "x": 3.5617,
+        "z": -21.0969,
+        "remaining": 6.8198,
+        "via": [
+          0.4,
+          -22.4
+        ],
+        "backwards": true
+      },
+      {
+        "t": 28.4,
+        "x": 0.9377,
+        "z": -28.6878,
+        "remaining": 6.2706,
+        "via": [
+          -2.6,
+          -25.4
+        ],
+        "backwards": true
+      },
+      {
+        "t": 33.7,
+        "x": -2.9339,
+        "z": -24.7352,
+        "remaining": 10.1662,
+        "via": [
+          0.4,
+          -22.4
+        ],
+        "backwards": false
+      }
+    ],
+    "approach": []
+  },
+  {
+    "course": "crowd",
+    "seed": 10177,
+    "policy": "ROAM-RL",
+    "status": "timeout",
+    "seconds": 35,
+    "contacts": 0,
+    "pedestrian_contact": 0,
+    "metres": 29.4415,
+    "goal_error_m": 11.7107,
+    "reroutes": 12,
+    "min_human_gap_m": 0.51392,
+    "braking_events": 45,
+    "energy_Wh": 0.78997,
+    "max_grade_pct": 1.01877,
+    "peak_mps": 1.93653,
+    "payload_kg": 0,
+    "wet": 0,
+    "people": 12,
+    "start_x": 6.90441,
+    "start_z": -15,
+    "start_yaw": -1.15718,
+    "goal_x": 6.97684,
+    "goal_z": -27,
+    "stoppedSec": 5,
+    "turningSec": 0,
+    "behind": 6,
+    "path": [
+      {
+        "t": 0,
+        "x": 6.9044,
+        "z": -15,
+        "remaining": 12.0002,
+        "via": [
+          6.9768,
+          -27
+        ],
+        "backwards": false
+      },
+      {
+        "t": 2.1,
+        "x": 7.6258,
+        "z": -17.6733,
+        "remaining": 9.3493,
+        "via": [
+          3.4,
+          -16.4
+        ],
+        "backwards": true
+      },
+      {
+        "t": 3.5,
+        "x": 7.2049,
+        "z": -18.4507,
+        "remaining": 8.5524,
+        "via": [
+          5.8,
+          -17
+        ],
+        "backwards": true
+      },
+      {
+        "t": 4.7,
+        "x": 6.18,
+        "z": -18.3418,
+        "remaining": 8.6948,
+        "via": [
+          6.4,
+          -18.8
+        ],
+        "backwards": false
+      },
+      {
+        "t": 6.4,
+        "x": 6.024,
+        "z": -18.2835,
+        "remaining": 8.7685,
+        "via": [
+          5.8,
+          -15.2
+        ],
+        "backwards": true
+      },
+      {
+        "t": 7.6,
+        "x": 5.8405,
+        "z": -18.2788,
+        "remaining": 8.7949,
+        "via": [
+          5.8,
+          -13.4
+        ],
+        "backwards": true
+      },
+      {
+        "t": 16.3,
+        "x": -0.0636,
+        "z": -11.8148,
+        "remaining": 16.738,
+        "via": [
+          0.4,
+          -11.6
+        ],
+        "backwards": false
+      },
+      {
+        "t": 19.9,
+        "x": 0.7224,
+        "z": -12.0793,
+        "remaining": 16.1786,
+        "via": [
+          2.2,
+          -18.8
+        ],
+        "backwards": false
+      },
+      {
+        "t": 22,
+        "x": 1.4644,
+        "z": -12.2894,
+        "remaining": 15.7095,
+        "via": [
+          0.4,
+          -13.4
+        ],
+        "backwards": false
+      },
+      {
+        "t": 27.5,
+        "x": 0.0315,
+        "z": -14.8322,
+        "remaining": 14.0105,
+        "via": [
+          1.6,
+          -14.6
+        ],
+        "backwards": false
+      },
+      {
+        "t": 28.7,
+        "x": 0.2619,
+        "z": -15.1779,
+        "remaining": 13.596,
+        "via": [
+          2.2,
+          -16.4
+        ],
+        "backwards": false
+      },
+      {
+        "t": 29.9,
+        "x": 0.8828,
+        "z": -15.524,
+        "remaining": 12.9937,
+        "via": [
+          -0.2,
+          -15.2
+        ],
+        "backwards": true
+      },
+      {
+        "t": 31.1,
+        "x": 0.973,
+        "z": -15.5881,
+        "remaining": 12.8949,
+        "via": [
+          0.4,
+          -15.8
+        ],
+        "backwards": true
+      }
+    ],
+    "approach": []
+  },
+  {
+    "course": "crowd",
+    "seed": 10180,
+    "policy": "P",
+    "status": "timeout",
+    "seconds": 35,
+    "contacts": 0,
+    "pedestrian_contact": 0,
+    "metres": 47.9795,
+    "goal_error_m": 12.354,
+    "reroutes": 4,
+    "min_human_gap_m": 0.20135,
+    "braking_events": 56,
+    "energy_Wh": 1.04021,
+    "max_grade_pct": 1.01877,
+    "peak_mps": 2,
+    "payload_kg": 0,
+    "wet": 0,
+    "people": 12,
+    "start_x": 6.97252,
+    "start_z": -15,
+    "start_yaw": 1.07364,
+    "goal_x": 6.83052,
+    "goal_z": -27,
+    "stoppedSec": 2.4,
+    "turningSec": 8,
+    "behind": 4,
+    "path": [
+      {
+        "t": 0,
+        "x": 6.9725,
+        "z": -15,
+        "remaining": 12.0008,
+        "via": [
+          6.8305,
+          -27
+        ],
+        "backwards": false
+      },
+      {
+        "t": 3.4,
+        "x": 6.7752,
+        "z": -20.1156,
+        "remaining": 6.8847,
+        "via": [
+          7,
+          -16.4
+        ],
+        "backwards": true
+      },
+      {
+        "t": 5.5,
+        "x": 6.8631,
+        "z": -20.6341,
+        "remaining": 6.3659,
+        "via": [
+          7,
+          -17.6
+        ],
+        "backwards": true
+      },
+      {
+        "t": 20.1,
+        "x": -1.0989,
+        "z": -23.814,
+        "remaining": 8.5456,
+        "via": [
+          -5.6,
+          -27.8
+        ],
+        "backwards": true
+      },
+      {
+        "t": 21.3,
+        "x": -1.3366,
+        "z": -24.8156,
+        "remaining": 8.4542,
+        "via": [
+          -2,
+          -24.2
+        ],
+        "backwards": true
+      }
+    ],
+    "approach": []
+  },
+  {
+    "course": "crowd",
+    "seed": 10181,
+    "policy": "ROAM-BC",
+    "status": "timeout",
+    "seconds": 35,
+    "contacts": 0,
+    "pedestrian_contact": 0,
+    "metres": 49.0254,
+    "goal_error_m": 3.5895,
+    "reroutes": 4,
+    "min_human_gap_m": 0.96051,
+    "braking_events": 89,
+    "energy_Wh": 0.88081,
+    "max_grade_pct": 1.06019,
+    "peak_mps": 1.95621,
+    "payload_kg": 0,
+    "wet": 0,
+    "people": 12,
+    "start_x": 6.99522,
+    "start_z": -15,
+    "start_yaw": 0.78391,
+    "goal_x": 6.78175,
+    "goal_z": -27,
+    "stoppedSec": 1.4,
+    "turningSec": 6.9,
+    "behind": 0,
+    "path": [
+      {
+        "t": 0,
+        "x": 6.9952,
+        "z": -15,
+        "remaining": 12.0019,
+        "via": [
+          6.7818,
+          -27
+        ],
+        "backwards": false
+      },
+      {
+        "t": 0.7,
+        "x": 6.828,
+        "z": -15.4309,
+        "remaining": 11.5692,
+        "via": [
+          -0.2,
+          -15.8
+        ],
+        "backwards": false
+      },
+      {
+        "t": 6,
+        "x": -0.1315,
+        "z": -15.8898,
+        "remaining": 13.0855,
+        "via": [
+          7,
+          -23
+        ],
+        "backwards": false
+      },
+      {
+        "t": 11.3,
+        "x": 4.4921,
+        "z": -20.7225,
+        "remaining": 6.682,
+        "via": [
+          0.4,
+          -22.4
+        ],
+        "backwards": false
+      },
+      {
+        "t": 32.3,
+        "x": 6.8713,
+        "z": -32.1575,
+        "remaining": 5.1583,
+        "via": [
+          8.8,
+          -30.2
+        ],
+        "backwards": false
+      }
+    ],
+    "approach": []
+  }
+]

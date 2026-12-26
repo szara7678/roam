@@ -300,3 +300,27 @@ export function brakeLimit(scan, turn, radius) {
   }
   return Math.sqrt((decel * response) ** 2 + 2 * decel * Math.max(0, gap)) - decel * response;
 }
+
+// Limit the distance travelled before a full stop within a footprint
+// expanded by possible lateral motion. Use all measured returns, including
+// ones outside the policy's front sector. No walker poses or intent labels.
+// The 0.23 s buffer includes 100 ms from the last scan and actuator lag.
+// This is a conservative local heuristic, not a guarantee against impact.
+export function yieldLimit(scan, radius, decel, yawRate) {
+  const reaction = 0.23,
+    a = Math.max(0.1, decel * 0.8);
+  let gap = Infinity;
+  for (let i = 0; i < scan.length; i++) {
+    const r = scan[i];
+    if (r > 3.6) continue;
+    const angle = (2 * Math.PI * i) / scan.length - yawRate * reaction * 0.5;
+    const forward = r * Math.cos(angle);
+    if (forward <= 0) continue;
+    const lateral = Math.abs(r * Math.sin(angle));
+    const spread = Math.min(0.7, 0.3 + 0.21 * forward);
+    const reach = radius + spread;
+    if (lateral >= reach) continue;
+    gap = Math.min(gap, forward - Math.sqrt(reach * reach - lateral * lateral));
+  }
+  return Math.sqrt((a * reaction) ** 2 + 2 * a * Math.max(0, gap)) - a * reaction;
+}

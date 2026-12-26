@@ -12,13 +12,16 @@ import grass from './assets/grass.jpg';
 import path from './assets/path.jpg';
 import { streetSurfaces } from './street-materials.js';
 import crown from './assets/crown.jpg';
+import elevations from './assets/elevations.jpg';
 import district from './assets/district.jpg';
 import streetShops from './assets/street-shops.jpg';
+import commuters from './assets/commuters.jpg';
+import { setActorSheet } from './models.js';
 
 export const photos = {};
 export async function preload() {
   await Promise.all(
-    Object.entries({ sky, sunset, cloudy, stone, asphalt, grass, path, streetShops, crown, district }).map(
+    Object.entries({ sky, sunset, cloudy, stone, asphalt, grass, path, streetShops, crown, district, elevations, commuters }).map(
       ([key, src]) =>
         new Promise((resolve, reject) => {
           const img = new Image();
@@ -38,6 +41,7 @@ export async function preload() {
         }),
     ),
   );
+  setActorSheet(photos.commuters.image);
   exposePanoramas();
 }
 // Register the panorama with the light vector, then expose the same canvas to
@@ -53,7 +57,7 @@ function exposePanoramas() {
   for (const [mode, t] of [photos.sky, photos.sunset, photos.cloudy].entries()) {
     const photo = pixels(t),
       p = photo.data;
-    const angle = mode === 1 ? Math.atan2(-80, 106) : Math.atan2(35, -53);
+    const angle = mode === 1 ? Math.atan2(-80, 106) : mode === 0 ? Math.atan2(-49, -49) : Math.atan2(35, -53);
     const shift = Math.round(208 - (angle * w) / (2 * Math.PI));
     const azimuth = Float32Array.from({ length: w }, (_, x) => Math.cos((x / w - 0.5) * 2 * Math.PI - angle));
     for (let y = 0; y < h; y++) {
@@ -72,10 +76,12 @@ function exposePanoramas() {
         const cloud = clamp(1 - (b - r) * 0.014);
         if (mode === 0) {
           // Blue atmospheric gradient with thinning cloud cover towards the horizon.
-          const clarity = 0.69 + 0.14 * high;
-          p[i] = (1 - clarity) * r + clarity * (213 - 137 * zenith) + 17 * cloud;
-          p[i + 1] = (1 - clarity) * g + clarity * (225 - 92 * zenith) + 12 * cloud;
-          p[i + 2] = (1 - clarity) * b + clarity * (235 - 49 * zenith) + 9 * cloud;
+          // Near-horizon aerosol wash and a brighter anti-solar hemisphere.
+          const glare = 0.5 + 0.5 * azimuth[x] * cos;
+          const clarity = 0.81 + 0.12 * high - 0.075 * glare;
+          p[i] = (1 - clarity) * r + clarity * (223 - 136 * zenith + glare * 8) + 8 * cloud;
+          p[i + 1] = (1 - clarity) * g + clarity * (232 - 89 * zenith + glare * 6) + 7 * cloud;
+          p[i + 2] = (1 - clarity) * b + clarity * (248 - 46 * zenith + glare * 4) + 5 * cloud;
         } else if (mode === 1) {
           const facing = azimuth[x] * cos;
           const aureole = clamp((facing - 0.58) * 2.38);

@@ -368,7 +368,7 @@ export function theatre(art, y, prepared) {
 
 // Kyobo's long apricot spandrels and deep blue side cores contrast with the
 // glass curtain wall north of the intersection.
-export function graniteTower(art, bottom, top) {
+export function graniteTower(art, bottom, top, face) {
   const { box, stone, metal } = art;
   const midZ = 164.59;
   const H = top - bottom;
@@ -378,7 +378,7 @@ export function graniteTower(art, bottom, top) {
   }
   for (let j = 0; j < 23; j++) {
     const y = H - (j * H) / 23;
-    bay(0, y - 0.934, 0.211, 93.084, 1.894, 0.765, 0xdba882, stone);
+    bay(0, y - 0.934, 0.211, 93.084, 1.894, 0.765, 0xe7b886, stone);
     bay(0, y - 0.011, 0.598, 93.139, 0.081, 0.089, 0xffdcb7);
     bay(0, y - 1.942, 0.522, 93.037, 0.103, 0.086, 0x623d31);
     for (let i = -8; i <= 8; i++) bay(i * 5.422, y - 0.934, 0.602, 0.047, 1.857, 0.039, 0x9e674a);
@@ -387,8 +387,24 @@ export function graniteTower(art, bottom, top) {
     bay(k * 45.974, H * 0.5, 0.48, 0.875, H, 1.14, 0xd9a783, stone);
     const z = midZ + k * 46.412;
     box(90.877, bottom + H * 0.5, z, 33.49, H, 0.715, 0x172b3f, -0.00624);
+    // Two dark mirror-glass flanks around a recessed service core.
+    // Keep bands level with the long granite elevation on both returns.
     for (const side of [-1, 1]) {
-      box(90.89 + side * 13.327, bottom + H * 0.5, z + 0.297 * k, 6.818, H, 1.093, 0x966352, -0.00624, stone);
+      const mid = 90.877 + side * 5.59;
+      const plane = z + k * .717 + (mid - 90.877) * .00624;
+      for (let block = 0; block < 23; block += 8) {
+        const end = Math.min(23, block + 8);
+        face(2, mid - k * 4.16, plane - k * .026, mid + k * 4.16, plane + k * .026,
+             bottom + H * block / 23, bottom + H * end / 23, (side+1)*.11,
+             (side+1)*.11 + .54, 0, (end - block)/8, 0xe6f4ff, 1.23);
+      }
+      for (let floor=1;floor<=23;floor++) {
+        const y = bottom + H * floor / 23;
+        box(mid, y-.2, plane + .049*k, 8.42, .26, .16, 0x20313d,-.00624);
+        box(mid, y-.31, plane + .153*k, 8.43, .069, .09, 0x8c9da3,-.00624);
+      }
+      box(mid-side*4.2,bottom+H*.5,plane+.18*k,.44,H,.72,0x3f4c52,-.00624);
+      box(90.89 + side * 13.327, bottom + H * 0.5, z + 0.297 * k, 6.818, H, 1.093, 0xa6785d, -0.00624, stone);
       for (let j = 0; j < 4; j++)
         box(
           90.88 + side * (1.23 + j * 2.354),
@@ -402,9 +418,15 @@ export function graniteTower(art, bottom, top) {
         );
     }
   }
-  bay(0, H - 3.041, 0.51, 92.956, 6.327, 0.816, 0xc99675, stone);
+  bay(0, H - 3.041, 0.51, 92.956, 6.327, 0.816, 0xdca979, stone);
+  // Pier shadows, a recessed canopy and signage are drawn above the slab.
+  for(let i=-8;i<=8;i++) {
+    bay(i*5.39,3.26,.87,.62,6.48,1.46,0xa87d61,stone);
+    bay(i*5.39,3.26,1.61,.48,6.48,.052,0xcaa47f);
+  }
   bay(0, 6.73, 1.12, 92.886, 0.761, 2.51, 0x2d3435);
   bay(0, 6.939, 2.38, 92.887, 0.417, 0.135, 0xd19e74);
+  art.sign(73.09, bottom + H - 3.04, 192.7, 13.7, 2.19, '교보생명', yaw);
   art.sign(71.786, bottom + 6.686, 164.6, 13.23, 0.971, '교보문고   광화문점', yaw);
 }
 

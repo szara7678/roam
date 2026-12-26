@@ -13,7 +13,7 @@ import { fleet, envelopes } from './fleet.js';
 import R from '@dimforge/rapier3d-compat';
 import earcut from 'earcut';
 import { layout, clamp, len, gps, rng } from './layout.js';
-import { Planner, angle, base, drive, brakeLimit } from './nav.js';
+import { Planner, angle, base, drive, brakeLimit, yieldLimit } from './nav.js';
 export async function init() {
   await R.init();
 }
@@ -388,10 +388,15 @@ export class Sim {
     if (!this.job) return;
     const j = this.job,
       p = j.stops[j.stage],
-      dyn = [
-        ...this.items,
-        ...this.people.filter((t) => len(t, this.pos) < 8 && len(t, p) > 2.4 && len(t, this.pos) > 1.7),
-      ];
+      // The old snapshot planner inflated each moving person as a fixed
+      // wall, including people well outside the stopping corridor. Keep
+      // AntBot's static route stable and handle moving returns locally.
+      dyn = this.ant
+        ? this.items
+        : [
+            ...this.items,
+            ...this.people.filter((t) => len(t, this.pos) < 8 && len(t, p) > 2.4 && len(t, this.pos) > 1.7),
+          ];
     const route = this.nav.plan(this.pos, p, dyn);
     if (route.length) this.route = route;
     j.reroutes++;
@@ -481,7 +486,11 @@ export class Sim {
       // enough free path to stop at the current tyre-limited deceleration.
       const a = this.ant.decelMps2;
       const free = Math.max(0, Math.min(this.auto.inputSI[1], this.auto.inputSI[2] - this.radius - 0.18));
-      this.auto.v = Math.min(this.auto.v, Math.sqrt((a * 0.12) ** 2 + 2 * a * free) - a * 0.12);
+      this.auto.v = Math.min(
+        this.auto.v,
+        Math.sqrt((a * 0.12) ** 2 + 2 * a * free) - a * 0.12,
+        yieldLimit(this.scan, this.radius, a, this.w),
+      );
     }
     this.obs = this.auto.x;
   }

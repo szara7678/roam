@@ -43,4 +43,5 @@ await import('./policy/demo-test.mjs');
 await import('./splats/test.mjs');
 await import('./ant-test.mjs');
 await import('./policy/test10.mjs');
+await import('./policy/test11.mjs');
 await import('./policy/vision-test.mjs');

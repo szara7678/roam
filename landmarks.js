@@ -367,11 +367,35 @@ function sejong(root) {
 
   const bronze = batch(root, '세종대왕 · 금동 조형물', 3, 4.2, -48, 0.265);
   const { block, rod, oval, lathe } = bronze;
-  const gold = 0xbf8e55,
-    shade = 0x725033,
+  const gold = 0xd6a166,
+    shade = 0x91633e,
     bright = 0xe8c18a,
     dark = 0x633f2c,
-    light = 0xd8a468;
+    light = 0xe7bc89;
+  // Narrow chased ridges and grooves sit on the cast surface. A shared
+  // low-resolution bead keeps the small reliefs within the landmark budget.
+  const beadMesh = new T.SphereGeometry(1, 6, 4);
+  function bead(c, x, y, z, w, h = w, d = w) {
+    bronze.add(c, beadMesh, x, y, z, w * 0.5, h * 0.5, d * 0.5);
+  }
+  function relief(c, path, r, segments = 12) {
+    const curve = new T.CatmullRomCurve3(path.map((p) => new T.Vector3(...p)));
+    bronze.add(c, new T.TubeGeometry(curve, segments, r, 4));
+  }
+  function scroll(x, y, z, w, h) {
+    const points = Array.from({ length: 15 }, (_, i) => {
+      const t = i / 14,
+        a = 3.3 * pi * t;
+      return [x + w * (1 - t) * cos(a), y + h * (1 - t) * sin(a), z];
+    });
+    relief(gold, points, 0.025, 10);
+    relief(
+      light,
+      points.map(([x, y, z]) => [x, y + 0.008, z + 0.017]),
+      0.012,
+      10,
+    );
+  }
   // Throne, carved panels and footrest.
   block(shade, 0, 1.09, -0.72, 4.22, 2.18, 2.06);
   block(dark, 0, 1.054, -0.73, 4.34, 1.72, 2.12);
@@ -383,34 +407,56 @@ function sejong(root) {
   for (let i = -2; i <= 2; i++) {
     block(dark, i * 0.635, 0.278, 1.947, 0.57, 0.381, 0.031);
     block(gold, i * 0.635, 0.277, 1.97, 0.501, 0.305, 0.022);
-    oval(light, i * 0.635, 0.277, 1.986, 0.181, 0.182, 0.056);
+    const x = i * 0.635;
+    block(shade, x, 0.277, 1.986, 0.434, 0.252, 0.015);
+    block(gold, x, 0.277, 1.996, 0.403, 0.224, 0.013);
+    scroll(x, 0.261, 2.006, 0.178, 0.105);
   }
   for (const s of [-1, 1]) {
     block(gold, s * 1.846, 1.075, 0.327, 0.651, 1.792, 0.121);
     block(shade, s * 1.846, 1.089, 0.399, 0.432, 1.498, 0.056);
-    for (let i = 0; i < 3; i++)
-      block(light, s * 1.846, 0.585 + i * 0.471, 0.444, 0.251, 0.251, 0.057, 0, 0, pi / 4);
+    for (let i = 0; i < 3; i++) {
+      const y = 0.484 + i * 0.49;
+      block(gold, s * 1.846, y, 0.436, 0.382, 0.45, 0.026);
+      scroll(s * 1.846, y - 0.028, 0.467, s * 0.164, 0.169);
+    }
+    for (const x of [1.58, 2.115]) {
+      block(bright, s * x, 1.06, 0.411, 0.033, 1.694, 0.039);
+      block(dark, s * (x - 0.034), 1.06, 0.406, 0.029, 1.682, 0.036);
+    }
+    block(shade, s * 2.035, 2.661, 0.092, 0.123, 0.903, 0.109);
+    rod(bright, [s * 2.075, 2.238, 0.251], [s * 2.075, 3.28, 0.251], 0.021);
+    rod(shade, [s * 1.468, 2.704, 0.055], [s * 2.054, 3.216, 0.058], 0.079);
+    rod(gold, [s * 1.661, 3.236, 0.11], [s * 2.212, 3.267, 0.111], 0.076);
+    scroll(s * 2.2, 3.286, 0.184, s * 0.121, 0.092);
     block(shade, s * 2.057, 2.733, -0.783, 0.152, 1.099, 1.923);
     block(gold, s * 2.059, 3.233, -0.754, 0.278, 0.171, 2.303);
     for (const z of [-1.541, 0.16]) {
-      rod(gold, [s * 2.06, 2.11, z], [s * 2.06, 3.516, z], 0.116, 0.081, 12);
-      oval(bright, s * 2.06, 3.483, z, 0.315, 0.281, 0.367);
-      oval(shade, s * 2.06, 3.574, z, 0.139, 0.172, 0.139);
+      rod(gold, [s * 2.06, 2.11, z], [s * 2.06, 3.386, z], 0.116, 0.081, 10);
+      bead(bright, s * 2.06, 3.369, z, 0.257, 0.191, 0.272);
+      bead(shade, s * 2.06, 3.45, z, 0.111, 0.094, 0.111);
     }
     oval(shade, s * 0.91, 0.722, 1.33, 0.731, 0.446, 1.049, -0.09);
   }
   // The robe is tensioned over two knees. The central drape falls into a
   // shallow catenary with nested folds, then changes into pleats near the hem.
-  const courses = 27;
+  const courses = 23;
   const skirt = Array.from({ length: courses }, (_, j) => {
     const q = j / (courses - 1);
-    return [0.703 + q * 1.952, 1.648 - 0.226 * q, 1.157 + 0.052 * q, 0, 0.561 - q * 0.364];
+    return [
+      0.588 + q * 2.002,
+      1.533 - 0.209 * q + 0.093 * sin(pi * q),
+      1.157 + 0.052 * q,
+      0,
+      0.561 - q * 0.364,
+    ];
   });
   skirt.push(
     [2.802, 1.226, 1.077, 0, 0.004],
     [2.821, 1.002, 0.814, 0, -0.211],
     [2.902, 0.855, 0.63, 0, -0.347],
   );
+  const seam = [];
   lathe(
     gold,
     skirt,
@@ -418,19 +464,38 @@ function sejong(root) {
       const q = Math.min(1, j / (courses - 1)),
         t = sin(a),
         f = Math.max(0, cos(a)),
-        knee = Math.exp(-((Math.abs(t) - 0.694) ** 2) * 26) * f,
+        knee = Math.exp(-((Math.abs(t) - 0.664) ** 2) * 19) * f,
         sag = Math.exp(-3.86 * t * t) * f,
-        rib = cos(7.4 * a - 0.56 * q) * 0.075 + sin(18 * a + 1.6 * q) * 0.018,
-        scarf = 0.064 * sin(13 * q - 10 * t * t + 0.5 * sin(4 * a)) * sag,
+        rib = cos(10 * a - 0.8 * q) * 0.063 + sin(19 * a + 2.6 * q) * 0.024,
+        ridge = 0.006 * Math.exp(-2400 * t * t) * f,
+        pleat = 0.11 * cos(13 * a + 2.2 * t * q + 0.37 * sin(3 * q)) * (1 - q) ** 2,
+        scarf =
+          (0.094 * sin(11 * q - 8 * t * t + 0.57 * t) + 0.022 * sin(20 * q - 16 * t * t + 1.6 * t)) * sag,
         hem = (0.081 * sin(14 * a + 0.4) + 0.047 * sin(8 * a + 1.61)) * (1 - q) ** 4;
       const taper = j >= courses ? [0.71, 0.46, 0.12][j - courses] : 1;
-      return [
+      const displacement = [
         (rib * (1 - 0.64 * q) + hem) * t,
-        (hem - 0.452 * sag * q ** 1.41 + 0.217 * knee * q ** 2 - 0.036 * cos(5 * a + q * 2.8)) * taper,
-        (0.42 * knee + scarf + 0.51 * rib - 0.256 * sag + 0.035 * cos(19 * a + q) * f) * taper,
+        (hem -
+          0.355 * sag * q ** 1.46 +
+          0.142 * knee * q ** 2 +
+          0.217 * knee * (1 - q) ** 5 -
+          0.027 * cos(5 * a + q * 2.8)) *
+          taper,
+        (0.505 * knee + scarf + ridge + pleat + 0.47 * rib - 0.255 * sag + 0.019 * cos(19 * a + q) * f) *
+          taper,
       ];
+      if (a === 0 && j < courses + 1)
+        seam.push([0, skirt[j][0] + displacement[1], skirt[j][2] + skirt[j][4] + displacement[2]]);
+      return displacement;
     },
-    84,
+    72,
+  );
+  relief(gold, seam, 0.014, 22);
+  relief(
+    light,
+    seam.map(([x, y, z]) => [x + 0.005, y, z + 0.009]),
+    0.006,
+    22,
   );
   lathe(
     gold,
@@ -453,25 +518,102 @@ function sejong(root) {
     42,
   );
   lathe(shade, [
-    [2.735, 0.948, 0.727, 0, -0.388],
-    [2.948, 0.945, 0.719, 0, -0.384],
+    [2.707, 0.996, 0.767, 0, -0.388],
+    [2.748, 1.009, 0.782, 0, -0.388],
+    [2.948, 1.004, 0.784, 0, -0.384],
+    [2.971, 0.975, 0.763, 0, -0.384],
   ]);
   for (let i = -3; i <= 3; i++) {
     const a = i * 0.382;
-    block(bright, 0.946 * sin(a), 2.841, 0.731 * cos(a) - 0.375, 0.198, 0.151, 0.045, 0, a);
+    block(light, sin(a), 2.841, 0.772 * cos(a) - 0.358, 0.255, 0.169, 0.037, 0, a);
+    block(gold, 1.021 * sin(a), 2.841, 0.791 * cos(a) - 0.353, 0.217, 0.127, 0.021, 0, a);
+    bead(bright, 1.042 * sin(a), 2.841, 0.804 * cos(a) - 0.348, 0.065);
   }
-  for (const s of [-1, 1]) rod(shade, [s * 0.37, 4.478, -0.19], [0, 4.044, 0.209], 0.061);
-  oval(shade, 0, 3.665, 0.279, 0.969, 0.972, 0.245);
-  oval(light, 0, 3.665, 0.291, 0.862, 0.865, 0.262);
-  oval(gold, 0, 3.665, 0.314, 0.726, 0.725, 0.258);
+  for (const s of [-1, 1]) {
+    relief(
+      shade,
+      [
+        [s * 0.34, 4.551, -0.12],
+        [s * 0.258, 4.432, 0.051],
+        [0, 4.134, 0.248],
+      ],
+      0.055,
+      6,
+    );
+    relief(
+      bright,
+      [
+        [s * 0.34, 4.564, -0.111],
+        [s * 0.249, 4.46, 0.097],
+        [0, 4.191, 0.263],
+      ],
+      0.019,
+      6,
+    );
+  }
+  // Flush chased roundel, a coiled dragon and small cloud curls.
+  const crest = (x, y) => [x, 3.605 + y, 0.364 - 0.338 * x * x - 0.164 * y * y - 0.05 * y];
+  const rim = (radius, phase) =>
+    Array.from({ length: 49 }, (_, i) => {
+      const a = (i * pi) / 24;
+      const r = radius + phase * sin(18 * a);
+      return crest(r * sin(a), r * cos(a));
+    });
+  relief(gold, rim(0.587, 0.019), 0.016, 56);
+  relief(light, rim(0.56, 0), 0.01, 40);
+  const dragon = [
+    [-0.128, 0.321],
+    [0.125, 0.281],
+    [0.29, 0.164],
+    [0.157, 0.043],
+    [-0.205, 0.091],
+    [-0.331, -0.037],
+    [-0.199, -0.145],
+    [0.185, -0.166],
+    [0.234, -0.337],
+    [0.011, -0.436],
+    [-0.173, -0.325],
+    [0.019, -0.249],
+  ];
+  relief(
+    gold,
+    dragon.map(([x, y]) => crest(x, y)),
+    0.029,
+    32,
+  );
+  relief(
+    gold,
+    dragon.map(([x, y]) => crest(x, y + 0.025)),
+    0.036,
+    32,
+  );
+  relief(
+    light,
+    dragon.map(([x, y]) => crest(x, y + 0.058)),
+    0.012,
+    32,
+  );
   for (let i = 0; i < 9; i++) {
-    const a = (i * 2 * pi) / 9;
-    oval(bright, 0.263 * sin(a), 3.665 + 0.263 * cos(a), 0.444, 0.117, 0.163, 0.046, 0, 0, -a);
+    const a = (2 * pi * i) / 9;
+    const [x, y, z] = crest(0.438 * sin(a), 0.438 * cos(a));
+    scroll(x, y, z - 0.006, 0.089, 0.074);
+    relief(
+      gold,
+      [
+        crest(0.29 * sin(a), 0.29 * cos(a)),
+        crest(0.39 * sin(a + 0.25), 0.39 * cos(a + 0.25)),
+        crest(0.483 * sin(a + 0.31), 0.483 * cos(a + 0.31)),
+      ],
+      0.011,
+      5,
+    );
   }
+  bead(bright, -0.211, 3.925, 0.347, 0.211, 0.139, 0.104);
+  bead(shade, -0.211, 3.957, 0.397, 0.049);
   // Left and right sleeves and cuffs, hand and opened book.
   for (const s of [-1, 1]) {
-    const elbow = [s * 1.359, 3.239, -0.025],
-      wrist = s < 0 ? [-1.51, 4.274, 0.901] : [1.259, 3.221, 0.931];
+    const elbow = [s * 1.359, 3.157, -0.025],
+      wrist = s < 0 ? [-1.344, 3.924, 0.823] : [1.271, 2.995, 0.823];
     oval(gold, s * 0.963, 3.814, -0.373, 0.895, 1.138, 0.954, 0, 0, s * 0.34);
     rod(gold, [s * 0.994, 4, -0.353], elbow, 0.453, 0.568, 16);
     oval(gold, ...elbow, 1.134, 1.094, 1.064);
@@ -479,26 +621,30 @@ function sejong(root) {
     // the lower cuff and the robe instead of terminating in a flat tube.
     const path = [],
       faces = [],
-      steps = 16,
-      slices = 23;
+      steps = 18,
+      slices = 21;
     const dir = new T.Vector3(...wrist).sub(new T.Vector3(...elbow)).normalize();
     const across = new T.Vector3(1, 0, 0).cross(dir).normalize();
     const right = new T.Vector3().crossVectors(dir, across);
     for (let j = 0; j <= steps; j++) {
       const t = j / steps;
       const center = new T.Vector3(...elbow).lerp(new T.Vector3(...wrist), t);
-      center.y -= 0.139 * sin(pi * t);
+      center.y -= 0.164 * sin(pi * t);
       for (let k = 0; k < slices; k++) {
         const a = (k / slices) * 2 * pi;
         const r =
           0.547 -
-          0.111 * t +
-          0.119 * sin(pi * t) +
+          0.172 * t +
+          0.117 * sin(pi * t) +
+          0.051 * cos(6 * pi * t + 1.22 * cos(a)) * sin(pi * t) +
           sin(pi * t) * (0.074 * cos(3 * a + t * 4) + 0.035 * sin(10 * a + 2 * t));
         const p = center
           .clone()
           .addScaledVector(across, r * cos(a))
           .addScaledVector(right, r * sin(a));
+        p.y -= 0.138 * sin(pi * t) * Math.max(0, cos(a));
+        p.y += t ** 2 * sin(a) * 0.09;
+        p.z -= t ** 2 * sin(a) * 0.065;
         path.push(p.toArray());
         const A = j * slices + k,
           B = j * slices + ((k + 1) % slices);
@@ -506,48 +652,269 @@ function sejong(root) {
       }
     }
     bronze.patch(gold, path, faces);
-    const cuff = [wrist[0], wrist[1] + (s < 0 ? 0.071 : 0), wrist[2] + 0.069];
-    rod(light, wrist, cuff, 0.474, 0.457, 18);
-    rod(dark, cuff, [cuff[0], cuff[1] + 0.018, cuff[2] + 0.028], 0.374, 0.368, 18);
+    const cuff = [wrist[0], wrist[1] + (s < 0 ? 0.101 : 0), wrist[2] + 0.069];
+    rod(light, wrist, cuff, 0.392, 0.385, 18);
+    rod(dark, cuff, [cuff[0], cuff[1] + 0.018, cuff[2] + 0.028], 0.337, 0.333, 18);
   }
-  oval(light, -1.505, 4.567, 1.071, 0.389, 0.612, 0.337, -0.33);
+  // Raised hand, palm turned slightly inward. Finger tips curl back towards
+  // the book. Individual knuckles taper into the heel of the palm.
+  rod(gold, [-1.341, 3.896, 0.88], [-1.349, 4.079, 1.028], 0.139, 0.153, 12);
+  oval(gold, -1.349, 4.121, 1.029, 0.351, 0.425, 0.286, 0.384, 0, -0.073);
   for (let i = 0; i < 4; i++) {
-    const x = -1.65 + i * 0.083,
-      y = 4.966 + 0.094 * sin(i * 0.981);
-    rod(light, [x, 4.704, 1.085], [x - 0.068 + i * 0.02, y, 1.166], 0.055, 0.041);
+    const x = -1.493 + i * 0.078;
+    const y = [4.386, 4.472, 4.522, 4.468][i];
+    const z = 1.067 + i * 0.028;
+    const a = [x, 4.183, z - 0.082],
+      b = [x - 0.024, y - 0.057, z],
+      c = [x + 0.014, y, z + 0.078];
+    rod(gold, a, b, 0.051, 0.046, 7);
+    bead(gold, ...b, 0.093);
+    rod(light, b, c, 0.046, 0.037, 7);
+    bead(light, ...c, 0.074);
   }
-  rod(light, [-1.421, 4.524, 1.083], [-1.215, 4.782, 1.152], 0.084, 0.059);
-  oval(light, 1.329, 3.251, 1.201, 0.41, 0.268, 0.561);
-  for (const s of [-1, 1]) {
-    block(shade, 1.35 + s * 0.469, 3.459, 1.221, 0.984, 0.152, 0.882, 0.18, 0, s * 0.285);
-    block(bright, 1.35 + s * 0.473, 3.541, 1.23, 0.946, 0.069, 0.855, 0.18, 0, s * 0.285);
+  oval(light, -1.253, 4.121, 1.111, 0.159, 0.256, 0.142, 0.23, 0, -0.419);
+  rod(gold, [-1.243, 4.159, 1.14], [-1.127, 4.376, 1.143], 0.073, 0.054);
+  bead(light, -1.128, 4.39, 1.146, 0.105, 0.139, 0.107);
+  // Bound leaves rise from the spine, roll across the supporting hand
+  // and droop at the outside edges. Thin offsets expose the fore-edge.
+  oval(gold, 1.31, 3.044, 1.112, 0.461, 0.309, 0.658, -0.075);
+  for (let i = 0; i < 4; i++) {
+    const x = 1.192 + 0.078 * i;
+    rod(light, [x, 3.023, 1.181], [x + 0.012, 3.106, 1.453], 0.047, 0.044, 6);
+    bead(gold, x + 0.012, 3.108, 1.451, 0.084, 0.096, 0.081);
   }
-  // Face, whiskers and the folded royal headdress.
-  rod(gold, [0, 4.277, -0.389], [0, 4.934, -0.337], 0.371, 0.329, 16);
-  oval(light, 0, 5.089, -0.306, 0.933, 1.038, 0.87);
-  oval(gold, 0, 4.886, -0.237, 0.771, 0.733, 0.757);
-  for (const s of [-1, 1]) {
-    oval(gold, s * 0.442, 5.019, -0.252, 0.142, 0.303, 0.191);
-    oval(shade, s * 0.177, 5.104, 0.091, 0.232, 0.069, 0.064, 0, 0, s * 0.073);
-    oval(dark, s * 0.172, 5.057, 0.117, 0.133, 0.041, 0.045);
-    oval(shade, s * 0.123, 4.826, 0.142, 0.288, 0.091, 0.113, 0, 0, -s * 0.306);
+  for (const side of [-1, 1]) {
+    const page = (t, u, h) => {
+      const bend = side < 0 ? 0.471 : 0.164;
+      return [
+        1.315 + side * (side < 0 ? 0.953 : 0.665) * t,
+        3.191 + h + (side < 0 ? 0.019 : 0.112) * sin(pi * t) - bend * t - u * 0.039,
+        1.123 + 0.401 * u + 0.094 * sin(pi * t) + (side < 0 ? 0.149 * t : -0.055 * t),
+      ];
+    };
+    for (const [i, offset] of [-0.08, -0.043, -0.014, 0.015, 0.042, 0.066].entries()) {
+      const rows = [],
+        faces = [];
+      for (let k = 0; k <= 12; k++) {
+        const t = k / 12;
+        rows.push(page(t, -1, offset), page(t, 1, offset), page(t, 1, offset - 0.027));
+        if (k) {
+          const n = 3 * k;
+          faces.push(n - 3, n - 2, n, n - 2, n + 1, n, n - 2, n - 1, n + 1, n - 1, n + 2, n + 1);
+        }
+      }
+      bronze.patch([dark, gold, light, gold, bright, light][i], rows, faces);
+    }
+    const corners = [page(1, -1, 0.067), page(1, 1, 0.067), page(1, -1, -0.107), page(1, 1, -0.107)];
+    bronze.patch(shade, corners, [0, 1, 2, 2, 1, 3]);
+    relief(
+      bright,
+      Array.from({ length: 13 }, (_, i) => page(i / 12, 1, 0.069)),
+      0.009,
+    );
   }
-  oval(light, 0, 4.971, 0.14, 0.141, 0.222, 0.186);
-  oval(shade, 0, 4.642, 0.081, 0.357, 0.542, 0.237, 0.22);
-  lathe(shade, [
-    [5.281, 0.442, 0.45, 0, -0.312],
-    [5.642, 0.451, 0.445, 0, -0.342],
-    [5.786, 0.375, 0.456, 0, -0.398],
-    [6.045, 0.294, 0.252, 0, -0.549],
-    [6.13, 0.247, 0.193, 0, -0.531],
-  ]);
+
+  // Neck and head. The frontal shell rolls into the cheek bones below the
+  // eyes. A narrower chin leaves room for the tips of the separate whiskers.
+  rod(gold, [0, 4.277, -0.389], [0, 4.934, -0.337], 0.33, 0.294, 16);
+  lathe(
+    gold,
+    [
+      [4.523, 0.167, 0.216, 0, -0.203],
+      [4.591, 0.257, 0.294, 0, -0.173],
+      [4.68, 0.307, 0.329, 0, -0.156],
+      [4.786, 0.348, 0.347, 0, -0.155],
+      [4.893, 0.36, 0.361, 0, -0.16],
+      [4.995, 0.366, 0.359, 0, -0.161],
+      [5.048, 0.363, 0.342, 0, -0.162],
+      [5.123, 0.364, 0.364, 0, -0.163],
+      [5.188, 0.361, 0.364, 0, -0.165],
+      [5.322, 0.356, 0.366, 0, -0.181],
+    ],
+    (a, j) => {
+      const cheek = Math.exp(-((Math.abs(sin(a)) - 0.54) ** 2) * 12) * Math.max(0, cos(a));
+      return [0, 0, 0.041 * cheek * (j === 5 ? 1 : j === 6 ? -0.36 : 0.38)];
+    },
+    32,
+  );
+  for (const side of [-1, 1]) {
+    bead(gold, side * 0.365, 4.974, -0.127, 0.114, 0.266, 0.14);
+    bead(shade, side * 0.384, 4.992, -0.065, 0.047, 0.151, 0.054);
+    bead(bright, side * 0.373, 4.886, -0.081, 0.08);
+    const brow = [
+      [0.052, 5.112, 0.201],
+      [0.143, 5.141, 0.192],
+      [0.205, 5.14, 0.169],
+      [0.269, 5.121, 0.119],
+    ];
+    relief(
+      shade,
+      brow.map(([x, y, z]) => [side * x, y, z]),
+      0.023,
+      8,
+    );
+    relief(
+      light,
+      brow.map(([x, y, z]) => [side * x, y + 0.025, z]),
+      0.014,
+      8,
+    );
+    const eye = [
+      [0.09, 5.043, 0.187],
+      [0.145, 5.055, 0.186],
+      [0.202, 5.051, 0.169],
+      [0.235, 5.048, 0.142],
+    ];
+    relief(
+      dark,
+      eye.map(([x, y, z]) => [side * x, y, z]),
+      0.016,
+      8,
+    );
+    relief(
+      light,
+      eye.map(([x, y, z]) => [side * x, y - 0.022, z]),
+      0.012,
+      8,
+    );
+    bead(gold, side * 0.062, 4.917, 0.236, 0.097, 0.064, 0.087);
+    bead(shade, side * 0.053, 4.9, 0.264, 0.041, 0.019, 0.031);
+    const whiskers = [
+      [0.008, 4.827, 0.231],
+      [0.086, 4.836, 0.21],
+      [0.167, 4.809, 0.186],
+      [0.217, 4.765, 0.139],
+    ];
+    relief(
+      shade,
+      whiskers.map(([x, y, z]) => [side * x, y, z]),
+      0.031,
+      9,
+    );
+    relief(
+      gold,
+      whiskers.map(([x, y, z]) => [side * x, y + 0.017, z + 0.012]),
+      0.021,
+      9,
+    );
+    relief(
+      light,
+      [
+        [0.129 * side, 4.911, 0.192],
+        [0.198 * side, 4.837, 0.162],
+        [0.223 * side, 4.79, 0.121],
+      ],
+      0.012,
+      5,
+    );
+  }
+  lathe(
+    light,
+    [
+      [4.893, 0.029, 0.048, 0, 0.222],
+      [4.926, 0.071, 0.078, 0, 0.223],
+      [4.952, 0.067, 0.08, 0, 0.223],
+      [5.014, 0.043, 0.054, 0, 0.199],
+      [5.124, 0.041, 0.031, 0, 0.184],
+    ],
+    null,
+    12,
+  );
+  bead(shade, 0, 4.773, 0.203, 0.216, 0.032, 0.049);
+  bead(light, 0, 4.749, 0.208, 0.154, 0.039, 0.044);
+  lathe(
+    shade,
+    [
+      [4.196, 0.019, 0.023, 0, 0.265],
+      [4.297, 0.102, 0.069, 0, 0.239],
+      [4.483, 0.164, 0.115, 0, 0.174],
+      [4.636, 0.173, 0.128, 0, 0.139],
+      [4.709, 0.126, 0.091, 0, 0.127],
+    ],
+    (a, j) => [0, 0, 0.022 * cos(a) * sin(8 * a - 0.64 * j)],
+    22,
+  );
+  for (let i = -4; i <= 4; i++) {
+    const x = 0.032 * i;
+    relief(
+      i % 2 === 0 ? gold : light,
+      [
+        [x, 4.665 - 0.014 * Math.abs(i), 0.232 - 3 * x * x],
+        [x + 0.009, 4.536, 0.279 - 1.91 * x * x],
+        [0.82 * x, 4.343, 0.296 - 1.6 * x * x],
+        [x * 0.33, 4.19 + 0.038 * Math.abs(i), 0.281],
+      ],
+      0.013,
+      7,
+    );
+  }
+  // Folded crown with a rolled lower band and paired upturned wings.
   lathe(gold, [
-    [5.263, 0.456, 0.457, 0, -0.31],
-    [5.352, 0.461, 0.459, 0, -0.309],
+    [5.216, 0.376, 0.375, 0, -0.181],
+    [5.338, 0.382, 0.383, 0, -0.192],
+    [5.501, 0.349, 0.36, 0, -0.206],
+    [5.623, 0.286, 0.321, 0, -0.228],
+    [5.68, 0.187, 0.243, 0, -0.237],
+    [5.694, 0.066, 0.118, 0, -0.245],
   ]);
-  oval(light, 0, 5.53, 0.118, 0.199, 0.188, 0.049);
-  for (const s of [-1, 1]) oval(gold, s * 0.177, 5.943, -0.439, 0.245, 0.484, 0.214, 0, 0, s * 0.141);
+  lathe(shade, [
+    [5.21, 0.384, 0.385, 0, -0.181],
+    [5.243, 0.387, 0.384, 0, -0.184],
+  ]);
+  lathe(bright, [
+    [5.244, 0.388, 0.383, 0, -0.183],
+    [5.261, 0.39, 0.382, 0, -0.184],
+  ]);
+  for (const side of [-1, 1]) {
+    lathe(
+      light,
+      [
+        [5.523, 0.152, 0.164, side * 0.161, -0.361],
+        [5.726, 0.158, 0.183, side * 0.155, -0.358],
+        [5.873, 0.137, 0.155, side * 0.142, -0.339],
+        [5.962, 0.114, 0.129, side * 0.137, -0.317],
+        [6.082, 0.079, 0.098, side * 0.141, -0.286],
+        [6.139, 0.018, 0.043, side * 0.139, -0.278],
+      ],
+      null,
+      15,
+    );
+    relief(
+      shade,
+      [
+        [side * 0.079, 5.619, 0.023],
+        [side * 0.061, 5.739, -0.188],
+        [side * 0.045, 5.89, -0.219],
+        [side * 0.067, 6.041, -0.227],
+      ],
+      0.012,
+      8,
+    );
+  }
+  // Inner rim of the hat connects the two layered wings.
+  lathe(
+    gold,
+    [
+      [5.591, 0.225, 0.216, 0, -0.263],
+      [5.763, 0.203, 0.177, 0, -0.291],
+      [5.867, 0.156, 0.138, 0, -0.315],
+    ],
+    null,
+    16,
+  );
   bronze.seal();
+  // Subtle cast-metal variation. Darken the sheltered recesses below the
+  // throne, behind the robe and beneath the brim in the shared vertex data.
+  const { position, color } = root.children[root.children.length - 1].geometry.attributes;
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i),
+      y = position.getY(i),
+      z = position.getZ(i);
+    const sheltered = y < 2.2 && z < 0.47 ? 0.77 : y > 5.03 && y < 5.22 ? 0.89 : 1;
+    const patina = 0.988 + 0.037 * sin(19 * x + 87 * y + 7 * z) * sin(3 * x - 23 * y + 8 * z);
+    const tone = patina * sheltered;
+    color.setXYZ(i, color.getX(i) * tone, color.getY(i) * tone, color.getZ(i) * tone);
+  }
 }
 
 function yi(root) {

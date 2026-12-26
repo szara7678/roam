@@ -1,20 +1,23 @@
-# ROAM · v1.0
+# ROAM · v1.1
 
-A browser simulator and Python training environment for robot navigation using public maps. The first region is Seoul. Collect synchronized observations, replay a controller, inspect a reconstructed indoor scene, or export a local world for Gazebo and Isaac Sim. All examples use synthetic sensors.
+A browser simulator and Python training environment for robot navigation using public maps. The first region is Seoul. Collect synchronized observations, replay a controller, inspect a reconstructed indoor scene, or export a local world for Gazebo and Isaac Sim.
 
-![Two AntBot controllers running with the same pedestrian seed](docs/antbot10.jpg)
+## 광화문 보행자 구간과 AntBot 주행 시험
 
-## v1.0 · AntBot policy lab
+**4,000회 중 4,000회 무접촉 도착** · 보행자 12명이 움직이는 구간 500회에서 시간 초과 15건과 접촉 1건이 모두 해소됐습니다. 보행자 구간의 평균 시간은 20.90초에서 11.27초로 줄었습니다. 같은 8개 코스에서 시드를 반복한 시뮬레이션 결과이며, 다른 도시나 실제 로봇에 대한 안전성 검증은 포함하지 않습니다.
 
-**테스트 → AntBot · 8개 코스 정책 실험**에서 코스를 선택하고 시드를 입력한 뒤 정책을 누르세요. **보행자 12명**과 **10100**으로 시작하면 ROAM-BC가 35초를 넘기고 ROAM-RL이 20.9초에 도착한 상황을 재현합니다. 출발 후 수동 조작을 하면 자동 시험이 종료됩니다. 브라우저의 배속은 모의 시간과 실제 시간의 비율에 영향을 줍니다.
+- [정책별 결과와 이전 버전 비교](reports/v11.md) · [4,000회 원본 CSV](reports/v11.csv) · [버전별 대응 기록](reports/v11-pairs.csv)
+- [실패 재현, 원인 분석, 재학습 절차](policy/ANTBOT11.md) · [AntBot 물성과 정지거리](docs/ant11.md) · [광화문 사진과 렌더링 비교](docs/street11.md)
+- 브라우저에서 **테스트 → AntBot · 8개 코스 정책 실험**을 엽니다. **시간 초과 · BC**는 시드 10100, **접촉 · DAgger**는 10111로 v1.1을 실행합니다. 빌드한 폴더의 `results.html`에서는 이전 주행과 새 주행의 궤적을 확인할 수 있습니다.
+- **테스트 → AntBot 적재량 · 센서 설정**에서 바퀴별 수직하중과 마찰력 사용률을 볼 수 있습니다. 실제 제품의 질량과 모듈 배치는 공개 사양을 따르며 무게중심, 타이어 마찰과 차체 응답은 가정값입니다.
 
-- [공통 주행 조건의 평가 결과](reports/v10.md) · [시드별 CSV](reports/v10.csv) · [학습 코드와 재현 절차](policy/ANTBOT.md)
-- [광화문 사진과 시뮬레이터 비교](docs/street08.md) · [AntBot 동역학 및 계측](docs/ant09.md) · [RGB-D 감속 보조 실험](docs/vision10.md)
-- **테스트 → AntBot으로 주행 시험**에서 감속 보조를 켜고 목적지를 지정할 수 있습니다. 5개 정책의 비교 시험은 보조 기능을 끈 상태로 수행합니다. 2 Hz 감속 보조는 별도의 소규모 실험입니다.
-- 빌드한 폴더에서 `index.html`은 시뮬레이터, `results.html`은 주행 결과 검색, `vision.html`은 카메라의 정답과 오판 비교 화면입니다.
+![광화문과 세종대로의 두 렌더러 출력, 왼쪽 v1.0과 오른쪽 v1.1](docs/street11.jpg)
 
-The five policies share the planner, lidar guard and 60 Hz physics. ROAM-DAgger learns from a scripted teacher on learner rollouts. ROAM-RL adapts six coefficients with episodic cross-entropy search. The optional RGB-D classifier is evaluated separately. These are synthetic experiments with simplified contact bodies and assumed drive parameters. No real robot was driven.
+The five controllers share routing, a LiDAR brake and a 60 Hz planar drive model with Rapier contacts. Replaying the old failures with the routing change alone recovered all 15 timeouts. An extra 200 crowd runs held v1.1 fixed and restored the old DAgger and RL weights. Both policies finished every run either way. The paired time intervals include zero. RL was quickest, but its smallest observed gap dropped by 3 cm after retraining. The 4,000 runs did not use RGB-D assistance.
 
+## v1.0 · archived AntBot policy lab
+
+[Original code](https://github.com/szara7678/roam/tree/00f11a31ceec7d55b07068634166f97b097ec8ad) · [Results](reports/v10.md) · [Training](policy/ANTBOT.md) · [RGB-D assist experiment](docs/vision10.md)
 
 ## v0.9 · AntBot
 

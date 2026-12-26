@@ -106,13 +106,13 @@ export const climates = [
     texture: 'sky',
     haze: 0xc9d7e3,
     fog: 0.00255,
-    sun: 0xffefdb,
-    sky: 0xcbe0ff,
+    sun: 0xffefda,
+    sky: 0xbfd8ff,
     bounce: 0xe7cfb5,
-    hemi: 1.42,
-    key: 3.77,
-    env: 0.37,
-    dir: [35, 76, 53],
+    hemi: 1.37,
+    key: 4.17,
+    env: 0.41,
+    dir: [-49, 73, 49],
   },
   {
     id: 'sunset',
@@ -309,7 +309,7 @@ export class GradePass {
           float h=world.y-(dot(field.ba,vec2(5.1,1305.6))-128.);
           float blend=1.-smoothstep(108.,150.,d);
           float lost=field.r*(1.-smoothstep(.15,6.3,h))*blend;
-          c*=1.-lost*vec3(.36,.335,.305);
+          c*=1.-lost*vec3(.443,.41,.368);
           if(mode==1.){
             float lamp=field.g*(1.-smoothstep(2.,6.3,h))*blend;
             c+=lamp*(c*vec3(.94,.55,.27)+vec3(.038,.021,.009));
@@ -338,7 +338,12 @@ export class GradePass {
           if(normal.y>.9 && d<38. && mode==0.){
             float strata=patches(world.xz*vec2(.057,.14));
             float clouds=smoothstep(.28,.82,strata);
-            c*=mix(.907,1.015,clouds);
+            c*=mix(.829,1.03,clouds);
+            // Fresnel tail of raked aggregate at shallow viewing angles.
+            float grazing=1.-clamp(dot(-normalize(ray),normal),0.,1.);
+            vec2 grain=world.xz*3.3;
+            c+=vec3(.029,.041,.058)*grazing*grazing*
+                smoothstep(.075,.53,c.g)*(.6+.4*patches(grain));
           }
         }
         float sun=max(0.,dot(sunVector,normalize(ray)));
@@ -373,7 +378,7 @@ export class GradePass {
         vec2 square=vP-.5;
         c*=1.095-.32*dot(square,square);
         c=max(vec3(0.),c-.004);
-        c=pow(c,vec3(1.051,1.032,1.025))+vec3(.0015,.003,.0045);
+        c=pow(c,vec3(1.062,1.044,1.032))+vec3(.0015,.003,.0045);
         c=mix(c,vec3(1.)-.365*exp((.635-c)/.365),step(.635,c));
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>

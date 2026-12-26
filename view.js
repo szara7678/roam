@@ -341,11 +341,12 @@ export class View {
     const { pos: p, t } = sim;
     this.avatar.position.set(p.x, p.y + (sim.factory ? 0 : 0.024), p.z);
     this.avatar.rotation.set(
+      sim.ant ? sim.ant.pitchRad :
       (sim.profile && !['toddler', 'g1'].includes(sim.type)) || ['bike', 'rover'].includes(sim.type)
         ? Math.atan(sim.scene.grade(p.x, p.z, p.yaw))
         : 0,
       p.yaw,
-      0,
+      sim.ant ? -sim.ant.rollRad : 0,
       'YXZ',
     );
     this.avatar.userData.animate(t, sim.speed * Math.sign(sim.v), sim.w, sim.joints?.angles);

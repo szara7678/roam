@@ -82,6 +82,49 @@ const panels = {
   red: [0, 756, 252, 54],
   side: [0, 816, 984, 180],
 };
+// A single synthetic contact sheet is decoded by the normal scene preload.
+// Keeping the image dependency here optional also preserves the headless rig API.
+let actorSheet;
+export function setActorSheet(image) {
+  actorSheet = image;
+}
+
+// The cells are generated albedos, not photos of identifiable road users.
+// Keep all of them on the existing skinned 2048 x 1024 atlas so the CPU and
+// WebGL paths share vertex colours, UVs, mip chains and draw count.
+function dressAtlas(ctx) {
+  if (!actorSheet) return;
+  const stamp = (source, target, opacity = 1, flip = false) => {
+    const [x, y, w, h] = target;
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ctx.translate(flip ? x + w : x, y);
+    if (flip) ctx.scale(-1, 1);
+    ctx.drawImage(actorSheet, ...source, 0, 0, w, h);
+    ctx.restore();
+  };
+  for (let i = 0; i < 3; i++) stamp([418 * i + 2, 2, 414, 414], [1024 + i * 170, 0, 170, 238]);
+  stamp([7, 428, 402, 397], panels.strands, 0.67);
+  stamp([426, 421, 395, 408], panels.quilt, 0.89);
+  stamp([843, 425, 403, 402], panels.fabric, 0.83);
+  stamp([10, 842, 397, 397], panels.rims);
+  // Mix different crops and directions with the poles, blinds, wipers and
+  // silhouettes beneath them to break up repetition across the eight panes.
+  const sky = [426, 874, 396, 323];
+  stamp(sky, panels.visor, 0.75);
+  stamp([430, 874, 384, 246], panels.windshield, 0.48, true);
+  stamp([848, 879, 394, 320], panels.side, 0.82);
+  stamp(sky, panels.enamel, 0.14);
+  for (let i = 0; i < 8; i++) {
+    const window = [1024 + 128 * i + 4, 451, 120, 122];
+    const pane = [1, 4, 6].includes(i) ? sky : [843 + i * 6, 865 + (i % 3) * 12, 322, 356 - (i % 3) * 22];
+    stamp(pane, window, 0.63 + 0.24 * sin(i * 19.8), i % 5 < 2);
+    ctx.fillStyle = '#101e2d8c';
+    ctx.fillRect(window[0], 483, 120, 3);
+    ctx.fillRect(window[0] + 44 + i * 4, 451, 3, 33);
+  }
+}
+
 function atlas() {
   if (typeof document === 'undefined') return null;
   return unique('decalAtlas', () => {
@@ -614,6 +657,7 @@ function atlas() {
       }
       ctx.restore();
     }
+    dressAtlas(ctx);
     const tex = new T.CanvasTexture(c);
     tex.colorSpace = T.SRGBColorSpace;
     tex.anisotropy = 4;
@@ -735,11 +779,16 @@ function buildRig(key) {
       uv = [];
     const wearer = /^(walk|bike)/.test(key) && outfits[Number(key.split('-')[1])];
     const textile = wearer && n >= 10 && [wearer[0], wearer[1], wearer[4]].includes(c);
-    const portrait = wearer && c === wearer[2] && n === 28;
+    const portrait = wearer && c === wearer[2] && n === 40;
+    const woven = textile && rows.length >= 7;
+    if (woven) n += 2;
+    const variant = wearer && outfits.indexOf(wearer);
+    const face = [0, 1, 2, 1, 0, 2, 0, 1, 1, 2][variant];
+    const sideSign = Math.sign(j.position.x || 1);
     const hair = wearer && c === wearer[3];
     const puffer =
       wearer && c === wearer[0] && [0, 2, 4, 9].includes(outfits.indexOf(wearer)) && rows.length > 7;
-    const enamel = key.startsWith('taxi') && n === 32;
+    const enamel = key.startsWith('taxi') && n === 48;
     const seam = hair || textile || enamel;
     const stride = n + Number(seam);
     const [u0, v0, tw, th] = enamel
@@ -753,7 +802,7 @@ function buildRig(key) {
     for (let i = 0; i < rows.length; i++) {
       const [y, w, d, z = 0, a = 1, x = 0] = rows[i];
       for (let k = 0; k < stride; k++) {
-        const angle = (tau * ((k % n) + (blend ? 0.5 : 0))) / n;
+        const angle = (tau * ((k % n) + (blend ? 0.5 : 0))) / n + (portrait ? half : 0);
         if (seam) {
           const height = (y - rows[0][0]) / (rows[rows.length - 1][0] - rows[0][0]);
           if (enamel)
@@ -763,7 +812,7 @@ function buildRig(key) {
             );
           else uv.push((u0 + 4 + ((tw - 8) * k) / n) / 2048, 1 - (v0 + 4 + (th - 8) * (1 - height)) / 1024);
         }
-        const px = x + w * shape(cos(angle));
+        let px = x + w * shape(cos(angle));
         let pz = z + d * shape(sin(angle)),
           tone = a;
         if (portrait) {
@@ -771,25 +820,47 @@ function buildRig(key) {
           const socket = Math.exp(-(((Math.abs(px) - 0.033) / 0.019) ** 2 + ((y - 0.009) / 0.011) ** 2));
           if (front) {
             const bridge = Math.exp(-((px / 0.012) ** 2 + ((y + 0.011) / 0.022) ** 2));
+            const tip = Math.exp(-((px / 0.015) ** 2 + ((y + 0.021) / 0.009) ** 2));
             const cheek = Math.exp(-(((Math.abs(px) - 0.041) / 0.017) ** 2 + ((y + 0.012) / 0.014) ** 2));
-            pz += 0.0032 * socket - 0.015 * bridge - 0.0033 * cheek;
-            tone *= 1 - 0.08 * socket + 0.07 * cheek;
+            pz += 0.0023 * socket - 0.009 * bridge - 0.008 * tip - 0.0033 * cheek;
+            tone *= 1 - 0.04 * socket + 0.08 * cheek;
           }
-          uv.push((1024 + 256 + 2600 * px) / 2048, 1 - (front ? Math.max(6, 179 - 2600 * y) : 8) / 1024);
+          // Register each face on the eye line, lip line and chin of this mesh.
+          // Continue the cheeks into the ears, with a seam behind the head.
+          if (actorSheet) {
+            const center = [211, 212, 219][face];
+            const eyes = [172, 178, 170][face];
+            const t = Math.min(1, Math.max(0, (-y - 0.032) / 0.055));
+            const lateral = Math.min(front ? Math.abs(px) * 1950 : 120, 116 - t * 42);
+            const u = center + (k > n / 2 ? 1 : -1) * lateral;
+            const v = front ? Math.max(43, Math.min(377, eyes + (0.008 - y) * 2220)) : 228;
+            uv.push((1024 + face * 170 + u * (170 / 418)) / 2048, 1 - (v * (238 / 418)) / 1024);
+            tone *= 1.14;
+          } else
+            uv.push((1024 + 256 + 2600 * px) / 2048, 1 - (front ? Math.max(6, 179 - 2600 * y) : 8) / 1024);
+          px *= face === 0 ? 1.025 : face === 1 ? 0.94 : 0.965;
         } else if (hair) {
-          tone *= 1 + 0.19 * cos(4 * angle + 2 * y) + 0.13 * sin(11 * angle + 4 * y);
-        } else if (textile && rows.length >= 7) {
+          tone *=
+            (actorSheet ? 3.2 : 1) * (1 + 0.28 * cos(6 * angle + 7 * y) + 0.18 * sin(11 * angle + 5 * y));
+          const lock = 0.0012 * sin(7 * angle + 9 * y + variant);
+          px += lock;
+          pz += lock * cos(3 * angle);
+        } else if (woven) {
           // Folds taper at the joints, so per-bone seams stay closed.
           const t = i / (rows.length - 1),
             v = sin(t * pi),
-            wave = sin(angle * 5 + t * 3 + cos(t * 17)) + cos(t * 27 + angle * 2);
-          tone *= 1 + v * wave * 0.114;
-          pz += v * wave * 0.0027;
-        } else if (key.startsWith('taxi') && n === 32) {
+            wave = sin(angle * 5 + t * 3 + cos(t * 17 + sideSign)) + cos(t * 27 + angle * 2 + variant),
+            crease = Math.pow(0.5 + 0.5 * cos(t * 43 + 2.3 * sin(angle * 2 + variant)), 4),
+            fold = puffer ? cos(t * 29.7 + 0.3 * sin(angle * 3)) : 0.61 * wave - 0.86 * crease;
+          tone *= (1 + v * (wave * 0.074 - crease * 0.177)) * (puffer ? 1 : 1.12);
+          px += v * fold * cos(angle) * 0.0032;
+          pz += v * fold * sin(angle) * 0.0047;
+        } else if (enamel) {
           const side = -shape(sin(angle));
           tone *=
             1.06 +
             0.19 * side +
+            0.4 * Math.exp(-(((side - 0.36 + 0.084 * y) / 0.14) ** 2)) +
             0.62 * Math.exp(-(((side - 0.55) / 0.17) ** 2)) +
             0.36 * Math.exp(-(((side - 0.95) / 0.12) ** 2));
         }
@@ -833,7 +904,8 @@ function buildRig(key) {
         }
       }
     }
-    part(j, c, g, ...origin, 1, 1, 1, turn);
+    const colour = portrait && actorSheet ? new T.Color(c).lerp(new T.Color(0xffffff), 0.86) : c;
+    part(j, colour, g, ...origin, 1, 1, 1, turn);
   }
   function badge(j, id, x, y, z, w, h, yaw = 0, pitch = 0, tint = 0xffffff, slice = 0) {
     if (exists) return;
@@ -872,7 +944,7 @@ function buildRig(key) {
         const tone = g.userData.tint?.[i] ?? 1;
         colors.push(color.r * tone, color.g * tone, color.b * tone);
         if (g.userData.decal) uvs.push(g.attributes.uv.getX(i), g.attributes.uv.getY(i));
-        else uvs.push(0.956, 0.79);
+        else uvs.push(0.942, 0.166); // white gutter, clear of the hair texture
         const pair = g.userData.skin?.[i],
           second = pair?.[1] ?? 0;
         if (second >= 1) {
@@ -1473,8 +1545,8 @@ function person(rig, variant, robot, ride) {
         [0.095, 0.078, 0.09, -0.007],
         [0.13, 0.051, 0.067],
       ],
-      28,
-      0.915,
+      40,
+      0.865,
     );
     loft(
       head,
@@ -1484,24 +1556,13 @@ function person(rig, variant, robot, ride) {
         [0.01, 0.087, 0.081, 0.013],
         [0.065, 0.092, 0.106, -0.009],
         [0.1, 0.087, 0.102, -0.012],
-        [0.139, 0.066, 0.074, -0.001],
-        [0.147, 0.032, 0.039, 0.004],
+        [0.126, 0.073, 0.087, -0.007],
+        [0.141, 0.056, 0.068, -0.003],
+        [0.151, 0.031, 0.039, 0.004],
+        [0.155, 0.009, 0.012, 0.004],
       ],
-      18,
+      24,
     );
-    loft(
-      head,
-      skin,
-      [
-        [-0.028, 0.009, 0.009, -0.111, 0.6],
-        [-0.024, 0.012, 0.012, -0.113, 0.82],
-        [-0.02, 0.011, 0.014, -0.112, 0.97],
-        [-0.016, 0.009, 0.013, -0.112],
-        [0.01, 0.006, 0.008, -0.107],
-      ],
-      8,
-    );
-
     for (const s of [-1, 1]) {
       if (!ride && cut !== 'cap') {
         // Tapered sideburn, swept hairline and fringe.
@@ -1550,6 +1611,22 @@ function person(rig, variant, robot, ride) {
       for (const side of [-1, 1]) {
         const parted = cut === 'bob' || cut === 'bun';
         const edge = side < 0 ? 0.047 : 0.033;
+        for (let i = 0; i < 4; i++) {
+          const a = side * (0.018 + i * 0.012);
+          const h = (parted ? 0.048 : 0.039) + 0.013 * sin(i * 3.49 + variant) - i * i * 0.0009;
+          loft(
+            head,
+            hair,
+            [
+              [h, 0.001, 0.002, -0.112 + 0.002 * i * i, 0.75, a + 0.01 * side],
+              [h + 0.021, 0.005, 0.007, -0.113 + 0.002 * i * i, 1, a + 0.009 * side],
+              [0.082, 0.012, 0.015, -0.104 + 0.001 * i * i, 1.4, a],
+              [0.115, 0.011, 0.011, -0.088 + 0.001 * i * i, 1.2, a - 0.01 * side],
+              [0.142, 0.003, 0.004, -0.057, 1, a * 0.42],
+            ],
+            5,
+          );
+        }
         loft(
           head,
           hair,
@@ -1573,7 +1650,7 @@ function person(rig, variant, robot, ride) {
     }
     if (!ride && (variant === 6 || variant === 9)) {
       for (const side of [-1, 1]) {
-        rig.ring(head, carbon, 0.035 * side, 0.008, -0.109, 0.022, 0.0019, [0, -side * 0.27, 0], 12);
+        rig.ring(head, carbon, 0.035 * side, 0.008, -0.109, 0.022, 0.00125, [0, -side * 0.27, 0], 20);
         rod(head, carbon, [0.056 * side, 0.01, -0.104], [0.081 * side, 0.006, -0.016], 0.0028, 5);
       }
       rod(head, ink, [-0.014, 0.008, -0.114], [0.014, 0.008, -0.114], 0.002, 5);
@@ -1683,7 +1760,7 @@ function person(rig, variant, robot, ride) {
     const thigh = joint(pelvis, s * (ride ? 0.131 : robot ? 0.099 : 0.089), 0, 0),
       calf = joint(thigh, 0, -0.418, 0),
       foot = joint(calf, 0, -0.399, 0),
-      arm = joint(torso, s * (robot ? 0.239 : 0.188), 0.435, 0),
+      arm = joint(torso, s * (robot ? 0.239 : 0.18), 0.435, 0),
       elbow = joint(arm, 0, -0.299, 0),
       hand = joint(elbow, 0, -0.284, 0);
     legs.push({ s, thigh, calf, foot });
@@ -1801,6 +1878,11 @@ function person(rig, variant, robot, ride) {
         8,
       );
       rod(hand, ride ? ink : skin, [s * -0.009, -0.025, -0.033], [s * -0.025, -0.075, -0.047], 0.012, 6);
+      if (s === 1 && [1, 4, 6, 9].includes(variant)) {
+        cyl(elbow, 0x302d2b, 0, -0.271, 0, 0.038, 0.024, Y, 10);
+        cyl(elbow, steel, 0.037, -0.271, 0, 0.02, 0.01, X, 12);
+        cyl(elbow, ink, 0.043, -0.271, 0, 0.017, 0.004, X, 12);
+      }
       if (phone && s === -1) {
         box(hand, 0x20242a, 0, -0.083, -0.048, 0.072, 0.145, 0.012, 0.005, [-0.38, 0, 0]);
         box(hand, 0x81949c, 0, -0.083, -0.054, 0.061, 0.128, 0.004, 0, [-0.38, 0, 0]);
@@ -1849,7 +1931,24 @@ function person(rig, variant, robot, ride) {
           0.003,
           4,
         );
-      box(foot, coat, 0, -0.032, 0.081, 0.057, 0.02, 0.011);
+      // Heel counter, outsole, quarter seam and elastic laces.
+      const leather = formal && variant !== 8;
+      const trim = leather ? 0x57453d : variant % 2 ? 0xbfbfb7 : 0x62686c;
+      loft(
+        foot,
+        leather ? 0x312927 : 0x969995,
+        [
+          [-0.091, 0.052, 0.129, -0.054, 0.66],
+          [-0.087, 0.056, 0.136, -0.054, 1],
+        ],
+        12,
+        0.64,
+      );
+      for (const side of [-1, 1]) {
+        rod(foot, trim, [side * 0.054, -0.055, -0.077], [side * 0.052, -0.012, -0.019], 0.005, 4);
+        rod(foot, trim, [side * 0.052, -0.012, -0.019], [side * 0.044, -0.029, 0.052], 0.005, 4);
+      }
+      box(foot, trim, 0, -0.032, 0.081, 0.057, 0.02, 0.011);
       box(foot, pearl, 0, -0.014, -0.113, 0.061, 0.008, 0.051, 0, [-0.57, 0, 0]);
       continue;
     }
@@ -1891,19 +1990,27 @@ function person(rig, variant, robot, ride) {
     }
     const effort = Math.min(1, Math.abs(speed) / 1.15);
     const still = (1 - effort) * sin(t * 2.74 + variant);
-    // Keep the stance-foot velocity constant as slow steps shorten.
-    phase += (d - previousDistance) / (1.36 * Math.max(0.01, effort));
+    // The half-stride sets both stance travel and cadence. People of
+    // different builds walk out of phase even when moving at the same speed.
+    const stride = robot || ride ? 0.34 : 0.31 + 0.024 * cos(variant * 5.2);
+    phase += (d - previousDistance) / (4 * stride * Math.max(0.01, effort));
     previousDistance = d;
     const brisk = T.MathUtils.clamp((Math.abs(speed) - 1.66) / 1.04, 0, 1);
     const a = tau * phase;
     const pedalAngle = ride ? drive(d) : 0;
     base.rotation.z = ride ? Math.atan(T.MathUtils.clamp((turn * speed) / 9.81, -0.41, 0.41)) : 0;
-    const stance = 0.34 * effort * (2 * (phase * 2 - Math.floor(phase * 2)) - 1);
+    const stance = stride * effort * (2 * (phase * 2 - Math.floor(phase * 2)) - 1);
     pelvis.position.y = ride
       ? 0.953
       : 0.091 + Math.sqrt(0.817 ** 2 - stance ** 2) - 0.004 - 0.007 * effort + 0.002 * still;
+    if (!ride && !robot) {
+      // Smooth vertical weight transfer. Stay inside the IK reach envelope
+      // at heel strike and let the knee flex under load at mid-stance.
+      const limit = Math.sqrt(0.817 ** 2 - (stride * effort) ** 2);
+      pelvis.position.y = 0.091 + limit + (0.812 - limit) * sin(a) ** 2 - 0.007 + 0.002 * still;
+    }
     pelvis.position.z = ride ? 0.193 : 0;
-    pelvis.position.x = ride ? 0 : 0.023 * effort * sin(a);
+    pelvis.position.x = ride ? 0 : (robot ? 0.023 : 0.019) * effort * sin(a);
     torso.rotation.x = ride ? -0.427 : -effort * (0.059 + 0.08 * brisk + 0.016 * sin(2 * a)) + 0.009 * still;
     torso.rotation.y = ride ? 0 : 0.081 * effort * cos(a);
     torso.rotation.z = ride ? 0.043 * effort * sin(pedalAngle) : 0.029 * effort * sin(a);
@@ -1913,7 +2020,14 @@ function person(rig, variant, robot, ride) {
       T.MathUtils.clamp(turn * 0.16, -0.29, 0.29);
     head.rotation.z = -0.7 * torso.rotation.z;
     if (!robot && !ride) {
-      head.rotation.x += phone ? -0.32 : 0.049 + 0.026 * sin(t * 1.78 + variant);
+      const glance = Math.pow(Math.max(0, sin(t * 0.87 + variant * 5.3)), 8);
+      const stoop = (hasPack ? 0.049 : phone ? 0.077 : 0.016) * (0.85 + 0.15 * effort);
+      torso.rotation.x -= stoop;
+      const previousYaw = torso.rotation.y;
+      torso.rotation.y = -0.082 * effort * cos(a - 0.19);
+      head.rotation.x += phone ? -0.28 + 0.18 * glance : stoop + 0.024 * sin(t * 1.78 + variant);
+      head.rotation.y +=
+        (phone ? -0.12 : 0.23 * glance * (variant % 2 ? 1 : -1)) + previousYaw - torso.rotation.y;
       head.rotation.y += 0.114 * sin(t * 0.754 + variant * 8.5) * sin(t * 0.72 + variant);
       torso.rotation.y += 0.021 * sin(t * 0.84 + variant) + 0.016 * effort * sin(a + 0.42);
       torso.rotation.z += 0.009 * cos(t * 1.737 + variant);
@@ -1943,7 +2057,9 @@ function person(rig, variant, robot, ride) {
         elbow.rotation.x = 0.238 + 0.143 * effort - 0.113 * effort * s * cos(a) + 0.651 * brisk;
         hand.rotation.z = -0.054 * s;
         if (!robot) {
-          arm.rotation.x *= 0.78 + 0.09 * cos(variant * 8);
+          arm.rotation.x *= 0.67 + 0.12 * cos(variant * 8);
+          arm.rotation.x += 0.08 * (hasPack ? 1 : 0.35);
+          arm.rotation.y = -s * (0.14 + 0.06 * sin(a - 0.23));
           arm.rotation.z += s * (0.017 * effort * sin(a - 0.08));
           elbow.rotation.x += 0.031 * sin(t * 1.8 + variant) - 0.055;
           hand.rotation.x = 0.061 * sin(a - 0.28) * effort - 0.063;
@@ -1969,10 +2085,10 @@ function person(rig, variant, robot, ride) {
         lift = sin(pi * swing);
       const y = ride
         ? 0.404 + s * 0.155 * cos(pedalAngle)
-        : 0.091 + effort * lift * (0.112 + 0.071 * brisk + 0.026 * cos(pi * swing));
+        : 0.091 + effort * lift * ((robot ? 0.112 : 0.083) + 0.071 * brisk + 0.026 * cos(pi * swing));
       const z = ride
         ? 0.093 + s * 0.155 * sin(pedalAngle)
-        : 0.34 * effort * (u < 1 ? 2 * u - 1 : cos(pi * swing));
+        : stride * effort * (u < 1 ? 2 * u - 1 : cos(pi * swing));
       const drop = pelvis.position.y - y;
       const side = Math.atan2(-pelvis.position.x, drop);
       thigh.rotation.order = 'ZXY';
@@ -1986,7 +2102,10 @@ function person(rig, variant, robot, ride) {
         0.418,
         0.399,
       );
-      if (!ride) foot.rotation.x += effort * lift * (-0.17 - 0.34 * cos(pi * swing));
+      if (!ride) {
+        foot.rotation.x += effort * lift * (-0.17 - 0.34 * cos(pi * swing));
+        if (!robot) foot.rotation.y = -s * (0.055 + 0.038 * sin(variant)) * (1 - 0.47 * lift);
+      }
     }
   });
 }
@@ -1996,6 +2115,8 @@ function traffic(rig, bus, variant) {
   const wheels = [];
   const tire = bus ? 0.487 : 0.327,
     halfWidth = bus ? 1.25 : 0.92;
+  const running = new T.Color(0xe3f4ff).multiplyScalar(2.15);
+  const stop = new T.Color(0xff2b21).multiplyScalar(1.9);
   const glass = 0x375366,
     glass2 = 0x456579,
     light = 0xfff3bc;
@@ -2040,7 +2161,34 @@ function traffic(rig, bus, variant) {
       }
     }
   if (bus) {
-    const paint = variant === 0 ? 0x1763b9 : 0x53a43e;
+    const paint = variant === 0 ? 0x217bed : 0x63b548;
+    // Long painted side panels reflect the sky at the shoulder and darken
+    // toward the road. Low floor skirting has longitudinal access seams.
+    const cove = new T.Color(paint).multiplyScalar(0.57);
+    const highlight = new T.Color(paint).lerp(new T.Color(0xd9edff), 0.24);
+    for (const side of [-1, 1]) {
+      for (const [height, width, tone] of [
+        [0.426, 0.09, cove],
+        [0.49, 0.009, highlight],
+        [1.29, 0.018, highlight],
+        [1.398, 0.031, cove],
+        [2.798, 0.014, highlight],
+      ]) {
+        box(base, tone, 1.245 * side, height, 0, 0.007, width, 10.14);
+      }
+      for (const z of [-4.78, -2.34, 1.85, 4.27]) {
+        box(base, ink, side * 1.237, 1.089, z, 0.011, 0.059, 0.195);
+        box(base, fog, side * 1.244, 1.091, z, 0.011, 0.021, 0.155);
+      }
+      for (const z of [-3.229, 3.017]) {
+        rig.ring(base, 0x292d31, 1.264 * side, tire, z, 0.421, 0.009, [0, half, 0], 28);
+        rig.ring(base, 0x3b4247, 1.265 * side, tire, z, 0.357, 0.007, [0, half, 0], 28);
+      }
+      // Angled running light traces the bumper corner.
+      rod(base, running, [side * 0.736, 0.768, -5.422], [side * 1.128, 0.768, -5.422], 0.014, 6);
+      rod(base, running, [side * 1.128, 0.768, -5.422], [side * 1.157, 0.963, -5.407], 0.013, 6);
+    }
+
     box(base, paint, 0, 1.658, 0, 2.456, 2.636, 10.697, 0.193);
     box(base, paint, 0, 2.926, 0, 2.479, 0.233, 10.591, 0.089);
     for (const s of [-1, 1]) {
@@ -2133,13 +2281,13 @@ function traffic(rig, bus, variant) {
       box(base, orange, 0, 0.619, s * 5.341, 0.514, 0.209, 0.066, 0.029);
     }
     // Fictional service boards, layered lamps, grilles and destination plates.
-    badge(base, 'bus', 0, 2.624, -5.397, 2.139, 0.314, pi);
+    badge(base, 'bus', 0, 2.624, -5.397, 2.139, 0.314, pi, 0, new T.Color(1.95, 1.95, 1.85));
     badge(base, 'windshield', 0, 1.834, -5.396, 2.139, 1.203, pi);
     badge(base, 'side', 0, 2.147, 5.4, 1.92, 0.96);
     badge(base, 'line', -0.51, 2.369, 5.411, 0.739, 0.373);
     for (const s of [-1, 1]) {
       badge(base, 'plate', 0, 0.612, s * 5.378, 0.505, 0.183, s === 1 ? 0 : pi);
-      badge(base, 'line', 1.266 * s, 1.805, -1.917, 0.865, 0.42, s * half);
+      badge(base, 'line', 1.266 * s, 1.805, -1.917, 0.865, 0.42, s * half, 0, new T.Color(1.95, 1.95, 1.85));
 
       for (const z of [-2.494, -0.231, 1.321, 2.36, 3.73, 4.98])
         box(base, 0x243143, s * 1.231, 0.847, z, 0.009, 0.761, 0.011);
@@ -2161,11 +2309,18 @@ function traffic(rig, bus, variant) {
       box(base, carbon, s * 1.263, 2.769, 0, 0.01, 0.023, 10.125);
       box(base, 0xb6d4da, s * 1.241, 1.447, 0, 0.016, 0.017, 10.09);
     }
+    // Articulated wiper blades above the front glass and a pair of washer jets.
+    for (const side of [-1, 1]) {
+      const x = side * 0.486;
+      rod(base, ink, [x + 0.26, 1.24, -5.411], [x - 0.075, 1.364, -5.435], 0.013, 6);
+      rod(base, ink, [x - 0.46, 1.421, -5.443], [x + 0.437, 1.321, -5.443], 0.012, 6);
+      box(base, carbon, x, 1.168, -5.374, 0.09, 0.025, 0.036);
+    }
     for (let i = 0; i < 3; i++) box(base, steel, 0, 0.843 + i * 0.052, -5.373, 1.217, 0.019, 0.01);
     box(base, fog, 0, 1.073, -5.346, 2.171, 0.038, 0.031);
     badge(base, 'electric', 0, 1.401, 5.359, 1.035, 0.178);
   } else {
-    const paint = [0xed8043, 0xf6f7f6, 0x52616a][variant];
+    const paint = [0xf37b2b, 0xeaf0f4, 0x384554][variant];
     // Lowered nose, pinched doors and raised haunches on a fastback.
     const profile = [
       [-2.265, 0.66, 0.134, -0.474, 0.82],
@@ -2185,7 +2340,18 @@ function traffic(rig, bus, variant) {
       [2.227, 0.787, 0.236, -0.612, 0.9],
       [2.241, 0.651, 0.186, -0.62, 0.69],
     ];
-    loft(base, paint, profile, 32, 0.54, Z);
+    // Bisect the long door panels before sweeping the shoulder. Extra
+    // sections preserve the narrow highlight on curved, moving paint.
+    const sweep = [];
+    for (let i = 0; i < profile.length - 1; i++) {
+      const a = profile[i],
+        b = profile[i + 1];
+      const n = Math.ceil((b[0] - a[0]) / 0.15);
+      for (let k = 0; k < n; k++)
+        sweep.push([0, 1, 2, 3, 4].map((j) => T.MathUtils.lerp(a[j] ?? 1, b[j] ?? 1, k / n)));
+    }
+    sweep.push(profile[profile.length - 1]);
+    loft(base, paint, sweep, 48, 0.485, Z);
     loft(
       base,
       carbon,
@@ -2244,10 +2410,10 @@ function traffic(rig, bus, variant) {
           const [a, f, r] = split[j],
             side = j < 3 || j > 7;
           verts.push(a, f, z);
-          const U = side ? (z + 1.26) / 3.12 : a / 1.74 + 0.5;
+          const U = side ? 0.05 + (z + 1.26) / 3.46 + 0.028 * r : a / 1.74 + 0.5;
           const V = side ? r : i < 5 ? (z + 1.26) / 1.09 : i > 7 ? (1.87 - z) / 1.29 : 1;
           uv.push((u + 5 + U * (w - 10)) / 2048, 1 - (v + 6 + (1 - V) * (h - 12)) / 1024);
-          tint.push(side ? 0.76 : 0.98);
+          tint.push(side ? 0.68 + 0.63 * r : 1.25);
           if (i && j && j !== 3 && j !== 8) {
             const k = i * 11 + j;
             faces.push(k - 12, k - 1, k, k - 12, k, k - 11);
@@ -2337,11 +2503,23 @@ function traffic(rig, bus, variant) {
         box(base, 0xe3ebeb, s * 0.904, 0.49, -0.455, 0.009, 0.013, 1.07);
       }
       badge(base, 'plate', 0, 0.461, s === 1 ? 2.261 : -2.294, 0.427, 0.132, s === 1 ? 0 : pi);
+      // Headlamp projectors, marker and bumper split. Daytime runners
+      // use high linear RGB values so the optics still read in shadow.
+      for (let i = 0; i < 3; i++) {
+        const x = 0.585 + i * 0.075;
+        const dz = -2.271 + i * 0.0275;
+        cyl(base, carbon, s * x, 0.633, dz, 0.025, 0.018, [half, -s * 0.352, 0], 12);
+        cyl(base, running, s * x, 0.633, dz - 0.008, 0.017, 0.008, [half, -s * 0.352, 0], 12);
+      }
+      rod(base, orange, [0.85 * s, 0.636, -2.166], [0.881 * s, 0.653, -2.101], 0.012, 5);
+      rod(base, stop, [0.495 * s, 0.798, 2.253], [0.82 * s, 0.798, 2.253], 0.008, 5);
+      box(base, ink, 0.781 * s, 0.465, 2.174, 0.075, 0.082, 0.044);
+      box(base, stop, 0.781 * s, 0.465, 2.199, 0.054, 0.065, 0.009);
       // A chamfered brow wraps the lamp around the front wing.
       box(base, 0x17232f, s * 0.647, 0.632, -2.215, 0.389, 0.111, 0.064, 0.019, [0, -s * 0.352, 0]);
       badge(base, 'headlamp', s * 0.635, 0.632, -2.258, 0.372, 0.069, pi - s * 0.352);
-      rod(base, 0xe7f8ff, [s * 0.467, 0.671, -2.311], [s * 0.812, 0.683, -2.18], 0.011, 7);
-      rod(base, 0xe7f8ff, [s * 0.812, 0.683, -2.18], [s * 0.866, 0.723, -1.969], 0.012, 7);
+      rod(base, running, [s * 0.467, 0.671, -2.311], [s * 0.812, 0.683, -2.18], 0.011, 7);
+      rod(base, running, [s * 0.812, 0.683, -2.18], [s * 0.866, 0.723, -1.969], 0.012, 7);
       rod(base, 0x232932, [s * 0.809, 0.634, -2.171], [s * 0.864, 0.68, -1.967], 0.038, 6);
       rod(base, 0xe5ecf1, [s * 0.845, 0.671, -2.166], [s * 0.89, 0.705, -2.013], 0.011, 5);
       rod(base, 0x49545e, [s * 0.843, 0.625, -2.173], [s * 0.893, 0.668, -1.997], 0.011, 5);
@@ -2358,7 +2536,7 @@ function traffic(rig, bus, variant) {
       rod(base, 0xdde1e2, [s * 0.865, 0.911, 0.357], [s * 0.835, 0.944, 1.345], 0.008, 5);
       box(base, carbon, s * 0.621, 0.78, 2.211, 0.4, 0.091, 0.073, 0.026);
       badge(base, 'red', s * 0.641, 0.78, 2.25, 0.38, 0.054);
-      rod(base, rose, [s * 0.821, 0.786, 2.2], [s * 0.884, 0.818, 1.963], 0.022, 5);
+      rod(base, stop, [s * 0.821, 0.786, 2.2], [s * 0.884, 0.818, 1.963], 0.022, 5);
       box(base, carbon, s * 0.546, 0.316, 2.207, 0.208, 0.059, 0.072, 0.02);
     }
     box(base, 0x101b26, 0, 0.461, -2.258, 1.071, 0.25, 0.053, 0.023);

@@ -102,7 +102,7 @@ static inline float angle(float y,float x){
  return y<0?-q:q;
 }
 export(begin) void begin(int w,int h,float f,float x,float y,float z,float pitch,int indoor,int off,u32 *sky,int photo,int mode){
- indoors=indoor;weather=mode;sx=mode==1?-2.22f:.4605263f;sz=mode==1?-2.96f:.6973684f;sn=1/sq(1+sx*sx+sz*sz);
+ indoors=indoor;weather=mode;sx=mode==1?-2.22f:mode==0?-.6712329f:.4605263f;sz=mode==1?-2.96f:mode==0?.6712329f:.6973684f;sn=1/sq(1+sx*sx+sz*sz);
  W=w;H=h;fx=fy=f;px=x;py=y;pz=z;ox=x-sx*y-38;oz=z-sz*y-38;
  for(int i=0;i<SM*SM;i++)light[i]=-1e4f;
  for(int j=0;j<H;j++){
@@ -213,14 +213,14 @@ static float sun(float x,float y,float z){
  int u=(int)U,v=(int)V;
  if(u<=0||v<=0||u>=SM-1||v>=SM-1)return 0;
  int i=v*SM+u;
- y+=.11f;
+ y+=.078f;
  float a=lerp((float)(light[i]>y),(float)(light[i+1]>y),U-u);
  float b=lerp((float)(light[i+SM]>y),(float)(light[i+SM+1]>y),U-u);
  float contact=lerp(a,b,V-v);
  if(u>2&&v>2&&u<SM-3&&v<SM-3){
   float blur=(light[i-SM]>y)+(light[i-1]>y)+(light[i+2]>y)+(light[i+SM*2]>y)
     +(light[i-SM+1]>y)+(light[i+SM-1]>y)+(light[i+SM+2]>y)+(light[i+SM*2+1]>y);
-  float penumbra=weather==2?.76f:.075f+.53f*grad((light[i]-y)*.10f);
+  float penumbra=weather==2?.76f:.132f+.61f*grad((light[i]-y)*.17f);
   contact=lerp(contact,.125f*blur,penumbra);
  }
  // Fade directional shadows out over the last metres of the camera tile.
@@ -285,7 +285,7 @@ static void raster(S a,S b,S c,float r,float g,float bl,P blocked,u32* tex,int t
     float shade=sun(px+m[0]*X+m[1]*Y-m[2]*dist,py+m[4]*X+m[5]*Y-m[6]*dist,pz+m[8]*X+m[9]*Y-m[10]*dist);
     rr*=1-blocked.x*shade;gg*=1-blocked.y*shade;bb*=1-blocked.z*shade;
    }
-   float dd=dist*(weather==2?.0057f:weather==1?.00335f:.00264f);
+   float dd=dist*(weather==2?.0057f:weather==1?.00335f:.00233f);
    float mist=dist*(weather==2?.00043f:weather==1?.000143f:.000139f);
    float fog=flags&2?mist/(1+mist):sat(dd*(dd+.41f)/(1.f+dd*(dd+.41f)));
    screen[k]=pack(min(255,lerp(rr,weather==1?243.f:201.f,fog)),min(255,lerp(gg,weather==1?170.f:216.f,fog)),min(255,lerp(bb,weather==1?142.f:235.f,fog)));
@@ -329,14 +329,20 @@ export(draw) void draw(float *v,float *co,float *uv,u32 *ix,int n,int count,u32*
     float up=.5f+.5f*ny*inv;
     P env=weather==2?(P){.255f+.44f*up,.285f+.475f*up,.309f+.525f*up}:
       weather==1?(P){.175f+.249f*up,.126f+.26f*up,.107f+.428f*up}:
-                 (P){.233f+.172f*up,.232f+.259f*up,.211f+.378f*up};
+                 (P){.218f+.151f*up,.237f+.232f*up,.251f+.395f*up};
     P key=weather==2?(P){.19f,.19f,.186f}:
-          weather==1?(P){2.55f,1.28f,.496f}:(P){1.334f,1.227f,1.072f};
+          weather==1?(P){2.55f,1.28f,.496f}:(P){1.504f,1.369f,1.094f};
     // Ground-reflected light warms vertical faces opposite the sun.
     float bounce=sat(-((nx*sx+nz*sz)*sn)*inv)*up*(1-up);
-    float gain=weather==1?.91f:weather==2?.18f:.58f;
+    float gain=weather==1?.91f:weather==2?.18f:.81f;
     env.x+=bounce*gain;env.y+=bounce*gain*.72f;env.z+=bounce*gain*.43f;
     int tag=flags>>8;
+    // A separately metered diffuse return on skin and coats, and a
+    // neutral softbox contribution from the street on vehicle flanks.
+    if(tag==15||tag==16){
+      float fill=(tag==15?.081f:.049f)*up*(1-diff)*(weather==1?.38f:1.f);
+      env.x+=fill*1.14f;env.y+=fill;env.z+=fill*.84f;
+    }
     if(tag==10)diff=.145f+.66f*diff; // diffuse light through two-sided foliage
     scale=(P){sq(env.x+key.x*diff),sq(env.y+key.y*diff),sq(env.z+key.z*diff)};
     blocked=(P){1-sq(env.x)/scale.x,1-sq(env.y)/scale.y,1-sq(env.z)/scale.z};
@@ -347,7 +353,7 @@ export(draw) void draw(float *v,float *co,float *uv,u32 *ix,int n,int count,u32*
       float hx=vx*vi+sx*sn,hy=vy*vi+sn,hz=vz*vi+sz*sn;
       float h=sat((nx*hx+ny*hy+nz*hz)*inv/sq(max(.00001f,hx*hx+hy*hy+hz*hz)));
       float h2=h*h,h4=h2*h2,h8=h4*h4,h16=h8*h8,h32=h16*h16;
-      sheen=(tag==16?44.f:tag==14?34.f:19.f)*h32*diff*(weather==2?.34f:1.f);
+      sheen=(tag==16?84.f*h16+13.f*h4:tag==14?62.f*h8+16.f*h2:23.f*h16)*h16*diff*(weather==2?.34f:1.f);
     }
    }
   }
@@ -436,8 +442,8 @@ static inline float noise(float u,float v){
 }
 static inline P rgb(u32 p){return (P){p&255,p>>8&255,p>>16&255};}
 static inline float soft(float c){
- if(c<198)return c;
- return 198+57*(c-198)/(c-141);
+ if(c<207)return c;
+ return 207+48*(c-207)/(c-159);
 }
 static inline P reflection(int i,int j,float d,float u,float v,float dotY,float wave,int high){
  // Reflect the viewing direction in the plane, project to the top of the image.
@@ -538,11 +544,29 @@ export(finish) void finish(int high,int optics){
       r+=sheen*.74f;g+=sheen*.84f;b+=sheen;
     }
    }
+   // A restrained day-sky contribution on glazing. Gate on the colour
+   // of each actual facade texel, then vary by pane rather than by pixel.
+   if(tag==9 && !indoors && d<230 && weather!=1 && b>r+5.f){
+     float wx=px+rayX*d, wy=py+dotY*d, wz=pz+rayZ*d;
+     float pane=hash((int)fl((wx+wz)/1.86f),(int)fl(wy/3.69f));
+     float vertical=sat(dotY+.06f+.053f*(pane-.5f));
+     float gl=grad((b-r-5.f)/28.f)*(.074f+.34f*vertical)*grad((230.f-d)/94.f);
+     float ribbon=1-.39f*grad((noise(wx*.042f+wz*.035f,wy*.018f)-.41f)*6.f);
+     float spec=gl*ribbon*(weather==2?.74f:1.f);
+     r=lerp(r,141.f,spec);g=lerp(g,184.f,spec);b=lerp(b,220.f,spec);
+   }
+   // Brass has a warm, broad lobe with weathering, granite stays matte.
+   if(tag==14 && !indoors && d<66 && weather==0 && r>b+14.f){
+     float metallic=grad((r-b-14.f)/34.f);
+     float shine=metallic*grad((g-39.f)/115.f);
+     float patina=noise((px+rayX*d)*7.4f,(py+dotY*d)*9.2f)-.5f;
+     r+=shine*(31+13*patina);g+=shine*(22+11*patina);b+=shine*11;
+   }
    if(illumination && d<150){
      P field=ambience(px+rayX*d,py+dotY*d,pz+rayZ*d);
      float blend=grad((150.f-d)/42.f);
      float lost=field.x*grad((6.3f-field.z)/6.15f)*blend;
-     r*=1-.215f*lost;g*=1-.201f*lost;b*=1-.181f*lost;
+     r*=1-.263f*lost;g*=1-.245f*lost;b*=1-.217f*lost;
      if(weather==1){
        float lamp=field.y*grad((6.3f-field.z)/4.3f)*blend;
        r+=lamp*(.38f*r+27);g+=lamp*(.23f*g+17);b+=lamp*(.11f*b+8);
@@ -554,14 +578,14 @@ export(finish) void finish(int high,int optics){
    // A small field of cloud shadows tied to the simulation world.
    if(!indoors && d<38.f && dotY<-.01f && weather==0 && (tag==1||tag==3)){
      float c=grad((noise((px+rayX*d)*.057f,(pz+rayZ*d)*.14f)-.28f)/.54f);
-     float diffuse=lerp(.953f,1.008f,c);
+     float diffuse=lerp(.911f,1.015f,c);
      r*=diffuse;g*=diffuse;b*=diffuse;
    }
    if(!indoors && tag==10){
      // Leaves in indirect light are cooler, while most direct transmission
      // comes from the upper hemisphere, not a constant bright yellow fringe.
      float bright=grad((g-49.f)/133.f);
-     r*=.812f+.069f*bright;g*=.875f+.042f*bright;b*=1.04f;
+     r*=.791f+.071f*bright;g*=.858f+.051f*bright;b*=.992f;
    }
    float luma=.22f*r+.65f*g+.13f*b;
    float fill=1-grad(luma/142.f);
@@ -578,7 +602,7 @@ export(finish) void finish(int high,int optics){
    if(!indoors){
     // Chroma compression in the shoulder avoids exaggerated foliage,
     // skin and road paint when they intersect a hard sun patch.
-    float satc=1.f-(tag==10?.28f:.11f)-.135f*grad((luma-180.f)/71.f);
+    float satc=1.f-(tag==10?.225f:.077f)-.135f*grad((luma-180.f)/71.f);
     r=lerp(luma,r,satc);g=lerp(luma,g,satc);b=lerp(luma,b,satc);
    }
    float contrast=optics?1.086f:1.052f;

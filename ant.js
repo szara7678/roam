@@ -1,5 +1,5 @@
 // AntBot · planar four-module drive plus simulated instrumentation, SI units.
-// Geometric data are from the checked-in URDF. See docs/ant09.md for assumptions.
+// Geometric data are from the checked-in URDF. See docs/ant11.md for assumptions.
 import { fleet } from './fleet.js';
 import { clamp, gps } from './layout.js';
 import { descriptions } from './joints.js';
@@ -27,8 +27,10 @@ export function makeAnt(seed, config) {
   const ant = {
     seed: seed | 0, grade: 0, energyWh: 0, powerW: 0, brakingM: 0, accelMps2: 0,
     slip: 0, peakImpactMps: 0, impactMps: 0, pitchRad: 0, rollRad: 0, decelMps2: 3,
-    wheels: mounts.map(() => ({ steerRad: 0, omegaRps: 0, ticks: 0, delta: 0 })),
-    initialized: false,
+    wheels: mounts.map(() => ({ steerRad: 0, omegaRps: 0, ticks: 0, delta: 0,
+      normalN: 0, forwardN: 0, leftN: 0, utilization: 0 })),
+    initialized: false, bodyPitchRad: 0, bodyRollRad: 0, pitchRate: 0, rollRate: 0,
+    forceN: 0, lateralN: 0, yawNm: 0, saturation: 0,
     imu: { accelMps2: [0, 0, g], gyroRps: [0, 0, 0] },
   };
   configure(ant, config);
@@ -37,6 +39,8 @@ export function makeAnt(seed, config) {
 export function configure(ant, config) {
   ant.payloadKg = config.payloadKg;
   ant.massKg = fleet.antbot.mass + config.payloadKg;
+  // Centered cargo. CG heights are model assumptions, not manufacturer data.
+  ant.cgHeightM = (fleet.antbot.mass * 0.30 + ant.payloadKg * 0.54) / ant.massKg;
   ant.mu = config.mu ?? (config.wet ? wet : dry);
   ant.wet = config.wet;
   ant.noise = config.noise;
@@ -60,7 +64,46 @@ export function noisyRange(ant, frame, i, r, max = 30) {
   return +clamp(r + noise(ant.seed, frame, i) * amplitude, 0, max).toFixed(4);
 }
 
-// Give cornering first claim on tyre force. Independently slew each pivot
+// Four nominal contact patches, with longitudinal and lateral weight transfer.
+// Allocate force in proportion to normal load. Distribute the residual torque
+// about the center of pressure, so the yaw couple adds no net translation.
+// Use one scale for the wrench to keep all contacts inside their friction circles.
+function distribute(a, normal, ax, ay, torque, final = false) {
+  const hx = mounts[0].x, hy = mounts[0].y + mounts[0].offset;
+  const cx = clamp(-a.cgHeightM * ax / normal, -hx, hx);
+  const cy = clamp(-a.cgHeightM * ay / normal, -hy, hy);
+  const m = a.massKg, lever2 = hx * hx + hy * hy - cx * cx - cy * cy;
+  const spin = (torque / m - cx * ay + cy * ax) / Math.max(1e-8, lever2);
+  const limit = a.mu * normal;
+  let peak2 = limit * limit;
+  for (let i = 0; i < 4; i++) {
+    const p = mounts[i], tire = a.wheels[i], x = p.x, y = p.y + p.offset;
+    const cornerMass = m * 0.25 * (1 + cx / x) * (1 + cy / y);
+    const u = ax - spin * (y - cy), v = ay + spin * (x - cx);
+    tire.normalN = cornerMass * normal;
+    tire.forwardN = u * cornerMass;
+    tire.leftN = v * cornerMass;
+    const q = cornerMass > 0 ? u * u + v * v : 0;
+    peak2 = Math.max(peak2, q);
+    tire.utilization = Math.sqrt(q) / limit;
+  }
+  const scale = Math.min(1, limit / Math.sqrt(peak2));
+  if (!final && scale < 1 - 1e-10) return scale;
+  // The caller recomputes the center of pressure if a force had to be reduced.
+  a.forceN = a.lateralN = a.yawNm = 0;
+  for (let i = 0; i < 4; i++) {
+    const p = mounts[i], tire = a.wheels[i];
+    tire.forwardN *= scale;
+    tire.leftN *= scale;
+    tire.utilization *= scale;
+    a.forceN += tire.forwardN;
+    a.lateralN += tire.leftN;
+    a.yawNm += p.x * tire.leftN - (p.y + p.offset) * tire.forwardN;
+  }
+  return scale;
+}
+
+// Independently slew each pivot
 // towards the body twist, reversing wheel travel for turns beyond 90 degrees.
 export function driveAnt(s, cmd, grade, dt) {
   const a = s.ant, v = s.v, w = s.w, m = a.massKg;
@@ -84,22 +127,31 @@ export function driveAnt(s, cmd, grade, dt) {
   const dw = Math.min(29 / inertia, tyre / 0.35) * dt;
   const requestedW = w + clamp(cmd.w * aligned - w, -dw, dw);
   const yawMax = tyre / Math.max(0.05, Math.abs(v));
-  s.w = clamp(requestedW, -yawMax, yawMax);
-  const lateral = v * s.w;
+  const targetW = clamp(requestedW, -yawMax, yawMax);
+  const lateral = v * targetW;
   const grip = Math.sqrt(Math.max(0, tyre * tyre - lateral * lateral));
   const drag = slope + roll * Math.sign(v || cmd.v);
-  const braking = v * cmd.v <= 0 || Math.abs(cmd.v) < Math.abs(v);
+  const braking = cmd.v === 0 || v * cmd.v < 0 || Math.abs(cmd.v) < Math.abs(v);
   // Torque-limited acceleration, then constant power. A saturated downhill
   // brake can overrun its target. The static brake holds only within grip.
   const motor = braking ? 205 : Math.min(129 + 0.70 * m * Math.abs(slope), 222 / Math.max(0.1, Math.abs(v)));
   const limit = motor / m;
   const demand = (cmd.v * aligned - v) / dt + drag;
   const motorA = clamp(demand, -limit, limit);
-  const forceA = clamp(motorA, -grip, grip);
+  const torque = clamp((targetW - w) * inertia / dt, -29, 29);
+  const drive = clamp(motorA, -grip, grip);
+  let scale = distribute(a, normal, drive, lateral, torque);
+  if (scale < 1 - 1e-10) {
+    scale *= distribute(a, normal, drive * scale, lateral * scale, torque * scale, true);
+  }
+  a.saturation = 1 - scale;
+  s.w = w + a.yawNm * dt / inertia;
+  if (Math.abs(s.w - targetW) < 1e-10) s.w = targetW;
+  const forceA = a.forceN / m;
   const accel = forceA - drag;
   s.v = v + accel * dt;
   if (Math.abs(s.v) < 1e-9) s.v = 0;
-  a.slip = clamp(1 - grip / Math.max(1e-6, Math.abs(motorA)), 0, 1);
+  a.slip = Math.abs(motorA) > 1e-6 ? clamp(1 - Math.abs(forceA / motorA) - 1e-12, 0, 1) : 0;
   a.decelMps2 = Math.max(0.12, Math.min(205 / m, grip) + roll + slope * Math.sign(v || 1));
   a.brakingM = s.v ** 2 / (2 * a.decelMps2);
   a.powerW = 36 + (Math.max(0, m * forceA * (v + s.v) / 2) + 6 * Math.abs(s.w)) / 0.78;
@@ -119,7 +171,16 @@ export function measureAnt(s, along, hit, dt) {
   if (hit) s.v = clamp(measured, -2, 2);
   a.accelMps2 = (s.v - a.previousV) / dt;
   const yawA = (w - a.previousW) / dt;
-  const pitch = Math.atan(a.grade), roll = Math.atan(s.scene.grade(s.pos.x, s.pos.z, s.pos.yaw + Math.PI / 2));
+  // Damped small-angle body compliance about the CG. An impact is handled
+  // by the contact solver and is not a sustained force in this model.
+  const frequency = 2 * Math.PI * 3.2;
+  const response = frequency * frequency, damping = 2 * 0.8 * frequency;
+  a.pitchRate += dt * (response * (a.forceN * a.cgHeightM / 3800 - a.bodyPitchRad) - damping * a.pitchRate);
+  a.rollRate += dt * (response * (a.lateralN * a.cgHeightM / 4200 - a.bodyRollRad) - damping * a.rollRate);
+  a.bodyPitchRad += a.pitchRate * dt;
+  a.bodyRollRad += a.rollRate * dt;
+  const pitch = Math.atan(a.grade) + a.bodyPitchRad;
+  const roll = Math.atan(s.scene.grade(s.pos.x, s.pos.z, s.pos.yaw + Math.PI / 2)) + a.bodyRollRad;
   // A new sensor has no preceding attitude from which to form a difference.
   if (!a.initialized) {
     a.rollRad = roll;
@@ -130,7 +191,7 @@ export function measureAnt(s, along, hit, dt) {
   a.imu = {
     accelMps2: [
       a.accelMps2 + g * Math.sin(pitch) - yawA * 0.00675 - w * w * 0.24 + n(0, 0.052),
-      s.v * w + g * Math.sin(roll) * Math.cos(pitch) + yawA * 0.24 - w * w * 0.00675 + n(1, 0.052),
+      a.lateralN / a.massKg + g * Math.sin(roll) * Math.cos(pitch) + yawA * 0.24 - w * w * 0.00675 + n(1, 0.052),
       g * Math.cos(pitch) * Math.cos(roll) + n(2, 0.075),
     ],
     gyroRps: [
@@ -157,8 +218,8 @@ export function measureAnt(s, along, hit, dt) {
 // grade overrides are force-bench tests only, and do not rotate the floor.
 function attitude(s) {
   const { x, z, yaw } = s.pos;
-  const pitch = Math.atan(s.scene.grade(x, z, yaw));
-  const roll = Math.atan(s.scene.grade(x, z, yaw + Math.PI / 2));
+  const pitch = Math.atan(s.scene.grade(x, z, yaw)) + s.ant.bodyPitchRad;
+  const roll = Math.atan(s.scene.grade(x, z, yaw + Math.PI / 2)) + s.ant.bodyRollRad;
   const sy = Math.sin(yaw), cy = Math.cos(yaw);
   const cp = Math.cos(pitch), sp = Math.sin(pitch);
   const cr = Math.cos(roll), sr = Math.sin(roll);

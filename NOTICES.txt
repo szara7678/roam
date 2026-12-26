@@ -750,3 +750,9 @@ License https://creativecommons.org/licenses/by/4.0/
 Modified for ROAM by cropping, reducing the number of Gaussians, evaluating
 directional colors at one viewpoint and converting coordinates and attributes.
 See splats/NOTES.md. The sample is independent of the Seoul simulation.
+
+ROAM v1.1
+assets/elevations.jpg and assets/commuters.jpg contain AI-generated materials
+for simulated office glazing, fictional adult faces, textiles and vehicles.
+The reference photographs linked in the project notes are separate works.
+No photographic reference is projected on the simulated streets.

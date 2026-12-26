@@ -125,3 +125,42 @@ export function streetSurfaces(photos) {
   }
   photos.traffic.needsUpdate = true;
 }
+
+// Rectify the four synthetic architectural plates at the mullions. The
+// continuous inner runs preserve reflected towers across adjacent panes.
+// Keep alternating glass stacks in phase and change blinds behind the glass.
+export function elevationPass(c, atlas, style) {
+  const tile = [1, 0, 2, -1, -1, -1, 3, 0, 1][style];
+  if (tile == null || tile < 0) return;
+  const x0 = tile % 2 ? 630 : 3;
+  const courses = [
+    [1, 170, 332, 492, 624], [0, 167, 332, 495, 625],
+    [628, 806, 968, 1120, 1252], [627, 778, 940, 1104, 1251],
+  ][tile];
+  const r = rng(7181 + style);
+  c.save();
+  for (let floor = 0; floor < 8; floor++) {
+    const j = floor % 4, v = floor * 128;
+    const start = ((style * 2 + (floor < 4 ? 5 : 0)) % 8);
+    for (let bay = 0; bay < 10; bay++) {
+      const pane = (bay + start) % 8, x = bay * 64;
+      c.globalAlpha = (style === 7 ? .53 : .91) - .13 * r();
+      c.drawImage(atlas, x0 + pane * 77.35, courses[j], 77.35, courses[j+1]-courses[j],
+                  x, v, 64, 128);
+      c.globalAlpha = 1;
+      const depth = c.createLinearGradient(0,v,0,v+128);
+      depth.addColorStop(0,'#030a1377');
+      depth.addColorStop(.095,'#06151f20');
+      depth.addColorStop(.3,'#1d334000');
+      depth.addColorStop(.94,'#bdd4db19');
+      depth.addColorStop(1,'#e3ede62d');
+      c.fillStyle = depth;
+      c.fillRect(x,v,64,128);
+      if (tile !== 1 && r() < .33) {
+        c.fillStyle = r() < .67 ? '#92a7ad4a' : '#eadabd26';
+        c.fillRect(x+2, v+(tile===3?41:14), 59, 12+46*r());
+      }
+    }
+  }
+  c.restore();
+}

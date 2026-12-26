@@ -64,5 +64,5 @@ const page = fs
   .replace('/*BYTES*/', () => (fs.existsSync(scan) ? fs.readFileSync(scan).toString('base64') : ''))
   .replace('/*APP*/', () => player.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'));
 fs.writeFileSync(out + '/splat.html', page);
-fs.copyFileSync('reports/v10.html', out + '/results.html');
+fs.copyFileSync('reports/v11.html', out + '/results.html');
 fs.copyFileSync('docs/vision10.html', out + '/vision.html');
