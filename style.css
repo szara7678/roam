@@ -1218,6 +1218,12 @@ body.editing #tele {
   }
 }
 
+/* Interactive trial selection */
+.trialChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.trialChoices button{font-size:12px;justify-content:center;white-space:normal}
+.trialSeed{display:flex;gap:16px;align-items:center;justify-content:space-between;margin:14px 0}
+.trialSeed input{padding:8px 10px;border:1px solid #557078;border-radius:8px;color:#cdfff4;background:#102530;font:500 15px monospace;max-width:122px}
+#panel table{white-space:nowrap}
 /* AntBot instrumentation */
 .antTag { display:inline-flex; padding:6px 10px; background:#68f3d219; color:#83efda; font:600 11px monospace; letter-spacing:.12em; border-radius:5px }
 .loadButtons { display:grid; grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px }

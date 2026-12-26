@@ -1,0 +1,98 @@
+[
+  {
+    "name": "standing",
+    "seed": 8103,
+    "camera": false,
+    "brakes": 0,
+    "frames": 0,
+    "contacts": 0,
+    "distanceM": 2.6511,
+    "minClearanceM": 0.4489,
+    "speedAt2Mps": 0.8364,
+    "peakDecelMps2": 2.2955
+  },
+  {
+    "name": "standing",
+    "seed": 8103,
+    "camera": true,
+    "brakes": 5,
+    "frames": 7,
+    "contacts": 0,
+    "distanceM": 2.1771,
+    "minClearanceM": 0.9229,
+    "speedAt2Mps": 0.45,
+    "peakDecelMps2": 2.2955
+  },
+  {
+    "name": "crossing",
+    "seed": 8104,
+    "camera": false,
+    "brakes": 0,
+    "frames": 0,
+    "contacts": 0,
+    "distanceM": 3.6808,
+    "minClearanceM": 0.5543,
+    "speedAt2Mps": 0.852,
+    "peakDecelMps2": 2.2955
+  },
+  {
+    "name": "crossing",
+    "seed": 8104,
+    "camera": true,
+    "brakes": 4,
+    "frames": 7,
+    "contacts": 0,
+    "distanceM": 2.3778,
+    "minClearanceM": 1.4234,
+    "speedAt2Mps": 0.45,
+    "peakDecelMps2": 2.2955
+  },
+  {
+    "name": "barrier",
+    "seed": 8105,
+    "camera": false,
+    "brakes": 0,
+    "frames": 0,
+    "contacts": 0,
+    "distanceM": 3.2532,
+    "minClearanceM": 0.4668,
+    "speedAt2Mps": 1.5214,
+    "peakDecelMps2": 2.2955
+  },
+  {
+    "name": "barrier",
+    "seed": 8105,
+    "camera": true,
+    "brakes": 4,
+    "frames": 7,
+    "contacts": 0,
+    "distanceM": 3.1233,
+    "minClearanceM": 0.5967,
+    "speedAt2Mps": 0.852,
+    "peakDecelMps2": 2.2955
+  },
+  {
+    "name": "clear",
+    "seed": 8106,
+    "camera": false,
+    "brakes": 0,
+    "frames": 0,
+    "contacts": 0,
+    "distanceM": 5.7319,
+    "minClearanceM": null,
+    "speedAt2Mps": 1.9996,
+    "peakDecelMps2": 0.0037
+  },
+  {
+    "name": "clear",
+    "seed": 8106,
+    "camera": true,
+    "brakes": 0,
+    "frames": 7,
+    "contacts": 0,
+    "distanceM": 5.7319,
+    "minClearanceM": null,
+    "speedAt2Mps": 1.9996,
+    "peakDecelMps2": 0.0037
+  }
+]

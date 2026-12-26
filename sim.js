@@ -1,4 +1,13 @@
-import { makeAnt, configure, antSettings, driveAnt, measureAnt, noisyRange, antLidar, antGnss } from './ant.js';
+import {
+  makeAnt,
+  configure,
+  antSettings,
+  driveAnt,
+  measureAnt,
+  noisyRange,
+  antLidar,
+  antGnss,
+} from './ant.js';
 import { makeJoints } from './joints.js';
 import { fleet, envelopes } from './fleet.js';
 import R from '@dimforge/rapier3d-compat';
@@ -367,6 +376,7 @@ export class Sim {
     };
     this.route = route;
     this.auto = { v: 0, w: 0 };
+    this.cameraLimit = null;
     this.obs = null;
     this.result = null;
     this.waiting = 0;
@@ -391,6 +401,7 @@ export class Sim {
     this.job = null;
     this.route = [];
     this.auto = { v: 0, w: 0 };
+    this.cameraLimit = null;
     this.obs = null;
   }
   report(status) {
@@ -553,6 +564,9 @@ export class Sim {
       cmd.v = clamp(cmd.v, -speed, speed);
       cmd.w = clamp(this.job ? cmd.w : turn * limit, -limit, limit);
     }
+    // In the browser an opt-in RGB-D model sets this limit at 2 Hz.
+    // It cannot add forward motion or interfere with reversing.
+    if (this.ant && this.cameraLimit != null && this.job) cmd.v = Math.min(cmd.v, this.cameraLimit);
     this.action = [cmd.v, cmd.w];
     const grade = this.scene.grade(this.pos.x, this.pos.z, this.pos.yaw);
     if (this.ant) driveAnt(this, cmd, grade, dt);
@@ -691,12 +705,17 @@ export class Sim {
       collision: this.touch,
       hits: this.hits,
       scan: this.scan,
-      ...(this.ant ? {
-        ant: { ...this.ant, wheels: this.ant.wheels.map((wheel) => ({ ...wheel })) },
-        scanTruth: this.scanTruth,
-        antGnss: antGnss(this),
-        ...(withGroundLidar === true ? { antLidar: antLidar(this) } : {}),
-      } : {}),
+      ...(this.ant
+        ? {
+            ant: { ...this.ant, wheels: this.ant.wheels.map((wheel) => ({ ...wheel })) },
+            ...(this.cameraLimit != null
+              ? { cameraLimitMps: this.cameraLimit, cameraRisk: this.cameraRisk }
+              : {}),
+            scanTruth: this.scanTruth,
+            antGnss: antGnss(this),
+            ...(withGroundLidar === true ? { antLidar: antLidar(this) } : {}),
+          }
+        : {}),
       ...(withGroundLidar === true ? { groundLidar: this.groundScan() } : {}),
       goal: this.job?.stops[this.job.stage] || null,
     };

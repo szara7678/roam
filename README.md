@@ -1,8 +1,20 @@
-# ROAM · v0.9
+# ROAM · v1.0
 
 A browser simulator and Python training environment for robot navigation using public maps. The first region is Seoul. Collect synchronized observations, replay a controller, inspect a reconstructed indoor scene, or export a local world for Gazebo and Isaac Sim. All examples use synthetic sensors.
 
-![G1 and AntBot in Seoul, synthetic streets and the Sapporo scan](docs/v07.jpg)
+![Two AntBot controllers running with the same pedestrian seed](docs/antbot10.jpg)
+
+## v1.0 · AntBot policy lab
+
+**테스트 → AntBot · 8개 코스 정책 실험**에서 코스를 선택하고 시드를 입력한 뒤 정책을 누르세요. **보행자 12명**과 **10100**으로 시작하면 ROAM-BC가 35초를 넘기고 ROAM-RL이 20.9초에 도착한 상황을 재현합니다. 출발 후 수동 조작을 하면 자동 시험이 종료됩니다. 브라우저의 배속은 모의 시간과 실제 시간의 비율에 영향을 줍니다.
+
+- [공통 주행 조건의 평가 결과](reports/v10.md) · [시드별 CSV](reports/v10.csv) · [학습 코드와 재현 절차](policy/ANTBOT.md)
+- [광화문 사진과 시뮬레이터 비교](docs/street08.md) · [AntBot 동역학 및 계측](docs/ant09.md) · [RGB-D 감속 보조 실험](docs/vision10.md)
+- **테스트 → AntBot으로 주행 시험**에서 감속 보조를 켜고 목적지를 지정할 수 있습니다. 5개 정책의 비교 시험은 보조 기능을 끈 상태로 수행합니다. 2 Hz 감속 보조는 별도의 소규모 실험입니다.
+- 빌드한 폴더에서 `index.html`은 시뮬레이터, `results.html`은 주행 결과 검색, `vision.html`은 카메라의 정답과 오판 비교 화면입니다.
+
+The five policies share the planner, lidar guard and 60 Hz physics. ROAM-DAgger learns from a scripted teacher on learner rollouts. ROAM-RL adapts six coefficients with episodic cross-entropy search. The optional RGB-D classifier is evaluated separately. These are synthetic experiments with simplified contact bodies and assumed drive parameters. No real robot was driven.
+
 
 ## v0.9 · AntBot
 

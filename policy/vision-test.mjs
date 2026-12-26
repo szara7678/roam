@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { visionRisk, visionLimit } from './vision.js';
+import { predict } from './vision-features.js';
+import model from './vision.json' with { type: 'json' };
+const rows = JSON.parse(readFileSync(new URL('../reports/vision-samples.json', import.meta.url)));
+const test = rows.filter(r => r.split === 'test');
+const train = rows.filter(r => r.split === 'train');
+assert.equal(test.length, 24);
+assert.equal(train.length, 36);
+assert(test.every(t => !train.some(r => t.seed === r.seed || t.light === r.light)));
+for(const r of rows) assert(Number.isFinite(predict(model, r.x)));
+const depth = new Uint16Array(320 * 180);
+const data = new Uint8ClampedArray(320 * 180 * 4);
+const frame = { canvas: { getContext: () => ({ getImageData: () => ({data}) }) }, depth,
+  get semantic() { throw Error('Reading semantic labels at inference time'); } };
+depth.fill(5500);
+const clear = visionRisk(frame);
+depth.fill(1600);
+const close = visionRisk(frame);
+assert(close > clear);
+assert.equal(visionLimit(0), 2);
+assert.equal(visionLimit(1), 0.45);
+console.log('Vision data split, finite predictions, no semantic leakage, depth response passed.');

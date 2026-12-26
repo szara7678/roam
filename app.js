@@ -1,3 +1,7 @@
+import dagger from './policy/dagger.json' with { type: 'json' };
+import rl from './policy/rl.json' with { type: 'json' };
+import { courses10, scenario10 } from './policy/scenarios10.js';
+import { visionLimit, visionRisk } from './policy/vision.js';
 import demo from './policy/demo.json' with { type: 'json' };
 import { fit, examples } from './policy/fit.js';
 let myDemo = null;
@@ -125,6 +129,22 @@ const rover =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><rect x="3" y="7" width="18" height="10" rx="3"/><path d="M9 7V4h6v3M3 13H1v6h4v-2m16-4h2v6h-4v-2M7 12h1m8 0h1M10 14h4"/></svg>';
 const icon = (i) => (i === 'rover' ? rover : createElement(icons[i]).outerHTML);
 $$('[data-i]').forEach((e) => (e.outerHTML = icon(e.dataset.i)));
+let activeTrial = null,
+  trialID = 'crowd',
+  trialSeed = 10100,
+  cameraAssist = false,
+  cameraFrame = -1;
+const fieldTrials = [
+  '일반 광장',
+  '보행자 12명',
+  '차량 횡단보도',
+  '방호벽 출현',
+  '젖은 노면',
+  '남산 경사로',
+  '20 kg 적재',
+  '실내 우회',
+];
+const stock = [null, base, demo, dagger, rl];
 let timeScale = 1;
 const names = {
     ...Object.fromEntries(Object.entries(fleet).map(([key, r]) => [key, r.name])),
@@ -216,6 +236,8 @@ const lookouts = [
   ['골목 카페', -67, 97, 1.57, 1, 1, -0.16, 1.31],
 ];
 function setup(i, center = null, auto = false, lookout = null) {
+  activeTrial = null;
+  cameraFrame = -1;
   const [label, x, z, a] = center
       ? [
           ['직접 지정', '현재 위치'].includes(center.station)
@@ -233,7 +255,7 @@ function setup(i, center = null, auto = false, lookout = null) {
       next.world.free();
       throw Error('지도 경계에 장애물이 있습니다. 다른 방향으로 이동해 주세요.');
     }
-    if(before) next.configureAnt({...before.antConfig,wet:!next.factory && view?.light===2});
+    if (before) next.configureAnt({ ...before.antConfig, wet: !next.factory && view?.light === 2 });
     next.note = note;
     next.policy = policy;
     if (center) next.crowd(sim?.people.length ?? 14);
@@ -278,7 +300,7 @@ function setup(i, center = null, auto = false, lookout = null) {
         const [, , , , mode, light, tilt, orbit] = lookout;
         view.mode = mode;
         view.setLight(light);
-        sim.configureAnt({ wet: light===2 });
+        sim.configureAnt({ wet: light === 2 });
         view.elev = tilt;
         view.orbit = orbit;
         $('light').innerHTML = icon(climates[light].id);
@@ -379,6 +401,9 @@ function mode(type) {
     msg('모드를 바꿔 기록을 멈췄습니다.');
   }
   if (sim.type !== type) {
+    activeTrial = null;
+    cameraFrame = -1;
+    sim.cameraLimit = null;
     sim.spawn(type);
     sim.result = null;
     view?.follow(sim);
@@ -446,12 +471,13 @@ let scores = null,
   testing = false;
 const title = {
   compare: '동일 조건 비교',
+  trials: 'AntBot · 정책 실험',
   places: '시작 위치',
   nav: '목적지 지정',
   place: '환경 편집',
   lab: '주행 테스트',
   ant: 'AntBot · 주행 계측',
-  whybc: 'ROAM-BC · 판단 과정',
+  whybc: '이동 정책 · 판단 과정',
   crop: '3D 지도 추출',
   light: '빛과 날씨',
   data: '센서 기록',
@@ -460,15 +486,19 @@ const title = {
   result: '테스트 결과',
 };
 const policyName = () =>
-  sim.policy === base
-    ? '학습 정책 · ROAM-BC'
-    : sim.policy === demo
-      ? '시범 주행 · ROAM-Demo'
-      : sim.policy && sim.policy === myDemo
-        ? '내 시범 정책'
-        : sim.policy
-          ? '가져온 정책'
-          : '기본 경로 추종';
+  sim.policy === dagger
+    ? '교정 모방 · ROAM-DAgger'
+    : sim.policy === rl
+      ? '보상 탐색 · ROAM-RL'
+      : sim.policy === base
+        ? '학습 정책 · ROAM-BC'
+        : sim.policy === demo
+          ? '시범 주행 · ROAM-Demo'
+          : sim.policy && sim.policy === myDemo
+            ? '내 시범 정책'
+            : sim.policy
+              ? '가져온 정책'
+              : '기본 경로 추종';
 function panel(t) {
   document.body.classList.toggle('editing', !!t);
   if (t !== tab) {
@@ -598,19 +628,51 @@ function panel(t) {
       btn('clear', '배치한 물체 모두 지우기', 'reset') +
       '<small>상자·안전콘·팔레트는 떨어지고 밀립니다. 방호벽은 바닥에 고정됩니다.</small>';
   }
+  if (t === 'trials') {
+    s +=
+      '<small>광화문 · 남산 · 실내 / 35초 제한</small>' +
+      '<h3>1. 시험 환경</h3><div class="trialChoices">' +
+      courses10
+        .map((id, i) => btn('scene10-' + id, fieldTrials[i], '', trialID === id ? 'active' : ''))
+        .join('') +
+      '</div>' +
+      '<div class="trialSeed"><span>시드</span><input aria-label="시드" id="trialSeed" type="number" min="1" max="999999" value="' +
+      trialSeed +
+      '"></div>' +
+      '<h3>2. 정책을 눌러 출발</h3>' +
+      '<div class="trialChoices">' +
+      stock
+        .map((p, i) => btn('trial10-' + i, p?.name || '기본 추종 P', '', sim.policy === p ? 'active' : ''))
+        .join('') +
+      '</div>' +
+      '<p>선택한 코스로 이동하며 현재 배치와 주행이 초기화됩니다. 같은 시드는 시작 자세와 보행자 조건을 재현합니다. 직접 조작하면 시험이 종료됩니다.</p>' +
+      '<small>이 실험은 카메라 감속 보조를 끄고 경로 계획과 LiDAR 제동을 공유합니다. 화면의 물체를 직접 바꾸면 공개 결과와 달라질 수 있습니다.</small>' +
+      '<a class="labLink" href="./results.html" target="_blank" rel="noopener">전체 시험 결과와 시드별 기록 ↗</a>' +
+      btn('lab', '주행 테스트로 돌아가기', 'right');
+  }
   if (t === 'ant' && sim.ant) {
-    const a=sim.ant;
-    s += '<span class="antTag">ANTBOT &nbsp; / &nbsp; 60 Hz</span><h3>적재량</h3><div class="loadButtons">' +
-      [0,10,20].map(n=>btn('payload'+n,n+' kg','',a.payloadKg===n?'active':'')).join('')+'</div>' +
+    const a = sim.ant;
+    s +=
+      '<span class="antTag">ANTBOT &nbsp; / &nbsp; 60 Hz</span><h3>적재량</h3><div class="loadButtons">' +
+      [0, 10, 20].map((n) => btn('payload' + n, n + ' kg', '', a.payloadKg === n ? 'active' : '')).join('') +
+      '</div>' +
       '<small>차체 62.1 kg · 중앙에 균일하게 적재한 조건</small>' +
-      (sim.factory ? '<p>실내 건조 노면</p>' : opt('antWet','젖은 노면과 흐린 조명',a.wet))+
-      opt('antNoise','LiDAR · IMU · GNSS 잡음',a.noise) +
+      (sim.factory ? '<p>실내 건조 노면</p>' : opt('antWet', '젖은 노면과 흐린 조명', a.wet)) +
+      opt('antNoise', 'LiDAR · IMU · GNSS 잡음', a.noise) +
+      (view
+        ? opt('antVision', '자동 주행 중 RGB-D 감속 보조', cameraAssist) +
+          '<small>실험 기능 · 2 Hz · 카메라 처리로 속도가 느려질 수 있습니다.</small>' +
+          '<a class="labLink" href="./vision.html" target="_blank" rel="noopener">RGB-D 감속 판단과 오판 표본 ↗</a>'
+        : '') +
       '<div id="antReadout"></div><small>평면 주행 근사 모델입니다. 마찰과 제동력, 소비 전력은 실험용 가정입니다.</small>' +
-      btn('showData','카메라 및 센서 기록','record','primary wide') + btn('lab','주행 테스트','route');
+      btn('showData', '카메라 및 센서 기록', 'record', 'primary wide') +
+      btn('lab', '주행 테스트', 'route');
   }
   if (t === 'lab') {
-    s += sim.ant ? btn('ant','AntBot 적재량 · 센서 설정','activity','primary wide') :
-      btn('antSwitch','AntBot으로 주행 시험','rover');
+    s += btn('trials', 'AntBot · 8개 코스 정책 실험', 'route', 'primary wide');
+    s += sim.ant
+      ? btn('ant', 'AntBot 적재량 · 센서 설정', 'activity', 'primary wide')
+      : btn('antSwitch', 'AntBot으로 주행 시험', 'rover');
     s +=
       '<p>목적지 이동 또는 화물을 픽업한 뒤 배송하는 과정을 시험합니다.</p>' +
       btn('example', goal + '까지 이동', 'nav', 'primary wide') +
@@ -626,6 +688,12 @@ function panel(t) {
       ) +
       btn('demo', '시범 주행 · ROAM-Demo', 'route', 'wide ' + (sim.policy === demo ? 'active' : '')) +
       '<small>Leo Rover로 광장과 실내에서 직접 조작한 1,305개 시범을 학습했습니다. 로봇 6종에 같은 가중치를 사용합니다.</small>' +
+      cols(
+        btn('dagger', 'ROAM-DAgger', '', sim.policy === dagger ? 'active' : ''),
+        btn('rl', 'ROAM-RL', '', sim.policy === rl ? 'active' : ''),
+      ) +
+      '<small>AntBot 교정 모방 1,668개 · 보상 기반 계수 탐색 84회. 다른 기체의 성능은 평가하지 않았습니다.</small>' +
+      cols(btn('exportDagger', 'DAgger 저장', 'download', ''), btn('exportRL', 'RL 저장', 'download', '')) +
       (myDemo
         ? btn(
             'mine',
@@ -640,7 +708,7 @@ function panel(t) {
         'policy',
         '정책 JSON 불러오기',
         'up',
-        'wide ' + (sim.policy && ![base, demo, myDemo].includes(sim.policy) ? 'active' : ''),
+        'wide ' + (sim.policy && ![base, demo, dagger, rl, myDemo].includes(sim.policy) ? 'active' : ''),
       ) +
       '<small id="policyInfo"></small>' +
       btn('whybc', '학습 정책의 판단 과정', 'help') +
@@ -678,7 +746,7 @@ function panel(t) {
     }
   }
   if (t === 'data') {
-    if(sim.ant) s+=btn('ant','AntBot 계측 · 적재량 '+sim.ant.payloadKg+' kg','activity');
+    if (sim.ant) s += btn('ant', 'AntBot 계측 · 적재량 ' + sim.ant.payloadKg + ' kg', 'activity');
     if (view) {
       s +=
         '<div class="channels">' +
@@ -730,7 +798,7 @@ function panel(t) {
     const o = sim.result;
     s +=
       '<p><strong>' +
-      { success: '목표 도착', blocked: '진행 불가', manual: '수동 종료' }[o.status] +
+      { success: '목표 도착', timeout: '35초 초과', blocked: '진행 불가', manual: '수동 종료' }[o.status] +
       '</strong> · ' +
       names[o.mode] +
       ' · ' +
@@ -738,6 +806,7 @@ function panel(t) {
       '</p>';
     s +=
       stats([
+        ...(stock.some(p => (p?.name || 'P') === o.policy) ? [['제어기', o.policy]] : []),
         ['주행 시간', o.duration.toFixed(1) + ' 초'],
         ['이동 거리', o.distance.toFixed(2) + ' m'],
         ['목표 오차', o.goalError.toFixed(2) + ' m'],
@@ -746,7 +815,16 @@ function panel(t) {
         ['가장 짧은 LiDAR 측정값', o.closestRay.toFixed(2) + ' m'],
       ]) +
       btn('report', '결과 JSON 저장', 'download', 'primary wide') +
-      btn('again', '같은 출발점에서 재시도', 'reset');
+      (activeTrial?.result === sim.result
+        ? btn('trials', '이 조건으로 다른 정책 시험', 'route') +
+          '<small>시드 ' +
+          activeTrial.seed +
+          ' · ' +
+          fieldTrials[courses10.indexOf(activeTrial.id)] +
+          ' · 추정 ' +
+          Number(o.energyWh || 0).toFixed(3) +
+          ' Wh</small>'
+        : btn('again', '같은 출발점에서 재시도', 'reset'));
   }
   if (t === 'whybc') {
     s +=
@@ -762,12 +840,12 @@ function panel(t) {
         'route',
         'wide primary',
       ) +
-      btn('compare', '같은 조건에서 세 방식 비교', 'activity') +
+      btn('compare', '같은 조건에서 정책 비교', 'activity') +
       btn('lab', '주행 테스트로 돌아가기', 'right');
   }
   if (t === 'compare') {
     s +=
-      '<p>경로 추종, ROAM-BC, ROAM-Demo를 같은 초기 상태에서 비교합니다. 내 정책이나 가져온 정책은 선택하면 함께 실행합니다. 직접 배치한 물체는 제외합니다.</p>';
+      '<p>기본 추종, BC, Demo, DAgger, RL을 같은 초기 상태에서 비교합니다. 카메라 보조는 꺼집니다. 내 정책이나 가져온 정책은 선택하면 함께 실행합니다. 직접 배치한 물체는 제외합니다.</p>';
     if (testing) s += '<strong id="benchTime">비교 시작 중…</strong><p>창을 닫으면 계산이 중단됩니다.</p>';
     else if (scores) {
       const [a] = scores;
@@ -781,8 +859,8 @@ function panel(t) {
         ['재탐색', (v) => v.reroutes + '회'],
       ];
       s +=
-        '<div style="overflow-x:auto"><table><thead><tr><th>항목</th><th>기본</th><th>BC</th><th>Demo</th>' +
-        (scores.length > 3 ? '<th>추가</th>' : '') +
+        '<div style="overflow-x:auto"><table><thead><tr><th>항목</th><th>기본</th><th>BC</th><th>Demo</th><th>DAgger</th><th>RL</th>' +
+        (scores.length > 5 ? '<th>추가</th>' : '') +
         '</tr></thead><tbody>' +
         fields
           .map(
@@ -809,7 +887,7 @@ function panel(t) {
       '<p>모바일은 왼쪽 조이스틱으로 이동하고 두 손가락으로 확대합니다. 지면을 한 번 눌러 바로 자동 이동할 수도 있습니다.</p>' +
       btn('restore', '기본 시점 복원', 'focus') +
       btn('lab', '주행 테스트 열기', 'lab') +
-      '<hr><small>ROAM v0.9 · Rapier 3D · 60 Hz<br>서울 OSM 지도와 Copernicus GLO-30 지표면을 사용합니다. 약 25 × 31 m 간격의 자료에서 지면을 추정합니다. 도로와 보도 정보가 연결되는 구간에 가상 경계석과 횡단부를 추가했습니다. 실측 경사로나 교량 높이는 포함되지 않습니다. 보도 폭과 일부 횡단 방향은 추정치입니다. 건물 높이는 태그, 층수 또는 추정값이며 건물 외관과 가로 시설, 인물, 차량은 가상입니다. 실제 안전성 검증용으로 사용할 수 없습니다.</small><p><small>' +
+      '<hr><small>ROAM v1.0 · Rapier 3D · 60 Hz<br>서울 OSM 지도와 Copernicus GLO-30 지표면을 사용합니다. 약 25 × 31 m 간격의 자료에서 지면을 추정합니다. 도로와 보도 정보가 연결되는 구간에 가상 경계석과 횡단부를 추가했습니다. 실측 경사로나 교량 높이는 포함되지 않습니다. 보도 폭과 일부 횡단 방향은 추정치입니다. 건물 높이는 태그, 층수 또는 추정값이며 건물 외관과 가로 시설, 인물, 차량은 가상입니다. 실제 안전성 검증용으로 사용할 수 없습니다.</small><p><small>' +
       demNotice +
       '</small><p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a></p>' +
       btn('osm', '가공 지도 JSON 저장', 'download') +
@@ -941,19 +1019,126 @@ function choose(s) {
   panel('');
   setAim(s);
 }
+async function startTrial10(model) {
+  if (swapping) return;
+  const id = trialID,
+    seed = trialSeed;
+  swapping = true;
+  clearKeys();
+  $('loader').hidden = false;
+  $('loadmsg').textContent = 'AntBot · 시험 환경 준비 중';
+  let trial;
+  const old = sim;
+  try {
+    if (id === 'hill') await loadCity(() => {});
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    trial = scenario10(id, seed, model);
+    const next = trial.sim;
+    next.note = (s) => {
+      if (activeTrial?.sim === next && !activeTrial.result) activeTrial.result = next.result;
+      note(s);
+    };
+    if (view) {
+      // A new physics world does not require a second texture bake on the
+      // same fixed map. Streaming tiles may have a different map centre.
+      if (view.scene.nav === next.nav || (old.scene.central && next.scene.central) ||
+          (old.factory && next.factory)) {
+        view.H = next.H;
+        view.scene.nav = next.nav;
+        view.follow(next);
+      } else view.setup(next);
+      view.setLight(next.ant.wet ? 2 : 0);
+      $('light').innerHTML = icon(climates[next.ant.wet ? 2 : 0].id);
+    }
+    atlas = makeAtlas(next.scene);
+    sim = next;
+    cameraAssist = false;
+    cameraFrame = -1;
+    activeTrial = { ...trial, job: next.job, id, seed };
+    local = sim.factory ? 4 : 0;
+    zone = sim.scene.center || null;
+    crop = lastLookout = null;
+    mapRange = sim.factory ? 48 : 105;
+    mode('antbot');
+    if (view) {
+      view.mode = 0;
+      view.elev = 0.18;
+      view.zoom = 1.35;
+      view.sync(sim, laser, grid);
+      view.draw();
+    }
+    $('place').textContent = fieldTrials[courses10.indexOf(id)];
+    $('credit').hidden = sim.factory;
+    mapMode(!view);
+    togglePause(false);
+    old.world.free();
+    msg((model?.name || 'P') + ' · 시드 ' + seed);
+  } catch (e) {
+    sim = old;
+    trial?.sim.world.free();
+    if (view) view.setup(old);
+    msg('시험 준비 실패 · ' + e.message);
+  } finally {
+    $('loader').hidden = true;
+    swapping = false;
+    last = performance.now();
+    acc = 0;
+  }
+}
 function action(k) {
-  if(k==='antSwitch') {mode('antbot'); panel('ant');return;}
-  if(k==='ant' && sim.ant){panel('ant');return;}
-  if(k.startsWith('payload') && sim.ant){
-    const kg=Number(k.slice(7));
-    if(sim.job||sim.speed>.035){msg('정지 상태에서 적재량을 바꿔 주세요.');return;}
-    sim.configureAnt({payloadKg:kg});panel('ant');return;
+  if (k === 'trials') {
+    panel(k);
+    return;
+  }
+  if (k.startsWith('scene10-') || k.startsWith('trial10-')) {
+    const value = Number($('trialSeed')?.value ?? trialSeed);
+    if (value < 1 || value > 999999 || !Number.isInteger(value)) {
+      msg('1부터 999999 사이의 정수 시드를 넣으세요.');
+      return;
+    }
+    trialSeed = value;
+    if (k.startsWith('scene10-')) {
+      trialID = k.slice(8);
+      panel('trials');
+      return;
+    }
+    return startTrial10(stock[Number(k.slice(8))]);
+  }
+  if (k === 'exportRL' || k === 'exportDagger') {
+    const p = k === 'exportRL' ? rl : dagger;
+    save(p.name + '.json', JSON.stringify(p), 'application/json');
+    return;
+  }
+  if (k === 'rl' || k === 'dagger') {
+    sim.stop();
+    sim.policy = k === 'rl' ? rl : dagger;
+    panel('lab');
+    return;
+  }
+  if (k === 'antSwitch') {
+    mode('antbot');
+    panel('ant');
+    return;
+  }
+  if (k === 'ant' && sim.ant) {
+    panel('ant');
+    return;
+  }
+  if (k.startsWith('payload') && sim.ant) {
+    const kg = Number(k.slice(7));
+    if (sim.job || sim.speed > 0.035) {
+      msg('정지 상태에서 적재량을 바꿔 주세요.');
+      return;
+    }
+    sim.configureAnt({ payloadKg: kg });
+    panel('ant');
+    return;
   }
   if (k.startsWith('robot-') && Object.hasOwn(fleet, k.slice(6))) return mode(k.slice(6));
   if (k.startsWith('climate') && view && !sim.factory) {
     const index = Number(k.slice(7));
     view.setLight(index);
-    sim.configureAnt({wet:index===2});
+    sim.configureAnt({ wet: index === 2 });
     $('light').innerHTML = icon(climates[index].id);
     panel('light');
     return;
@@ -970,8 +1155,9 @@ function action(k) {
     if (testing) return;
     testing = true;
     const index = +k.slice(4),
-      controllers = [...new Set([null, base, demo, sim.policy || null])],
-      type = sim.type, benchConfig=sim.ant ? {...sim.antConfig} : null;
+      controllers = [...new Set([...stock, sim.policy || null])],
+      type = sim.type,
+      benchConfig = sim.ant ? { ...sim.antConfig } : null;
     panel('compare');
     scores = null;
     setTimeout(async () => {
@@ -1227,12 +1413,17 @@ pnl.onclick = (e) => {
   if (k) action(k);
 };
 pnl.onchange = (e) => {
-  if (e.target.dataset.action==='antNoise') sim.configureAnt({noise:e.target.checked});
-  if (e.target.dataset.action==='antWet') {
-    const wet=e.target.checked;
-    sim.configureAnt({wet});
-    view?.setLight(wet?2:0);
-    $('light').innerHTML=icon(climates[wet?2:0].id);
+  if (e.target.dataset.action === 'antVision') {
+    cameraAssist = e.target.checked;
+    cameraFrame = -1;
+    sim.cameraLimit = null;
+  }
+  if (e.target.dataset.action === 'antNoise') sim.configureAnt({ noise: e.target.checked });
+  if (e.target.dataset.action === 'antWet') {
+    const wet = e.target.checked;
+    sim.configureAnt({ wet });
+    view?.setLight(wet ? 2 : 0);
+    $('light').innerHTML = icon(climates[wet ? 2 : 0].id);
   }
   if (e.target.dataset.action === 'laser') laser = e.target.checked;
   if (e.target.dataset.action === 'grade' && view) view.usePost = e.target.checked;
@@ -1260,16 +1451,41 @@ function refresh() {
   if (!sim) return;
   const o = sim.pos,
     job = sim.job;
-  if(sim.ant && $('antReadout')){
-    const a=sim.ant, w=a.wheels, fmt=(x,n=2)=>x.toFixed(n);
-    $('antReadout').innerHTML=stats([
-      ['주행 속도',fmt(sim.v)+' m/s'],['총질량',fmt(a.massKg,1)+' kg'],
-      ['마찰계수 μ',fmt(a.mu)],['노면 경사',fmt(a.grade*100,1)+'%'],
-      ['제동거리 추정',fmt(a.brakingM)+' m'],['소비량 추정',fmt(a.energyWh,3)+' Wh'],
-      ['전방 거리',fmt(sim.scan[0])+' m'],['IMU 가속도 X',fmt(a.imu.accelMps2[0])+' m/s²'],
-      ['IMU 각속도 Z',fmt(a.imu.gyroRps[2],3)+' rad/s'],
-    ])+'<table><thead><tr><th>바퀴</th><th>조향각</th><th>회전수</th><th>누적 틱</th></tr></thead><tbody>'+
-    w.map((o,i)=>'<tr><td>'+['앞 왼쪽','앞 오른쪽','뒤 왼쪽','뒤 오른쪽'][i]+'</td><td>'+fmt(o.steerRad*180/Math.PI,1)+'°</td><td>'+fmt(o.omegaRps*30/Math.PI,0)+' rpm</td><td>'+o.ticks+'</td></tr>').join('')+'</tbody></table>';
+  if (sim.ant && $('antReadout')) {
+    const a = sim.ant,
+      w = a.wheels,
+      fmt = (x, n = 2) => x.toFixed(n);
+    $('antReadout').innerHTML =
+      stats([
+        ['주행 속도', fmt(sim.v) + ' m/s'],
+        ['총질량', fmt(a.massKg, 1) + ' kg'],
+        ['마찰계수 μ', fmt(a.mu)],
+        ['노면 경사', fmt(a.grade * 100, 1) + '%'],
+        ['제동거리 추정', fmt(a.brakingM) + ' m'],
+        ['소비량 추정', fmt(a.energyWh, 3) + ' Wh'],
+        ...(cameraAssist
+          ? [['RGB-D 감속', sim.cameraLimit == null ? '대기' : fmt(sim.cameraLimit) + ' m/s']]
+          : []),
+        ['전방 거리', fmt(sim.scan[0]) + ' m'],
+        ['IMU 가속도 X', fmt(a.imu.accelMps2[0]) + ' m/s²'],
+        ['IMU 각속도 Z', fmt(a.imu.gyroRps[2], 3) + ' rad/s'],
+      ]) +
+      '<table><thead><tr><th>바퀴</th><th>조향각</th><th>회전수</th><th>누적 틱</th></tr></thead><tbody>' +
+      w
+        .map(
+          (o, i) =>
+            '<tr><td>' +
+            ['앞 왼쪽', '앞 오른쪽', '뒤 왼쪽', '뒤 오른쪽'][i] +
+            '</td><td>' +
+            fmt((o.steerRad * 180) / Math.PI, 1) +
+            '°</td><td>' +
+            fmt((o.omegaRps * 30) / Math.PI, 0) +
+            ' rpm</td><td>' +
+            o.ticks +
+            '</td></tr>',
+        )
+        .join('') +
+      '</tbody></table>';
   }
   const explain = $('intentReadout');
   if (explain) {
@@ -1703,7 +1919,24 @@ function tick(time) {
     let forward = +!!(keys.KeyW || keys.ArrowUp) - !!(keys.KeyS || keys.ArrowDown),
       turn = +!!(keys.KeyA || keys.ArrowLeft) - !!(keys.KeyD || keys.ArrowRight);
     while (acc >= 1 / 60) {
-      sim.step(forward || stick[0], turn || stick[1], boost || keys.ShiftLeft || keys.ShiftRight);
+      const drive = forward || stick[0],
+        yaw = turn || stick[1];
+      if (cameraAssist && view && sim.ant && sim.job) {
+        if (
+          sim.cameraLimit == null ||
+          cameraFrame < 0 ||
+          sim.frame < cameraFrame ||
+          sim.frame - cameraFrame >= 30
+        ) {
+          const risk = visionRisk(readSensor());
+          sim.cameraRisk = risk;
+          sim.cameraLimit = visionLimit(risk);
+          cameraFrame = sim.frame;
+        }
+      } else sim.cameraLimit = null;
+      if (activeTrial?.sim === sim && sim.job && sim.job === activeTrial.job && !drive && !yaw)
+        activeTrial.step();
+      else sim.step(drive, yaw, boost || keys.ShiftLeft || keys.ShiftRight);
       acc -= 1 / 60;
       if (record && sim.frame % 6 === 0) logFrame();
     }
