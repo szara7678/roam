@@ -1,14 +1,53 @@
-# ROAM · v1.1
+# ROAM · v1.2
 
-A browser simulator and Python training environment for robot navigation using public maps. The first region is Seoul. Collect synchronized observations, replay a controller, inspect a reconstructed indoor scene, or export a local world for Gazebo and Isaac Sim.
+[![ROAM · 서울 한복판에서 로봇을 훈련하다 · 48초 영상](docs/cover12.jpg)](https://github.com/szara7678/roam/raw/refs/heads/main/docs/roam12.mp4)
 
-## 광화문 보행자 구간과 AntBot 주행 시험
+**[홍보 영상 보기 · 48초](https://github.com/szara7678/roam/raw/refs/heads/main/docs/roam12.mp4)**　[주행 결과 10,000건](reports/v12.md)　[재현 방법](policy/ANTBOT12.md)　[센서 모델과 검증](docs/sensor12.md)　[그래픽 전후 비교](docs/street12.jpg)
+
+지도에서 출발점과 목적지를 고르고 보행자와 장애물을 배치합니다. 로봇의 카메라와 LiDAR를 기록하고, 같은 상황에서 정책이 어떻게 달라지는지 재생할 수 있습니다. 첫 지도로 서울을 지원합니다.
+
+Explore urban routes, capture synchronized robot observations and replay a failure under another controller. The [film](docs/film12.md) uses frames rendered by the simulator. The [benchmark](reports/v12.md) covers four short routes in Seoul. The 3D viewer visualizes the trajectory recorded by a planar model with synthetic sensing.
+
+## 직접 실행하기
+
+Node.js 24에서 아래 명령을 실행한 뒤 `dist/index.html`을 브라우저로 엽니다. 전체 폴더를 유지하면 오프라인에서도 화면 사이를 이동할 수 있습니다.
+
+```bash
+npm ci
+npm run build
+npm test
+```
+
+- **소개 영상**은 `dist/film12.html`에서 챕터별로 볼 수 있습니다. 20초에 등장하는 광화문 접촉 사례를 같은 페이지 아래에서 직접 재생할 수 있습니다.
+- **테스트 → 4개 지역 · 10,000회 시험과 센서 재생**에서 지역, 상황, 시드와 정책을 고릅니다. `dist/results.html`로 바로 들어가도 됩니다. **3D로 재생**을 누르면 같은 궤적을 추적·로봇·상공 시점에서 볼 수 있습니다.
+- **테스트 → AntBot 적재량 · 센서 설정**에서 Fusion을 켜면 자동 주행 중 전방 RGB-D와 LiDAR가 5 Hz로 속도를 제한합니다. 기존 제어기와 LiDAR 제동도 유지됩니다. 이 실험 기능은 320×180 소프트웨어 카메라를 쓰며 저사양 기기에서 느릴 수 있습니다.
+- 자유 주행에서는 보행자를 100명까지, 광화문에서는 버스와 택시를 총 27대까지 배치할 수 있습니다. 가상 인물의 보행과 의복, 네 가지 가로수 수형, 상가 유리와 출입구를 다듬었습니다. 실제 수종이나 입점 상가를 조사한 모델은 아닙니다.
+
+## 4개 지역에서 달라진 결과
+
+광화문 주행 80회의 3,721개 프레임으로 **ROAM-Fusion** 감속 모델을 학습했습니다. 기존 ROAM-RL에 이 모델을 더하고, 학습에 쓰지 않은 시드로 네 지역을 시험했습니다. 가중치는 지역마다 동일합니다.
+
+| 정책 | 무접촉 도착 | 접촉 | 시간 초과 | 도착률 | 강남·홍대·여의도 도착률 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| P | 1,243 | 757 | 0 | 62.15% | 62.27% |
+| ROAM-BC | 1,232 | 741 | 27 | 61.60% | 62.60% |
+| ROAM-DAgger | 1,237 | 762 | 1 | 61.85% | 61.93% |
+| ROAM-RL | 1,237 | 760 | 3 | 61.85% | 62.00% |
+| ROAM-Fusion | 1,244 | 753 | 3 | 62.20% | 62.13% |
+
+Fusion과 RL의 도착률 차이는 +0.35%p입니다. 같은 2,000개 조건을 짝지어 계산한 근사 95% 신뢰구간이 −0.46~+1.16%p여서 성능 우위는 불분명합니다. Fusion의 접촉 753건 중 312건에서 로봇의 속력은 0.1 m/s 미만이었습니다. 보행자는 로봇에 양보하지 않고 정해진 경로를 걷습니다.
+
+지역마다 약 16 m 구간 한 곳에서 30~100명 보행, 사각지대 횡단, 통로 차단을 시험했습니다. 벤치마크는 60 Hz 평면 동역학, 원형 충돌체, 48×24 합성 RGB-D와 120방향 LiDAR를 씁니다. 자유 주행의 Rapier 3D 환경과 조건이 다릅니다. v1.1의 4,000회나 실제 로봇의 성능과 직접 비교할 수 없습니다.
+
+[센서 재학습과 대조 실험](docs/sensor12.md) · [실패 시드와 주행 시간·간격·급제동·전력량](reports/v12.md) · [CLI 사용법](policy/ANTBOT12.md) · [가중치](policy/fusion12.json)
+
+## v1.1 · 광화문 보행자 구간과 AntBot 주행 시험
 
 **4,000회 중 4,000회 무접촉 도착** · 보행자 12명이 움직이는 구간 500회에서 시간 초과 15건과 접촉 1건이 모두 해소됐습니다. 보행자 구간의 평균 시간은 20.90초에서 11.27초로 줄었습니다. 같은 8개 코스에서 시드를 반복한 시뮬레이션 결과이며, 다른 도시나 실제 로봇에 대한 안전성 검증은 포함하지 않습니다.
 
 - [정책별 결과와 이전 버전 비교](reports/v11.md) · [4,000회 원본 CSV](reports/v11.csv) · [버전별 대응 기록](reports/v11-pairs.csv)
 - [실패 재현, 원인 분석, 재학습 절차](policy/ANTBOT11.md) · [AntBot 물성과 정지거리](docs/ant11.md) · [광화문 사진과 렌더링 비교](docs/street11.md)
-- 브라우저에서 **테스트 → AntBot · 8개 코스 정책 실험**을 엽니다. **시간 초과 · BC**는 시드 10100, **접촉 · DAgger**는 10111로 v1.1을 실행합니다. 빌드한 폴더의 `results.html`에서는 이전 주행과 새 주행의 궤적을 확인할 수 있습니다.
+- 브라우저에서 **테스트 → AntBot · 8개 코스 정책 실험**을 엽니다. **시간 초과 · BC**는 시드 10100, **접촉 · DAgger**는 10111로 v1.1을 실행합니다. 빌드한 폴더의 `results11.html`에서는 이전 주행과 새 주행의 궤적을 확인할 수 있습니다.
 - **테스트 → AntBot 적재량 · 센서 설정**에서 바퀴별 수직하중과 마찰력 사용률을 볼 수 있습니다. 실제 제품의 질량과 모듈 배치는 공개 사양을 따르며 무게중심, 타이어 마찰과 차체 응답은 가정값입니다.
 
 ![광화문과 세종대로의 두 렌더러 출력, 왼쪽 v1.0과 오른쪽 v1.1](docs/street11.jpg)

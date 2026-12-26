@@ -45,3 +45,20 @@ await import('./ant-test.mjs');
 await import('./policy/test10.mjs');
 await import('./policy/test11.mjs');
 await import('./policy/vision-test.mjs');
+
+const downtown = new Sim('seoul', 890);
+downtown.crowd(100);
+assert.equal(downtown.people.length, 100);
+assert.equal(downtown.place('person', 6, -15), false);
+downtown.setTraffic(27);
+assert.equal(downtown.traffic.length, 27);
+for (let i = 0; i < 240; i++) downtown.step();
+for (const a of downtown.traffic)
+  for (const b of downtown.traffic)
+    if (a !== b && a.lane === b.lane && a.direction === b.direction)
+      assert(Math.abs(a.z - b.z) > (a.d + b.d) / 2);
+downtown.setTraffic(0);
+assert.equal(downtown.traffic.length, 0);
+downtown.world.free();
+await import('./policy/testFusion12.mjs');
+await import('./policy/test12.mjs');

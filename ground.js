@@ -16,12 +16,13 @@ import elevations from './assets/elevations.jpg';
 import district from './assets/district.jpg';
 import streetShops from './assets/street-shops.jpg';
 import commuters from './assets/commuters.jpg';
+import pedestrians from './assets/pedestrians.jpg';
 import { setActorSheet } from './models.js';
 
 export const photos = {};
 export async function preload() {
   await Promise.all(
-    Object.entries({ sky, sunset, cloudy, stone, asphalt, grass, path, streetShops, crown, district, elevations, commuters }).map(
+    Object.entries({ sky, sunset, cloudy, stone, asphalt, grass, path, streetShops, crown, district, elevations, commuters, pedestrians }).map(
       ([key, src]) =>
         new Promise((resolve, reject) => {
           const img = new Image();
@@ -41,7 +42,7 @@ export async function preload() {
         }),
     ),
   );
-  setActorSheet(photos.commuters.image);
+  setActorSheet(photos.commuters.image, photos.pedestrians.image);
   exposePanoramas();
 }
 // Register the panorama with the light vector, then expose the same canvas to

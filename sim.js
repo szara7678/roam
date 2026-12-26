@@ -137,37 +137,68 @@ export class Sim {
       }
     this.start = { ...initial, yaw };
     this.spawn('rover', initial.x, initial.z, yaw);
-    if (this.scene.central)
-      for (let i = 0; i < 9; i++) {
-        const bus = i % 4 === 0,
-          direction = i % 2 === 0 ? 1 : -1,
-          zz = ((i * 71 + 210) % 520) - 260;
-
-        const h = bus ? 3.15 : 1.52,
-          w = bus ? 2.5 : 1.84,
-          d = bus ? 10.8 : 4.55;
-        const x = (direction === 1 ? 18.6 : 30.2) + (i % 3) * 3.25 + zz * 0.018;
-        const body = this.world.createRigidBody(
-          R.RigidBodyDesc.kinematicPositionBased().setTranslation(x, this.H(x, zz) + h / 2, zz),
-        );
-        this.world.createCollider(R.ColliderDesc.cuboid(w / 2, h / 2, d / 2), body);
-        this.traffic.push({
-          type: bus ? 'bus' : 'taxi',
-          body,
-          h,
-          d,
-          w,
-          x,
-          z: zz,
-          direction,
-          lane: i % 3,
-          speed: bus ? 6 : 8,
-          yaw: direction === 1 ? Math.PI : 0,
-        });
-      }
+    this.setTraffic(9);
     this.crowd(this.factory ? 4 : 14);
     this.world.step();
     this.sense();
+  }
+  // Adjust density without teleporting existing vehicles when the slider moves.
+  setTraffic(count) {
+    if (!this.scene.central) return;
+    count = clamp(Math.floor(count), 0, 27);
+    while (this.traffic.length > count) this.world.removeRigidBody(this.traffic.pop().body);
+    for (let i = this.traffic.length; i < count; i++) {
+      const bus = i % 4 === 0,
+        direction = i % 2 === 0 ? 1 : -1,
+        baseZ = ((i * 71 + 210) % 520) - 260;
+      // A lane wraps at ±252 m. Look for an empty slot even if the user
+      // lowered and raised the density in the middle of a crossing.
+      let zz = baseZ;
+      let clear = false;
+      for (let j = 0; j < 42; j++) {
+        zz = j ? ((baseZ + 252 + j * 12) % 504) - 252 : baseZ;
+        const lateral = (direction === 1 ? 18.6 : 30.2) + (i % 3) * 3.25 + zz * 0.018;
+        if (
+          Math.hypot(lateral - this.pos.x, zz - this.pos.z) < 8 ||
+          this.people.some((p) => Math.hypot(lateral - p.x, zz - p.z) < 6)
+        )
+          continue;
+        if (
+          !this.traffic.some(
+            (v) =>
+              v.direction === direction &&
+              v.lane === i % 3 &&
+              (Math.abs(v.z - zz) < 16 || Math.abs(v.z - zz) > 488),
+          )
+        ) {
+          clear = true;
+          break;
+        }
+      }
+
+      if (!clear) break;
+      const h = bus ? 3.15 : 1.52,
+        w = bus ? 2.5 : 1.84,
+        d = bus ? 10.8 : 4.55;
+      const x = (direction === 1 ? 18.6 : 30.2) + (i % 3) * 3.25 + zz * 0.018;
+      const body = this.world.createRigidBody(
+        R.RigidBodyDesc.kinematicPositionBased().setTranslation(x, this.H(x, zz) + h / 2, zz),
+      );
+      this.world.createCollider(R.ColliderDesc.cuboid(w / 2, h / 2, d / 2), body);
+      this.traffic.push({
+        type: bus ? 'bus' : 'taxi',
+        body,
+        h,
+        d,
+        w,
+        x,
+        z: zz,
+        direction,
+        lane: i % 3,
+        speed: bus ? 6 : 8,
+        yaw: direction === 1 ? Math.PI : 0,
+      });
+    }
   }
   solid({ x, y, z, w, h, d, yaw = 0 }) {
     return this.world.createCollider(
@@ -253,6 +284,7 @@ export class Sim {
     return this.nav.isIn(p) && !this.nav.base[this.nav.idx(p)] && len(p, this.pos) > 1.15;
   }
   crowd(n) {
+    n = clamp(Math.floor(n), 0, 100);
     while (this.people.length > n) this.world.removeRigidBody(this.people.pop().body);
     const r = this.rng;
     const seeds = [
@@ -282,7 +314,12 @@ export class Sim {
             x: this.pos.x + (r() - 0.5) * (this.factory ? 24 : 30),
             z: this.pos.z + (r() - 0.5) * (this.factory ? 38 : 65),
           };
-        if (this.free(p)) break;
+        if (
+          this.free(p) &&
+          !this.people.some((q) => len(q, p) < 0.75) &&
+          !this.items.some((q) => len(q, p) < 1.1)
+        )
+          break;
         p = null;
       }
       if (!p) break;
@@ -311,7 +348,7 @@ export class Sim {
     if (!this.nav.isIn({ x, z }) || this.nav.raw[this.nav.idx({ x, z })] || len({ x, z }, this.pos) < 1.45)
       return false;
     if (kind === 'person') {
-      if (this.people.length >= 45) return false;
+      if (this.people.length >= 100 || this.people.some((q) => len(q, { x, z }) < 0.75)) return false;
       this.walker({ x, z });
       return true;
     }
@@ -505,7 +542,9 @@ export class Sim {
     for (const o of this.people) {
       if (this.t >= o.turn) {
         o.yaw =
-          len(o, o.home) > 15 ? Math.atan2(o.x - o.home.x, o.z - o.home.z) : o.yaw + (this.rng() - 0.5) * 3.8;
+          len(o, o.home) > 15
+            ? Math.atan2(o.x - o.home.x, o.z - o.home.z)
+            : o.yaw + (this.rng() - 0.5) * 3.8;
         o.turn = this.t + 2 + this.rng() * 5;
       }
       const dx = -Math.sin(o.yaw) * o.speed,
@@ -545,9 +584,18 @@ export class Sim {
         gap >= crossing.w / 2 &&
         gap - dt * o.speed <= crossing.w / 2 + 0.7 &&
         Math.abs(dx) < o.w / 2 + this.radius + 0.6 + approach;
+      const queue = this.traffic.some(
+        (lead) =>
+          lead !== o &&
+          o.direction === lead.direction &&
+          o.lane === lead.lane &&
+          ((lead.z - o.z) * o.direction + 504) % 504 < (o.d + lead.d) / 2 + 2.5 + dt * o.speed,
+      );
+      if (queue) wrap = false;
       if (
         !wrap &&
-        (yieldBeforeEntry ||
+        (queue ||
+          yieldBeforeEntry ||
           (!crossing &&
             Math.abs(dx) < o.w / 2 + 1 &&
             (this.pos.z - o.z) * o.direction > 0 &&

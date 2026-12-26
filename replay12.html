@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0e171d" />
+    <title>AntBot 주행 다시 보기 · ROAM</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --mint: #66efd1;
+        --dim: #bccace;
+        --stroke: #e4faff29;
+        --edge: clamp(12px, 2.3vw, 32px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #101c23;
+        color: #f7fcfd;
+        font:
+          500 14px/1.42 system-ui,
+          'Apple SD Gothic Neo',
+          'Noto Sans KR',
+          sans-serif;
+        letter-spacing: -0.015em;
+        font-variant-numeric: tabular-nums;
+      }
+      canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        cursor: grab;
+        touch-action: none;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .glass {
+        background: rgba(11, 22, 29, 0.88);
+        border: 1px solid var(--stroke);
+        box-shadow: 0 6px 24px #00151b30;
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        border-radius: 18px;
+      }
+      button,
+      select,
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        background: #d4eff710;
+        text-decoration: none;
+        color: inherit;
+        cursor: pointer;
+        min-height: 40px;
+        min-width: 40px;
+        border-radius: 11px;
+        gap: 7px;
+        font: inherit;
+      }
+      button:hover,
+      select:hover,
+      a:hover {
+        background: #d4eff725;
+      }
+      button[aria-pressed='true'] {
+        background: #66efd125;
+        color: var(--mint);
+      }
+      button:focus-visible,
+      a:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--mint);
+        outline-offset: 3px;
+      }
+      svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      header,
+      aside,
+      footer {
+        position: fixed;
+        z-index: 2;
+      }
+      header,
+      aside {
+        top: max(var(--edge), env(safe-area-inset-top));
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 13px 17px;
+      }
+      header {
+        left: var(--edge);
+        padding-left: 13px;
+      }
+      h1 {
+        font-size: 17px;
+        font-weight: 680;
+        margin: 0 0 3px;
+      }
+      small,
+      #config {
+        font-size: 12px;
+        color: var(--dim);
+      }
+      aside {
+        right: var(--edge);
+        gap: 22px;
+      }
+      .stat {
+        display: grid;
+        gap: 2px;
+      }
+      .stat strong {
+        font-size: 17px;
+        font-weight: 620;
+      }
+      #status {
+        color: var(--mint);
+      }
+      #status[data-warn] {
+        color: #ffc582;
+      }
+      footer {
+        bottom: max(var(--edge), env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(800px, 100% - 2 * var(--edge));
+        padding: 14px 18px 12px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      #play {
+        color: #0b2b26;
+        background: var(--mint);
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+      }
+      #play:hover {
+        background: #abffec;
+      }
+      #play svg {
+        fill: currentColor;
+        stroke: none;
+      }
+      #clock {
+        white-space: nowrap;
+        min-width: 108px;
+        text-align: right;
+      }
+      #scrub {
+        flex: 1;
+        width: 50%;
+        margin: 0 4px;
+        cursor: pointer;
+        accent-color: var(--mint);
+        height: 26px;
+      }
+      #camera {
+        min-width: 92px;
+      }
+      select {
+        padding: 0 6px;
+        font-variant-numeric: tabular-nums;
+      }
+      option {
+        background: #11212a;
+      }
+      #note {
+        border-top: 1px solid var(--stroke);
+        margin-top: 11px;
+        padding-top: 9px;
+        gap: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      #note b {
+        color: var(--mint);
+        font-weight: 600;
+      }
+      #loading {
+        position: fixed;
+        z-index: 3;
+        inset: 0;
+        background: radial-gradient(ellipse at 50% 35%, #1a3039, #0b141b);
+        display: grid;
+        place-items: center;
+        text-align: center;
+        padding: 25px;
+      }
+      #loading strong {
+        letter-spacing: 0.21em;
+        font-size: 24px;
+        color: var(--mint);
+      }
+      #loading p {
+        color: var(--dim);
+      }
+      #loading a {
+        padding: 0 14px;
+      }
+      progress {
+        display: block;
+        width: 200px;
+        margin: 18px auto;
+        height: 5px;
+        accent-color: var(--mint);
+      }
+      @media (max-width: 760px) {
+        header,
+        aside {
+          gap: 11px;
+          padding: 10px 12px;
+        }
+        header {
+          max-width: calc(100% - var(--edge) * 2);
+        }
+        h1 {
+          font-size: 15px;
+        }
+        aside {
+          top: auto;
+          left: var(--edge);
+          right: auto;
+          bottom: calc(max(var(--edge), env(safe-area-inset-bottom)) + 168px);
+          gap: 16px;
+        }
+        .stat strong {
+          font-size: 14px;
+        }
+        footer {
+          padding: 10px 12px;
+        }
+        .row {
+          flex-wrap: wrap;
+          justify-content: space-between;
+          gap: 6px;
+        }
+        #scrub {
+          order: -2;
+          flex-basis: calc(100% - 132px);
+        }
+        #clock {
+          order: -1;
+        }
+        #note {
+          margin-top: 9px;
+          padding-top: 8px;
+        }
+        #tip {
+          display: none;
+        }
+        #camera {
+          min-width: 82px;
+        }
+      }
+      @media (max-width: 395px) {
+        #camera svg {
+          display: none;
+        }
+        #scan,
+        #rewind {
+          min-width: 34px;
+          padding: 0;
+        }
+        #speed {
+          padding: 0 2px;
+        }
+        #camera {
+          min-width: 65px;
+        }
+        #config,
+        #note,
+        small {
+          font-size: 11px;
+        }
+        aside {
+          gap: 10px;
+        }
+        .stat:last-child {
+          display: none;
+        }
+      }
+      @media (max-height: 520px) {
+        header,
+        aside {
+          padding: 8px 11px;
+          top: 8px;
+          bottom: auto;
+        }
+        aside {
+          left: auto;
+          right: var(--edge);
+          gap: 10px;
+        }
+        .stat:last-child {
+          display: none;
+        }
+        footer {
+          bottom: 8px;
+          padding: 7px 12px;
+        }
+        #note {
+          padding-top: 5px;
+          margin-top: 6px;
+        }
+        .row {
+          flex-wrap: nowrap;
+        }
+        #scrub,
+        #clock {
+          order: 0;
+        }
+        #scrub {
+          flex: 1;
+        }
+      }
+      @media (max-height: 520px) and (max-width: 630px) {
+        header {
+          padding: 5px 8px;
+          gap: 7px;
+        }
+        header h1 {
+          font-size: 13px;
+        }
+        #config {
+          font-size: 11px;
+        }
+        .stat:last-child,
+        .stat:nth-child(3),
+        #tip,
+        #camera svg {
+          display: none;
+        }
+        #camera {
+          min-width: 60px;
+        }
+        aside {
+          padding: 6px 10px;
+        }
+      }
+      @media (max-height: 520px) and (max-width: 485px) {
+        aside {
+          display: none;
+        }
+        .row {
+          flex-wrap: wrap;
+        }
+        #scrub {
+          order: -2;
+          flex-basis: calc(100% - 132px);
+        }
+        #clock {
+          order: -1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" aria-label="서울에서 AntBot이 주행한 2.5D 경로를 3D로 재생합니다"></canvas>
+    <header class="glass">
+      <a id="back" href="./results.html" title="결과로 돌아가기" aria-label="결과로 돌아가기"
+        ><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg
+      ></a>
+      <div>
+        <h1 id="title">AntBot 주행 다시 보기</h1>
+        <div id="config"></div>
+      </div>
+    </header>
+    <aside class="glass" aria-label="주행 정보">
+      <div class="stat"><small>주행 상태</small><strong id="status" role="status">준비 중</strong></div>
+      <div class="stat"><small>속도 (m/s)</small><strong id="velocity">—</strong></div>
+      <div class="stat"><small>최소 간격 (m)</small><strong id="gap">—</strong></div>
+      <div class="stat"><small>이동 거리 (m)</small><strong id="distance">—</strong></div>
+    </aside>
+    <footer class="glass">
+      <div class="row">
+        <button id="rewind" aria-label="처음으로" title="처음으로 (Home)">
+          <svg viewBox="0 0 24 24"><path d="M5 5v14m14-14L8 12l11 7z" /></svg>
+        </button>
+        <button id="play" aria-label="재생" title="재생 또는 일시 정지 (Space)">
+          <svg viewBox="0 0 24 24"><path id="playIcon" d="M6 3v18l15-9Z" /></svg>
+        </button>
+        <input type="range" id="scrub" value="0" min="0" max="1" step="1" aria-label="재생 위치" />
+        <output id="clock" for="scrub"></output>
+        <select id="speed" aria-label="재생 속도" title="재생 속도">
+          <option value=".25">0.25×</option>
+          <option value=".5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.5">1.5×</option>
+          <option value="2">2×</option>
+        </select>
+        <button id="camera" title="시점 변경 (C)">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 6h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z" />
+            <circle cx="12" cy="13" r="4" /></svg
+          ><span id="pov">추적</span>
+        </button>
+        <button id="scan" aria-label="2.5D 라이다 표시" aria-pressed="false" title="2.5D 라이다 표시 (L)">
+          <svg viewBox="0 0 24 24">
+            <path d="m12 12 8-8M7 3.4A10 10 0 1 0 20.6 7M9 7a6 6 0 1 0 8 2" />
+            <circle cx="12" cy="12" r="1.5" />
+          </svg>
+        </button>
+      </div>
+      <small id="note"
+        ><span><b>2.5D 궤적 재생</b> · 3D 화면은 벤치마크 입력에 사용되지 않습니다.</span
+        ><span id="tip">드래그로 시점 조절 · 휠로 확대</span></small
+      >
+    </footer>
+    <div id="loading">
+      <div>
+        <strong>ROAM</strong>
+        <p id="message" role="status">지도와 장면을 준비합니다.</p>
+        <progress></progress><a id="recover" href="./results.html" hidden>결과로 돌아가기</a>
+      </div>
+    </div>
+    <script>
+      /*APP*/
+    </script>
+  </body>
+</html>

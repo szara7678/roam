@@ -12,6 +12,7 @@ dist/
 *.mcap
 *.zip
 *.mp4
+!docs/roam12.mp4
 *.mov
 *.mkv
 *.avi

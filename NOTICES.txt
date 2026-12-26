@@ -756,3 +756,9 @@ assets/elevations.jpg and assets/commuters.jpg contain AI-generated materials
 for simulated office glazing, fictional adult faces, textiles and vehicles.
 The reference photographs linked in the project notes are separate works.
 No photographic reference is projected on the simulated streets.
+
+ROAM v1.2
+assets/pedestrians.jpg contains AI-generated portraits of fictional adult
+commuters and textile samples. Tree crowns are procedural approximations.
+The video in docs/roam12.mp4 uses an original AI-generated instrumental
+created for this release. City and robot data credits above also apply.

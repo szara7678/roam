@@ -1,3 +1,4 @@
+import { fullGuard12 } from './policy/fusion12.js';
 import dagger from './policy/dagger11.json' with { type: 'json' };
 import rl from './policy/rl11.json' with { type: 'json' };
 import { courses11, scenario11 } from './policy/scenarios11.js';
@@ -5,6 +6,8 @@ import { visionLimit, visionRisk } from './policy/vision.js';
 import demo from './policy/demo.json' with { type: 'json' };
 import { fit, examples } from './policy/fit.js';
 let myDemo = null;
+const replay12 =
+  '<a class="labLink" href="./results.html" target="_blank" rel="noopener">4개 지역 · 10,000회 시험과 센서 재생 ↗</a>';
 const splatLink =
   '<a class="labLink" href="./splat.html" target="_blank" rel="noopener">실사 거리 · 삿포로 3D Gaussian Splatting ↗</a>';
 import { descriptions } from './joints.js';
@@ -132,6 +135,8 @@ $$('[data-i]').forEach((e) => (e.outerHTML = icon(e.dataset.i)));
 let activeTrial = null,
   trialID = 'crowd',
   trialSeed = 10100,
+  fusionAssist = false,
+  previousImage = null,
   cameraAssist = false,
   cameraFrame = -1;
 const fieldTrials = [
@@ -464,7 +469,13 @@ const btn = (id, text, i, extra = 'wide') =>
   '<button data-act="' + id + '" class="' + extra + '">' + (i ? icon(i) : '') + text + '</button>';
 const cols = (...children) => '<div class="cols">' + children.join('') + '</div>';
 const opt = (id, text, on) =>
-  '<label><input type="checkbox" data-action="' + id + '" ' + (on ? 'checked' : '') + '>' + text + '</label>';
+  '<label><input type="checkbox" data-action="' +
+  id +
+  '" ' +
+  (on ? 'checked' : '') +
+  '>' +
+  text +
+  '</label>';
 const stats = (items) =>
   '<dl>' + items.map(([key, v]) => '<dt>' + key + '</dt><dd>' + v + '</dd>').join('') + '</dl>';
 let scores = null,
@@ -571,6 +582,7 @@ function panel(t) {
   } else if (t === 'places') {
     s +=
       btn('city', '서울 전역에서 선택', 'map', 'primary wide') +
+      '<a class="labLink" href="./film12.html" target="_blank" rel="noopener">ROAM 소개 영상 · 48초 ↗</a>' +
       splatLink +
       '<p>25개 구의 역이나 지도를 눌러 이동하세요. 선택한 곳 주변 1 × 1.24 km를 불러옵니다.</p>' +
       cols(btn('dong', '세종대로 횡단', 'walk'), btn('namsan', '남산 오르막', 'route')) +
@@ -622,15 +634,23 @@ function panel(t) {
     s +=
       '<h3>움직이는 보행자 <output id="count">' +
       sim.people.length +
-      '명</output></h3><input aria-label="보행자 수" id="crowd" type="range" min="0" max="45" value="' +
+      '명</output></h3><input aria-label="보행자 수" id="crowd" type="range" min="0" max="100" value="' +
       sim.people.length +
       '">' +
+      (sim.scene.central
+        ? '<h3>세종대로 차량 <output id="vehicles">' +
+          sim.traffic.length +
+          '대</output></h3><input aria-label="차량 수" id="density" type="range" min="0" max="27" value="' +
+          sim.traffic.length +
+          '">'
+        : '') +
       btn('clear', '배치한 물체 모두 지우기', 'reset') +
       '<small>상자·안전콘·팔레트는 떨어지고 밀립니다. 방호벽은 바닥에 고정됩니다.</small>';
   }
   if (t === 'trials') {
     s +=
-      '<small>8개 코스 · 5개 정책 · 35초 제한</small>' +
+      replay12 +
+      '<small>v1.1 · 8개 코스 · 5개 정책 · 35초 제한</small>' +
       '<h3>v1.0 실패 조건으로 다시 주행</h3>' +
       cols(btn('repeatBC', '시간 초과 · BC'), btn('repeatDA', '접촉 · DAgger')) +
       '<small>보행자 12명 · 시드 10100 / 10111<br>v1.1의 물성과 정책으로 바로 출발합니다.</small>' +
@@ -650,20 +670,24 @@ function panel(t) {
       '</div>' +
       '<p>선택한 코스로 이동하며 현재 배치와 주행이 초기화됩니다. 같은 시드는 시작 자세와 보행자 조건을 재현합니다. 직접 조작하면 시험이 종료됩니다.</p>' +
       '<small>이 실험은 카메라 감속 보조를 끄고 경로 계획과 LiDAR 제동을 공유합니다. 화면의 물체를 직접 바꾸면 공개 결과와 달라질 수 있습니다.</small>' +
-      '<a class="labLink" href="./results.html" target="_blank" rel="noopener">전체 시험 결과와 시드별 기록 ↗</a>' +
+      '<a class="labLink" href="./results11.html" target="_blank" rel="noopener">v1.1 시험 결과와 시드별 기록 ↗</a>' +
       btn('lab', '주행 테스트로 돌아가기', 'right');
   }
   if (t === 'ant' && sim.ant) {
     const a = sim.ant;
     s +=
       '<span class="antTag">ANTBOT &nbsp; / &nbsp; 60 Hz</span><h3>적재량</h3><div class="loadButtons">' +
-      [0, 10, 20].map((n) => btn('payload' + n, n + ' kg', '', a.payloadKg === n ? 'active' : '')).join('') +
+      [0, 10, 20]
+        .map((n) => btn('payload' + n, n + ' kg', '', a.payloadKg === n ? 'active' : ''))
+        .join('') +
       '</div>' +
       '<small>차체 62.1 kg · 중앙에 균일하게 적재한 조건</small>' +
       (sim.factory ? '<p>실내 건조 노면</p>' : opt('antWet', '젖은 노면과 흐린 조명', a.wet)) +
       opt('antNoise', 'LiDAR · IMU · GNSS 잡음', a.noise) +
       (view
-        ? opt('antVision', '자동 주행 중 RGB-D 감속 보조', cameraAssist) +
+        ? opt('fusion12', 'Fusion · RGB-D와 LiDAR 감속 보조', fusionAssist) +
+          '<small>5 Hz · 자동 주행 중 작동합니다. 광화문 단순화 장면에서 학습한 가중치를 3D 카메라에 적용하는 실험입니다.</small>' +
+          opt('antVision', '자동 주행 중 RGB-D 감속 보조', cameraAssist) +
           '<small>실험 기능 · 2 Hz · 카메라 처리로 속도가 느려질 수 있습니다.</small>' +
           '<a class="labLink" href="./vision.html" target="_blank" rel="noopener">RGB-D 감속 판단과 오판 표본 ↗</a>'
         : '') +
@@ -672,7 +696,7 @@ function panel(t) {
       btn('lab', '주행 테스트', 'route');
   }
   if (t === 'lab') {
-    s += btn('trials', 'AntBot · 8개 코스 정책 실험', 'route', 'primary wide');
+    s += replay12 + btn('trials', 'AntBot · 8개 코스 정책 실험', 'route', 'primary wide');
     s += sim.ant
       ? btn('ant', 'AntBot 적재량 · 센서 설정', 'activity', 'primary wide')
       : btn('antSwitch', 'AntBot으로 주행 시험', 'rover');
@@ -809,7 +833,7 @@ function panel(t) {
       '</p>';
     s +=
       stats([
-        ...(stock.some(p => (p?.name || 'P') === o.policy) ? [['제어기', o.policy]] : []),
+        ...(stock.some((p) => (p?.name || 'P') === o.policy) ? [['제어기', o.policy]] : []),
         ['주행 시간', o.duration.toFixed(1) + ' 초'],
         ['이동 거리', o.distance.toFixed(2) + ' m'],
         ['목표 오차', o.goalError.toFixed(2) + ' m'],
@@ -890,7 +914,7 @@ function panel(t) {
       '<p>모바일은 왼쪽 조이스틱으로 이동하고 두 손가락으로 확대합니다. 지면을 한 번 눌러 바로 자동 이동할 수도 있습니다.</p>' +
       btn('restore', '기본 시점 복원', 'focus') +
       btn('lab', '주행 테스트 열기', 'lab') +
-      '<hr><small>ROAM v1.1 · Rapier 3D · 60 Hz<br>서울 OSM 지도와 Copernicus GLO-30 지표면을 사용합니다. 약 25 × 31 m 간격의 자료에서 지면을 추정합니다. 도로와 보도 정보가 연결되는 구간에 가상 경계석과 횡단부를 추가했습니다. 실측 경사로나 교량 높이는 포함되지 않습니다. 보도 폭과 일부 횡단 방향은 추정치입니다. 건물 높이는 태그, 층수 또는 추정값이며 건물 외관과 가로 시설, 인물, 차량은 가상입니다. 실제 안전성 검증용으로 사용할 수 없습니다.</small><p><small>' +
+      '<hr><small>ROAM v1.2 · Rapier 3D · 60 Hz<br>서울 OSM 지도와 Copernicus GLO-30 지표면을 사용합니다. 약 25 × 31 m 간격의 자료에서 지면을 추정합니다. 도로와 보도 정보가 연결되는 구간에 가상 경계석과 횡단부를 추가했습니다. 실측 경사로나 교량 높이는 포함되지 않습니다. 보도 폭과 일부 횡단 방향은 추정치입니다. 건물 높이는 태그, 층수 또는 추정값이며 건물 외관과 가로 시설, 인물, 차량은 가상입니다. 실제 안전성 검증용으로 사용할 수 없습니다.</small><p><small>' +
       demNotice +
       '</small><p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a></p>' +
       btn('osm', '가공 지도 JSON 저장', 'download') +
@@ -907,6 +931,11 @@ function panel(t) {
       (sim.policy && sim.policy !== base
         ? String(sim.policy.name || '사용자 정책').slice(0, 48)
         : policyName());
+  if ($('density'))
+    $('density').oninput = (e) => {
+      sim.setTraffic(+e.target.value);
+      $('vehicles').textContent = sim.traffic.length + '대';
+    };
   if ($('crowd'))
     $('crowd').oninput = (e) => {
       sim.crowd(+e.target.value);
@@ -921,7 +950,10 @@ function around(size) {
   crop = { x0: x - size / 2, z0: z - size / 2, x1: x + size / 2, z1: z + size / 2 };
 }
 function showCrop() {
-  mapMode(true, Math.max((crop.x1 - crop.x0) * 1.35, ((crop.z1 - crop.z0) * 1.5 * innerWidth) / innerHeight));
+  mapMode(
+    true,
+    Math.max((crop.x1 - crop.x0) * 1.35, ((crop.z1 - crop.z0) * 1.5 * innerWidth) / innerHeight),
+  );
   focus = { x: (crop.x0 + crop.x1) / 2, z: (crop.z0 + crop.z1) / 2 };
   panel('crop');
 }
@@ -962,7 +994,8 @@ function updateFeed(obs) {
       ? [...new Set(a.semantic)]
           .sort((a, b) => a - b)
           .map(
-            (i) => '<span><i style="background:' + classes[i].color + '"></i>' + classes[i].name + '</span>',
+            (i) =>
+              '<span><i style="background:' + classes[i].color + '"></i>' + classes[i].name + '</span>',
           )
           .join('')
       : channel === 'depth'
@@ -1008,12 +1041,17 @@ function dataSave(zip, single = false) {
     photos: single ? 1 : captured,
     coordinates: 'm, rad, s. speed signed; action [m/s, rad/s]',
     elevation: demNotice,
-    license: 'Seoul map data © OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright',
+    license:
+      'Seoul map data © OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright',
   };
   save(
     single ? 'ROAM_frame.zip' : 'ROAM_dataset.zip',
     zipSync(
-      { 'run.jsonl': strToU8(lines), 'metadata.json': strToU8(JSON.stringify(metadata, null, 2)), ...files },
+      {
+        'run.jsonl': strToU8(lines),
+        'metadata.json': strToU8(JSON.stringify(metadata, null, 2)),
+        ...files,
+      },
       { level: 2 },
     ),
   );
@@ -1044,8 +1082,11 @@ async function startTrial11(model) {
     if (view) {
       // A new physics world does not require a second texture bake on the
       // same fixed map. Streaming tiles may have a different map centre.
-      if (view.scene.nav === next.nav || (old.scene.central && next.scene.central) ||
-          (old.factory && next.factory)) {
+      if (
+        view.scene.nav === next.nav ||
+        (old.scene.central && next.scene.central) ||
+        (old.factory && next.factory)
+      ) {
         view.H = next.H;
         view.scene.nav = next.nav;
         view.follow(next);
@@ -1055,7 +1096,7 @@ async function startTrial11(model) {
     }
     atlas = makeAtlas(next.scene);
     sim = next;
-    cameraAssist = false;
+    fusionAssist = cameraAssist = false;
     cameraFrame = -1;
     activeTrial = { ...trial, job: next.job, id, seed };
     local = sim.factory ? 4 : 0;
@@ -1421,8 +1462,16 @@ pnl.onclick = (e) => {
   if (k) action(k);
 };
 pnl.onchange = (e) => {
-  if (e.target.dataset.action === 'antVision') {
-    cameraAssist = e.target.checked;
+  if (['fusion12', 'antVision'].includes(e.target.dataset.action)) {
+    fusionAssist = e.target.dataset.action === 'fusion12' && e.target.checked;
+    cameraAssist = e.target.dataset.action === 'antVision' && e.target.checked;
+    for (const [id, on] of [
+      ['antVision', cameraAssist],
+      ['fusion12', fusionAssist],
+    ]) {
+      const input = pnl.querySelector('[data-action="' + id + '"]');
+      if (input) input.checked = on;
+    }
     cameraFrame = -1;
     sim.cameraLimit = null;
   }
@@ -1469,9 +1518,18 @@ function refresh() {
         ['총질량', fmt(a.massKg, 1) + ' kg'],
         ['마찰계수 μ', fmt(a.mu)],
         ['노면 경사', fmt(a.grade * 100, 1) + '%'],
-        ['차체 피치 / 롤', fmt(a.bodyPitchRad * 180 / Math.PI) + '° / ' + fmt(a.bodyRollRad * 180 / Math.PI) + '°'],
+        [
+          '차체 피치 / 롤',
+          fmt((a.bodyPitchRad * 180) / Math.PI) + '° / ' + fmt((a.bodyRollRad * 180) / Math.PI) + '°',
+        ],
         ['제동거리 추정', fmt(a.brakingM) + ' m'],
         ['소비량 추정', fmt(a.energyWh, 3) + ' Wh'],
+        ...(fusionAssist
+          ? [
+              ['Fusion 제한', sim.cameraLimit == null ? '대기' : fmt(sim.cameraLimit) + ' m/s'],
+              ['위험 점수', sim.cameraLimit == null ? '—' : fmt(sim.cameraRisk, 2)],
+            ]
+          : []),
         ...(cameraAssist
           ? [['RGB-D 감속', sim.cameraLimit == null ? '대기' : fmt(sim.cameraLimit) + ' m/s']]
           : []),
@@ -1496,12 +1554,22 @@ function refresh() {
         .join('') +
       '</tbody></table>' +
       '<h3>바퀴별 하중과 접지력</h3>' +
-      w.map((t,i) => {
-        const pct = Math.min(100, Math.max(0, t.utilization * 100));
-        return '<div class="forceLine"><span>' + ['앞 왼쪽','앞 오른쪽','뒤 왼쪽','뒤 오른쪽'][i] +
-          '</span><b>' + fmt(t.normalN,0) + ' N</b><meter min="0" max="100" low="70" high="95" optimum="0" value="' +
-          pct + '" aria-label="마찰력 사용률"></meter><span>' + fmt(pct,0) + '%</span></div>';
-      }).join('') +
+      w
+        .map((t, i) => {
+          const pct = Math.min(100, Math.max(0, t.utilization * 100));
+          return (
+            '<div class="forceLine"><span>' +
+            ['앞 왼쪽', '앞 오른쪽', '뒤 왼쪽', '뒤 오른쪽'][i] +
+            '</span><b>' +
+            fmt(t.normalN, 0) +
+            ' N</b><meter min="0" max="100" low="70" high="95" optimum="0" value="' +
+            pct +
+            '" aria-label="마찰력 사용률"></meter><span>' +
+            fmt(pct, 0) +
+            '%</span></div>'
+          );
+        })
+        .join('') +
       '<small>바퀴가 지면을 누르는 힘(N)과 현재 사용 중인 마찰력의 비율입니다. 100%에서 마찰 한계에 도달합니다.</small>';
   }
   const explain = $('intentReadout');
@@ -1864,7 +1932,7 @@ for (const cv of [field, plan, mini]) {
     }
     if (aim === 'place') {
       if (!sim.place(selection, p.x, p.z))
-        msg('빈 공간에 놓아 주세요. 물체 96개, 보행자 45명까지 가능합니다.');
+        msg('빈 공간에 놓아 주세요. 물체 96개, 보행자 100명까지 가능합니다.');
       else msg(goods[selection] + ' 배치 완료');
       return;
     }
@@ -1938,16 +2006,29 @@ function tick(time) {
     while (acc >= 1 / 60) {
       const drive = forward || stick[0],
         yaw = turn || stick[1];
-      if (cameraAssist && view && sim.ant && sim.job) {
+      if ((cameraAssist || fusionAssist) && view && sim.ant && sim.job) {
         if (
           sim.cameraLimit == null ||
           cameraFrame < 0 ||
           sim.frame < cameraFrame ||
-          sim.frame - cameraFrame >= 30
+          sim.frame - cameraFrame >= (fusionAssist ? 12 : 30)
         ) {
-          const risk = visionRisk(readSensor());
-          sim.cameraRisk = risk;
-          sim.cameraLimit = visionLimit(risk);
+          const obs = readSensor();
+          if (fusionAssist) {
+            const pixels = obs.canvas.getContext('2d').getImageData(0, 0, 320, 180).data;
+            const prev =
+              sim.cameraLimit != null && cameraFrame >= 0 && sim.frame - cameraFrame === 12
+                ? previousImage
+                : null;
+            const out = fullGuard12(pixels, obs.depth, sim.scan, sim.v, prev);
+            previousImage = out.frame;
+            sim.cameraLimit = out.cap;
+            sim.cameraRisk = out.risk;
+          } else {
+            const risk = visionRisk(obs);
+            sim.cameraRisk = risk;
+            sim.cameraLimit = visionLimit(risk);
+          }
           cameraFrame = sim.frame;
         }
       } else sim.cameraLimit = null;

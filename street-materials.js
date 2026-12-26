@@ -10,7 +10,26 @@ export function foliage(c, sheet, index) {
   const read = sheet.getContext('2d');
   const image = read.getImageData(x, y, 512, 512);
   const mask = read.getImageData(x + 1024, y, 512, 512).data;
-  for (let i = 0; i < mask.length; i += 4) image.data[i + 3] = mask[i + 1];
+  // The foliage and its painted matte are only approximately registered.
+  // Suppress the flat olive background that otherwise fills the gaps between
+  // twigs. A soft roll-off preserves partial coverage when mipmapped.
+  const rgba = image.data, olive = index === 3 ? 57 : 66, moss = index === 3 ? 73 : 75;
+  for (let i = 0; i < mask.length; i += 4) {
+    const pixel = i >> 2;
+    const y = pixel >> 9;
+    const contrast = Math.abs(rgba[i] - olive) + Math.abs(rgba[i + 1] - moss) + Math.abs(rgba[i + 2] - 46);
+    const key = Math.min(1, Math.max(0, (contrast - 5) / 24));
+    const silhouette = Math.min(1, mask[i + 1] / 215);
+    rgba[i + 3] = 255 * silhouette * (0.08 + 0.92 * key);
+    // Skylight reaches the top of a spray. Cooler, less chromatic undersides
+    // let adjacent overlapping leaf clumps read as depth instead of dark dots.
+    const top = 1 - y / 511;
+    const exposure = 0.93 + 0.16 * top;
+    const green = rgba[i + 1];
+    rgba[i] = (0.94 * rgba[i] + 0.06 * green) * exposure + 2 * top;
+    rgba[i + 1] = green * exposure;
+    rgba[i + 2] = (0.88 * rgba[i + 2] + 0.12 * green) * exposure + 5 * (1 - top);
+  }
   c.putImageData(image, 0, 0);
 }
 

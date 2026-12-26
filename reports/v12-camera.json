@@ -1,0 +1,344 @@
+{
+  "site": "gwanghwamun",
+  "source": "View.measure",
+  "seed": 4829,
+  "lighting": [
+    "day",
+    "sunset",
+    "wet"
+  ],
+  "camera": "320x180",
+  "speed": 1.35,
+  "dt": 0.2,
+  "canvasVersion": "1.2.1",
+  "pairs": 18,
+  "meanAbsoluteRiskShift": 0.10912,
+  "meanAbsoluteCapShift": 0.09985,
+  "changesAtHalf": 2,
+  "rows": [
+    {
+      "name": "clear",
+      "light": 0,
+      "range": null,
+      "side": null,
+      "vx": 0,
+      "frontLaser": 26.0095,
+      "camera": {
+        "risk": 0.03303,
+        "cap": 2,
+        "centerZ": 26.53208
+      },
+      "analytic": {
+        "risk": 0.00127,
+        "cap": 2,
+        "centerZ": 0
+      }
+    },
+    {
+      "name": "far",
+      "light": 0,
+      "range": 5,
+      "side": 0,
+      "vx": 0,
+      "frontLaser": 4.6841,
+      "camera": {
+        "risk": 0.0328,
+        "cap": 2,
+        "centerZ": 4.53355
+      },
+      "analytic": {
+        "risk": 0.0015,
+        "cap": 2,
+        "centerZ": 4.3424
+      }
+    },
+    {
+      "name": "ahead",
+      "light": 0,
+      "range": 1.55,
+      "side": 0,
+      "vx": 0,
+      "frontLaser": 1.2332,
+      "camera": {
+        "risk": 0.50197,
+        "cap": 1.30266,
+        "centerZ": 1.17236
+      },
+      "analytic": {
+        "risk": 0.01294,
+        "cap": 2,
+        "centerZ": 0
+      }
+    },
+    {
+      "name": "entering",
+      "light": 0,
+      "range": 1.55,
+      "side": 0.82,
+      "vx": -1.25,
+      "frontLaser": 26.0095,
+      "camera": {
+        "risk": 0.94698,
+        "cap": 0.28,
+        "centerZ": 26.53208
+      },
+      "analytic": {
+        "risk": 0.91068,
+        "cap": 0.28,
+        "centerZ": 0
+      }
+    },
+    {
+      "name": "leaving",
+      "light": 0,
+      "range": 1.55,
+      "side": 0.82,
+      "vx": 1.25,
+      "frontLaser": 26.0095,
+      "camera": {
+        "risk": 0.09496,
+        "cap": 2,
+        "centerZ": 26.53208
+      },
+      "analytic": {
+        "risk": 0.05332,
+        "cap": 2,
+        "centerZ": 0
+      }
+    },
+    {
+      "name": "side",
+      "light": 0,
+      "range": 1.55,
+      "side": -1.75,
+      "vx": 0,
+      "frontLaser": 26.0095,
+      "camera": {
+        "risk": 0.02045,
+        "cap": 2,
+        "centerZ": 26.53208
+      },
+      "analytic": {
+        "risk": 0.00375,
+        "cap": 2,
+        "centerZ": 0
+      }
+    },
+    {
+      "name": "clear",
+      "light": 1,
+      "range": null,
+      "side": null,
+      "vx": 0,
+      "frontLaser": 26.0095,
+      "camera": {
+        "risk": 0.01877,
+        "cap": 2,
+        "centerZ": 26.53208
+      },
+      "analytic": {
+        "risk": 0.00127,
+        "cap": 2,
+        "centerZ": 0
+      }
+    },
+    {
+      "name": "far",
+      "light": 1,
+      "range": 5,
+      "side": 0,
+      "vx": 0,
+      "frontLaser": 4.6841,
+      "camera": {
+        "risk": 0.0201,
+        "cap": 2,
+        "centerZ": 4.53355
+      },
+      "analytic": {
+        "risk": 0.0015,
+        "cap": 2,
+        "centerZ": 4.3424
+      }
+    },
+    {
+      "name": "ahead",
+      "light": 1,
+      "range": 1.55,
+      "side": 0,
+      "vx": 0,
+      "frontLaser": 1.2332,
+      "camera": {
+        "risk": 0.37795,
+        "cap": 1.76903,
+        "centerZ": 1.17236
+      },
+      "analytic": {
+        "risk": 0.01294,
+        "cap": 2,
+        "centerZ": 0
+      }
+    },
+    {
+      "name": "entering",
+      "light": 1,
+      "range": 1.55,
+      "side": 0.82,
+      "vx": -1.25,
+      "frontLaser": 26.0095,
+      "camera": {
+        "risk": 0.9437,
+        "cap": 0.28,
+        "centerZ": 26.53208
+      },
+      "analytic": {
+        "risk": 0.91068,
+        "cap": 0.28,
+        "centerZ": 0
+      }
+    },
+    {
+      "name": "leaving",
+      "light": 1,
+      "range": 1.55,
+      "side": 0.82,
+      "vx": 1.25,
+      "frontLaser": 26.0095,
+      "camera": {
+        "risk": 0.13613,
+        "cap": 2,
+        "centerZ": 26.53208
+      },
+      "analytic": {
+        "risk": 0.05332,
+        "cap": 2,
+        "centerZ": 0
+      }
+    },
+    {
+      "name": "side",
+      "light": 1,
+      "range": 1.55,
+      "side": -1.75,
+      "vx": 0,
+      "frontLaser": 26.0095,
+      "camera": {
+        "risk": 0.01039,
+        "cap": 2,
+        "centerZ": 26.53208
+      },
+      "analytic": {
+        "risk": 0.00375,
+        "cap": 2,
+        "centerZ": 0
+      }
+    },
+    {
+      "name": "clear",
+      "light": 2,
+      "range": null,
+      "side": null,
+      "vx": 0,
+      "frontLaser": 26.0095,
+      "camera": {
+        "risk": 0.05143,
+        "cap": 2,
+        "centerZ": 26.53208
+      },
+      "analytic": {
+        "risk": 0.00127,
+        "cap": 2,
+        "centerZ": 0
+      }
+    },
+    {
+      "name": "far",
+      "light": 2,
+      "range": 5,
+      "side": 0,
+      "vx": 0,
+      "frontLaser": 4.6841,
+      "camera": {
+        "risk": 0.04891,
+        "cap": 2,
+        "centerZ": 4.53355
+      },
+      "analytic": {
+        "risk": 0.0015,
+        "cap": 2,
+        "centerZ": 4.3424
+      }
+    },
+    {
+      "name": "ahead",
+      "light": 2,
+      "range": 1.55,
+      "side": 0,
+      "vx": 0,
+      "frontLaser": 1.2332,
+      "camera": {
+        "risk": 0.54209,
+        "cap": 1.13101,
+        "centerZ": 1.17236
+      },
+      "analytic": {
+        "risk": 0.01294,
+        "cap": 2,
+        "centerZ": 0
+      }
+    },
+    {
+      "name": "entering",
+      "light": 2,
+      "range": 1.55,
+      "side": 0.82,
+      "vx": -1.25,
+      "frontLaser": 26.0095,
+      "camera": {
+        "risk": 0.9673,
+        "cap": 0.28,
+        "centerZ": 26.53208
+      },
+      "analytic": {
+        "risk": 0.91068,
+        "cap": 0.28,
+        "centerZ": 0
+      }
+    },
+    {
+      "name": "leaving",
+      "light": 2,
+      "range": 1.55,
+      "side": 0.82,
+      "vx": 1.25,
+      "frontLaser": 26.0095,
+      "camera": {
+        "risk": 0.14066,
+        "cap": 2,
+        "centerZ": 26.53208
+      },
+      "analytic": {
+        "risk": 0.05332,
+        "cap": 2,
+        "centerZ": 0
+      }
+    },
+    {
+      "name": "side",
+      "light": 2,
+      "range": 1.55,
+      "side": -1.75,
+      "vx": 0,
+      "frontLaser": 26.0095,
+      "camera": {
+        "risk": 0.027,
+        "cap": 2,
+        "centerZ": 26.53208
+      },
+      "analytic": {
+        "risk": 0.00375,
+        "cap": 2,
+        "centerZ": 0
+      }
+    }
+  ]
+}

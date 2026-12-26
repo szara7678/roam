@@ -64,5 +64,40 @@ const page = fs
   .replace('/*BYTES*/', () => (fs.existsSync(scan) ? fs.readFileSync(scan).toString('base64') : ''))
   .replace('/*APP*/', () => player.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'));
 fs.writeFileSync(out + '/splat.html', page);
-fs.copyFileSync('reports/v11.html', out + '/results.html');
+fs.copyFileSync('reports/v11.html', out + '/results11.html');
 fs.copyFileSync('docs/vision10.html', out + '/vision.html');
+
+const districts = ['gwanghwamun', 'gangnam', 'hongdae', 'yeouido'];
+const csv = districts
+  .map((id, i) => {
+    const lines = fs
+      .readFileSync('reports/v12-' + id + '.csv', 'utf8')
+      .trim()
+      .split('\n');
+    if (lines.length !== 2501) throw Error('Expected 2500 runs per area');
+    return lines.slice(i ? 1 : 0).join('\n');
+  })
+  .join('\n');
+for (const [entry, name] of [
+  ['results12', 'results'],
+  ['replay12', 'replay12'],
+]) {
+  const bundle = await build({
+    entryPoints: [entry + '.js'],
+    bundle: true,
+    write: false,
+    minify: true,
+    target: 'es2022',
+    loader: { '.wasm': 'binary', '.jpg': 'dataurl' },
+    legalComments: 'inline',
+  });
+  const html = fs
+    .readFileSync(entry + '.html', 'utf8')
+    .replace('<body>', () => '<body><script>globalThis.cityParts=' + count + '</script>' + parts)
+    .replace('/*CSV*/', () => csv)
+    .replace('/*APP*/', () => bundle.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'));
+  fs.writeFileSync(out + '/' + name + '.html', html);
+}
+
+for (const file of ['roam12.mp4', 'cover12.jpg']) fs.copyFileSync('docs/' + file, out + '/' + file);
+fs.copyFileSync('film12.html', out + '/film12.html');

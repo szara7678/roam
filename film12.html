@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#07131d" />
+    <title>ROAM · 도시에서 배우는 로봇의 주행</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #f6f9ff;
+        background: #07131d;
+        font:
+          16px/1.65 system-ui,
+          sans-serif;
+        word-break: keep-all;
+      }
+      main {
+        max-width: 1090px;
+        padding: 0 4vw 4vh;
+        margin: auto;
+      }
+      nav,
+      header {
+        display: flex;
+        gap: 17px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        margin: 24px 0;
+      }
+      a {
+        color: #76ffdb;
+        text-decoration: none;
+      }
+      header strong {
+        font-size: 22px;
+        letter-spacing: -0.035em;
+      }
+      h1 {
+        margin: 16px 0;
+        font-size: clamp(24px, 4.8vw, 46px);
+        letter-spacing: -0.05em;
+      }
+      video {
+        aspect-ratio: 16/9;
+        width: 100%;
+        border-radius: 12px;
+        background: #000;
+        display: block;
+      }
+      nav {
+        justify-content: start;
+        gap: 10px;
+      }
+      button {
+        font: inherit;
+        font-size: 14px;
+        cursor: pointer;
+        background: #102837;
+        color: #fff;
+        padding: 7px 13px;
+        border: 1px solid #204054;
+        border-radius: 8px;
+      }
+      button:hover {
+        border-color: #76ffdb;
+      }
+      b {
+        color: #76ffdb;
+        margin-right: 5px;
+      }
+      p {
+        color: #adc4cf;
+        margin: 12px 0;
+      }
+      footer {
+        margin-top: 20px;
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong>ROAM　<b>1.2</b></strong
+        ><a href="./index.html">시뮬레이터 열기 ↗</a>
+      </header>
+      <h1>도시에서 배우는 로봇의 주행</h1>
+      <video
+        id="film"
+        playsinline
+        controls
+        preload="metadata"
+        poster="./cover12.jpg"
+        aria-label="ROAM 소개 영상 48초, 한국어 화면 자막과 배경음악"
+        src="./roam12.mp4"
+      ></video>
+      <nav aria-label="영상 구간">
+        <button value="0"><b>00:00</b> 광화문</button><button value="16"><b>00:16</b> 센서 기록</button
+        ><button value="20"><b>00:20</b> 보행자 접촉</button
+        ><button value="28"><b>00:28</b> 지역별 주행</button
+        ><button value="34"><b>00:34</b> 정책 비교</button>
+      </nav>
+      <p>
+        시뮬레이터에서 렌더링한 장면입니다. 20초부터 광화문에서 보행자와 접촉한 AntBot의 주행 궤적을 3D로
+        재생합니다. 이 구간부터 나오는 실험은 2.5D 동역학과 합성 센서를 사용했습니다.
+      </p>
+      <footer>
+        <a href="./results.html?area=gwanghwamun&amp;course=crowd60&amp;seed=12104&amp;policy=ROAM-Fusion"
+          >영상 속 주행 분석 ↗</a
+        ><a href="./replay12.html?area=gwanghwamun&amp;course=crowd60&amp;seed=12104&amp;policy=ROAM-Fusion"
+          >같은 조건으로 3D 재생 ↗</a
+        ><a href="https://github.com/szara7678/roam">GitHub ↗</a>
+      </footer>
+    </main>
+    <script>
+      const el = document.getElementById('film');
+      document.querySelectorAll('button').forEach(
+        (b) =>
+          (b.onclick = () => {
+            el.currentTime = +b.value;
+            el.play();
+          }),
+      );
+    </script>
+  </body>
+</html>

@@ -20,7 +20,7 @@ export const categories = [
 ];
 
 function interior(plate, reflectedStreet) {
-  return texture(620, 404, (c, w, h) => {
+  return texture(768, 500, (c, w, h) => {
     const atlas = photos.streetShops.image;
     const sw = atlas.width / 2,
       sh = atlas.height / 3;
@@ -36,6 +36,28 @@ function interior(plate, reflectedStreet) {
     c.globalAlpha = 0.16;
     if (photos.district)
       c.drawImage(photos.district.image, 635, 47 + plate * 13, 598, 399, 0, 0, w, h * 0.79);
+    c.restore();
+    // The opposite side of the street is mirrored in a row of slightly
+    // misaligned insulated panes. Keep this layer in the sensor albedo too.
+    const r = rng(219 + plate);
+    c.save();
+    c.translate(w, 0);
+    c.scale(-1, 1);
+    const pane = w / 5;
+    c.globalCompositeOperation = 'screen';
+    for (let i = 0; i < 5; i++) {
+      const x = pane * i;
+      c.globalAlpha = .19 + r() * .10;
+      const image = photos.district.image;
+      c.drawImage(image, image.width * (.505 + .094 * i), 5 + r() * 12,
+        image.width * .092, image.height * .455, x, 0, pane, h*.72);
+      const strip = c.createLinearGradient(x,0,x+pane,h*.26);
+      strip.addColorStop(0, '#acc8db86');
+      strip.addColorStop(.48, '#59738533');
+      strip.addColorStop(1, '#ceefff75');
+      c.fillStyle = strip;
+      c.fillRect(x, 0, pane, h);
+    }
     c.restore();
     for (const [x, y, a, b, col] of [
       [0, 0, 0, h, 'rgba(7,19,28,.55)'],
@@ -187,6 +209,27 @@ export function shopBuilder({
               envMapIntensity: 0.77,
             })
           : new T.MeshBasicMaterial({ map });
+      if (glazed && !cpu) {
+        // Sample the atlas by reflection direction in view space. Normal and
+        // vViewPosition are the standard shader's per-fragment varyings.
+        m.onBeforeCompile = shader => {
+          shader.uniforms.shopAtlas = { value: photos.district };
+          shader.fragmentShader = 'uniform sampler2D shopAtlas;\n' +
+            shader.fragmentShader.replace('#include <opaque_fragment>', `
+            vec3 shopEye = normalize(vViewPosition);
+            vec3 shopRay = inverseTransformDirection(reflect(-shopEye, normal),viewMatrix);
+            float shopU = atan(shopRay.z, shopRay.x)*1.21;
+            float shopV = clamp(.16+shopRay.y*.52,.02,.485);
+            vec3 opposite = texture2D(shopAtlas,vec2(.509+.481*abs(fract(shopU)*2.-1.),.504+shopV)).rgb;
+            float shopF = pow(1.-abs(dot(normal,shopEye)),3.);
+            float skyline = smoothstep(.48,.61,shopRay.y);
+            vec3 veil = mix(opposite,vec3(.57,.74,.85),skyline);
+            outgoingLight = outgoingLight*(.98-.29*shopF)+veil*(.18+.64*shopF);
+            #include <opaque_fragment>
+            `);
+        };
+        m.customProgramCacheKey = () => 'roam-retail-12';
+      }
       m.userData.semantic = glazed ? 'building' : 'sign';
       materials.set(key, m);
     }
@@ -310,6 +353,30 @@ export function shopBuilder({
     const pane = (0.5 * clear - rightStart) / count;
     const last = clear * 0.5 - 0.5 * pane;
     const adW = Math.min(0.58, 0.52 * pane);
+    // Ventilation grille and door closer behind the lintel. Retain the
+    // original sidewalk clearance. Decals are part of the RGB appearance.
+    bay(doorX,cross-.091,.152,doorW*.79,.101,.113,0x868276);
+    bay(doorX,cross-.13,.221,.236,.041,.048,0x1e2829);
+    for(const side of [-1,1]) {
+      const center = doorX + side * doorW*.235;
+      bay(center,.24,.114,doorW*.44,.147,.051,0x79736b);
+      bay(center,.313,.146,doorW*.44,.009,.017,0xd7d1c0);
+      for(let k=-2;k<=2;k++)
+        bay(center+k*doorW*.066,1.31,.133,.026,.026,.006,0xdeddd6);
+    }
+    for(let n=0;n<count;n++) {
+      const u = rightStart + pane*(n+.5);
+      bay(u,cross+.064,.057,pane-.092,.027,.055,0xa59b86);
+      if (i%3===1) {
+        // Oak display shelves and brass spot-light track, inside the glass.
+        bay(u,kick+.234,-.197,pane-.05,.045,.187,0x905534,wood);
+        bay(u,top-.24,-.18,pane-.18,.026,.024,0x383534);
+        for (let q of [-1,1]) {
+          bay(u+.19*pane*q,top-.286,-.18,.092,.093,.116,0x383130);
+          bay(u+.19*pane*q,top-.335,-.18,.086,.015,.108,0xffdfa4);
+        }
+      }
+    }
     const poster = get('display' + i, () => menuPhoto(i));
     const adY = 1.44 + 0.18 * (i % 3);
     bay(last, adY, -0.061, adW + 0.046, adW * 1.41 + 0.046, 0.029, 0x403d38, wood);

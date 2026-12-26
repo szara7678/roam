@@ -82,11 +82,30 @@ const panels = {
   red: [0, 756, 252, 54],
   side: [0, 816, 984, 180],
 };
-// A single synthetic contact sheet is decoded by the normal scene preload.
+// Both synthetic contact sheets are decoded by the normal scene preload.
 // Keeping the image dependency here optional also preserves the headless rig API.
-let actorSheet;
-export function setActorSheet(image) {
+const cloth = [
+  [1800, 734, 120, 137],
+  [1923, 734, 120, 137],
+  [1800, 875, 120, 132],
+];
+// Face centres, eye, lip and jaw lines in source-cell pixels, then lateral
+// texture density (px/m) and head-width multiplier. One row per portrait.
+const portraits = [
+  [211, 172, 305, 377, 1870, 1.025],
+  [212, 178, 308, 377, 1870, 0.94],
+  [219, 170, 302, 377, 1920, 0.965],
+  [211, 123, 299, 398, 2280, 1.03],
+  [211, 128, 306, 398, 2390, 0.96],
+  [215, 128, 304, 398, 2270, 0.99],
+  [217, 113, 298, 398, 2380, 0.97],
+  [209, 109, 290, 398, 2220, 1.025],
+  [218, 126, 297, 398, 2370, 0.964],
+];
+let actorSheet, peopleSheet;
+export function setActorSheet(image, people = null) {
   actorSheet = image;
+  peopleSheet = people;
 }
 
 // The cells are generated albedos, not photos of identifiable road users.
@@ -94,16 +113,23 @@ export function setActorSheet(image) {
 // WebGL paths share vertex colours, UVs, mip chains and draw count.
 function dressAtlas(ctx) {
   if (!actorSheet) return;
-  const stamp = (source, target, opacity = 1, flip = false) => {
+  const stamp = (source, target, opacity = 1, flip = false, sheet = actorSheet) => {
     const [x, y, w, h] = target;
     ctx.save();
     ctx.globalAlpha = opacity;
     ctx.translate(flip ? x + w : x, y);
     if (flip) ctx.scale(-1, 1);
-    ctx.drawImage(actorSheet, ...source, 0, 0, w, h);
+    ctx.drawImage(sheet, ...source, 0, 0, w, h);
     ctx.restore();
   };
-  for (let i = 0; i < 3; i++) stamp([418 * i + 2, 2, 414, 414], [1024 + i * 170, 0, 170, 238]);
+  for (let i = 0; i < 3; i++) {
+    const x = 418 * i + 2, u = 1024 + i * 170;
+    stamp([x, 2, 414, 414], [u, 0, 170, 149]);
+    if (!peopleSheet) continue;
+    stamp([x, 2, 414, 414], [u, 149, 170, 149], 1, false, peopleSheet);
+    stamp([x, 420, 414, 414], [u, 298, 170, 149], 1, false, peopleSheet);
+    stamp([x + 2, 842, 409, 405], cloth[i], 1, false, peopleSheet);
+  }
   stamp([7, 428, 402, 397], panels.strands, 0.67);
   stamp([426, 421, 395, 408], panels.quilt, 0.89);
   stamp([843, 425, 403, 402], panels.fabric, 0.83);
@@ -780,11 +806,17 @@ function buildRig(key) {
     const wearer = /^(walk|bike)/.test(key) && outfits[Number(key.split('-')[1])];
     const textile = wearer && n >= 10 && [wearer[0], wearer[1], wearer[4]].includes(c);
     const portrait = wearer && c === wearer[2] && n === 40;
-    const woven = textile && rows.length >= 7;
+    const woven = textile && rows.length >= 6;
     if (woven) n += 2;
     const variant = wearer && outfits.indexOf(wearer);
-    const face = [0, 1, 2, 1, 0, 2, 0, 1, 1, 2][variant];
+    const face = peopleSheet
+      ? [0, 1, 2, 4, 7, 6, 3, 8, 5, 2][variant]
+      : [0, 1, 2, 1, 0, 2, 0, 1, 1, 2][variant];
+    const fabric = peopleSheet && textile
+      ? cloth[c === wearer[1] ? 1 : [3, 6, 7, 8].includes(variant) ? 2 : 0]
+      : panels.fabric;
     const sideSign = Math.sign(j.position.x || 1);
+    const ear = wearer && c === wearer[2] && n === 8 && Math.abs(origin[0]) > 0.07;
     const hair = wearer && c === wearer[3];
     const puffer =
       wearer && c === wearer[0] && [0, 2, 4, 9].includes(outfits.indexOf(wearer)) && rows.length > 7;
@@ -797,7 +829,7 @@ function buildRig(key) {
         ? panels.strands
         : puffer
           ? panels.quilt
-          : panels.fabric;
+          : fabric;
     const shape = (q) => Math.sign(q) * Math.pow(Math.abs(q), power);
     for (let i = 0; i < rows.length; i++) {
       const [y, w, d, z = 0, a = 1, x = 0] = rows[i];
@@ -810,7 +842,13 @@ function buildRig(key) {
               (u0 + 4 + (tw - 8) * height) / 2048,
               1 - (v0 + 4 + (th - 8) * Math.abs(((k / n + 0.75) % 1) - 0.5) * 2) / 1024,
             );
-          else uv.push((u0 + 4 + ((tw - 8) * k) / n) / 2048, 1 - (v0 + 4 + (th - 8) * (1 - height)) / 1024);
+          else {
+            // Mirror the front and back panels at each side seam. Bias the sleeve
+            // and trouser creases toward the inner elbow and the back of the knee.
+            const run = k / n, across = textile ? 1 - Math.abs(2 * run - 1) : run;
+            const offset = woven ? sin(pi * height) * 0.044 * sin(3 * angle + sideSign + 5 * height) : 0;
+            uv.push((u0 + 4 + (tw - 8) * across) / 2048, 1 - (v0 + 4 + (th - 8) * (1 - height + offset)) / 1024);
+          }
         }
         let px = x + w * shape(cos(angle));
         let pz = z + d * shape(sin(angle)),
@@ -822,27 +860,36 @@ function buildRig(key) {
             const bridge = Math.exp(-((px / 0.012) ** 2 + ((y + 0.011) / 0.022) ** 2));
             const tip = Math.exp(-((px / 0.015) ** 2 + ((y + 0.021) / 0.009) ** 2));
             const cheek = Math.exp(-(((Math.abs(px) - 0.041) / 0.017) ** 2 + ((y + 0.012) / 0.014) ** 2));
-            pz += 0.0023 * socket - 0.009 * bridge - 0.008 * tip - 0.0033 * cheek;
+            pz += 0.0015 * socket - 0.007 * bridge - 0.006 * tip - 0.0028 * cheek;
             tone *= 1 - 0.04 * socket + 0.08 * cheek;
           }
           // Register each face on the eye line, lip line and chin of this mesh.
           // Continue the cheeks into the ears, with a seam behind the head.
           if (actorSheet) {
-            const center = [211, 212, 219][face];
-            const eyes = [172, 178, 170][face];
-            const t = Math.min(1, Math.max(0, (-y - 0.032) / 0.055));
-            const lateral = Math.min(front ? Math.abs(px) * 1950 : 120, 116 - t * 42);
+            // Each synthetic portrait has a different crop. Piecewise vertical
+            // registration keeps eye sockets, philtrum and chin on the same mesh.
+            const [center, eyes, lips, jaw, ratio] = portraits[face];
+            const taper = Math.min(1, Math.max(0, (-y - 0.032) / 0.055));
+            const width = (face < 3 ? 115 : 148) - taper * 42;
+            const lateral = Math.min(front ? Math.abs(px) * ratio : width, width);
             const u = center + (k > n / 2 ? 1 : -1) * lateral;
-            const v = front ? Math.max(43, Math.min(377, eyes + (0.008 - y) * 2220)) : 228;
-            uv.push((1024 + face * 170 + u * (170 / 418)) / 2048, 1 - (v * (238 / 418)) / 1024);
-            tone *= 1.14;
+            const v = !front ? eyes + 50 : y >= 0.008 ? Math.max(11, eyes + (0.008 - y) * 2310)
+              : y > -0.048 ? eyes + (lips - eyes) * ((0.008 - y) / 0.056)
+              : lips + (jaw - lips) * ((-y - 0.048) / 0.041);
+            uv.push((1024 + (face % 3) * 170 + u * (170 / 418)) / 2048,
+              1 - (Math.floor(face / 3) * 149 + v * (149 / 418)) / 1024);
+            tone *= 1.21 - 0.13 * Math.abs(cos(angle)) - 0.14 * Math.max(0, y - 0.025) * 10;
           } else
             uv.push((1024 + 256 + 2600 * px) / 2048, 1 - (front ? Math.max(6, 179 - 2600 * y) : 8) / 1024);
-          px *= face === 0 ? 1.025 : face === 1 ? 0.94 : 0.965;
+          px *= portraits[face][5];
+        } else if (ear) {
+          const recess = Math.max(0, cos(angle) * Math.sign(origin[0])) * (i === 2 ? 1 : 0);
+          px -= Math.sign(origin[0]) * recess * 0.004;
+          tone *= 1 - recess * 0.37;
         } else if (hair) {
           tone *=
             (actorSheet ? 3.2 : 1) * (1 + 0.28 * cos(6 * angle + 7 * y) + 0.18 * sin(11 * angle + 5 * y));
-          const lock = 0.0012 * sin(7 * angle + 9 * y + variant);
+          const lock = 0.0016 * sin(7 * angle + 9 * y + variant);
           px += lock;
           pz += lock * cos(3 * angle);
         } else if (woven) {
@@ -852,7 +899,10 @@ function buildRig(key) {
             wave = sin(angle * 5 + t * 3 + cos(t * 17 + sideSign)) + cos(t * 27 + angle * 2 + variant),
             crease = Math.pow(0.5 + 0.5 * cos(t * 43 + 2.3 * sin(angle * 2 + variant)), 4),
             fold = puffer ? cos(t * 29.7 + 0.3 * sin(angle * 3)) : 0.61 * wave - 0.86 * crease;
-          tone *= (1 + v * (wave * 0.074 - crease * 0.177)) * (puffer ? 1 : 1.12);
+          // Small compression folds and deeper occlusion where arms touch the body.
+          const pinch = blend && n <= 14 ? Math.max(0, -sideSign * cos(angle)) : 0;
+          tone *= (1 + v * (wave * 0.105 - crease * 0.23)) * (puffer ? 1.22 : 1.36)
+            * (1 - 0.27 * pinch * pinch);
           px += v * fold * cos(angle) * 0.0032;
           pz += v * fold * sin(angle) * 0.0047;
         } else if (enamel) {
@@ -944,7 +994,7 @@ function buildRig(key) {
         const tone = g.userData.tint?.[i] ?? 1;
         colors.push(color.r * tone, color.g * tone, color.b * tone);
         if (g.userData.decal) uvs.push(g.attributes.uv.getX(i), g.attributes.uv.getY(i));
-        else uvs.push(0.942, 0.166); // white gutter, clear of the hair texture
+        else uvs.push(0.96875, 0.078125); // centre of the neutral 128 px square beside the wool
         const pair = g.userData.skin?.[i],
           second = pair?.[1] ?? 0;
         if (second >= 1) {
@@ -1209,16 +1259,16 @@ function bicycle(rig) {
 
 const outfits = [
   // jacket, trousers, skin, hair, pack, feature
-  [0x405661, 0x39434c, 0xe9be9e, 0x3d3431, 0xb9966e, 'cap'],
+  [0x526f7f, 0x39434c, 0xe9be9e, 0x3d3431, 0xb9966e, 'cap'],
   [0x6f484a, 0x708293, 0xeac5ac, 0x42312e, 0x704439, 'bun'],
   [0xc0c4bb, 0x3b414a, 0xd9a488, 0x332932, 0x374551, 'hood'],
   [0xb99b7a, 0x444445, 0xe7b693, 0x49332e, 0x5b3830, 'bob'],
-  [0x4d5744, 0x3d4249, 0xbb8660, 0x2d282a, 0x2f5666, 'cap'],
+  [0x616b55, 0x4b5057, 0xc89977, 0x978e87, 0x2f5666, 'cap'],
   [0x909b8b, 0x4b5158, 0xe7bd97, 0x3c332c, 0xe8ddc8, 'short'],
-  [0x29384b, 0x333e4d, 0xe0b49a, 0x2b2523, 0x493d32, 'short'],
-  [0x664c50, 0x3a4049, 0xf5c4a1, 0x573d36, 0x604335, 'bun'],
-  [0x2b383c, 0xaba093, 0xeeba96, 0x372827, 0x815844, 'bob'],
-  [0xdbb77c, 0x4b5465, 0xbf826a, 0x342e2b, 0x434850, 'hood'],
+  [0x29384b, 0x333e4d, 0xc09175, 0x2b2523, 0x493d32, 'short'],
+  [0x8f5653, 0x3a4049, 0xf5c4a1, 0x573d36, 0x604335, 'bun'],
+  [0x384651, 0xaba093, 0xd6ab92, 0x847973, 0x815844, 'bob'],
+  [0xc4824c, 0x4b5465, 0xe2ad91, 0x342e2b, 0x434850, 'hood'],
 ];
 
 function person(rig, variant, robot, ride) {
@@ -1532,13 +1582,16 @@ function person(rig, variant, robot, ride) {
       [
         [-0.089, 0.025, 0.025, -0.071, 0.69],
         [-0.081, 0.037, 0.043, -0.057, 0.85],
-        [-0.059, 0.056, 0.065, -0.039, 0.94],
+        [-0.066, 0.051, 0.06, -0.041, 0.95],
+        [-0.056, 0.057, 0.066, -0.04, 0.98],
+        [-0.051, 0.059, 0.07, -0.039],
         [-0.046, 0.062, 0.075, -0.034],
         [-0.037, 0.066, 0.079, -0.031, 0.95],
         [-0.026, 0.07, 0.088, -0.022, 0.95],
         [-0.017, 0.074, 0.092, -0.019, 0.99],
         [-0.009, 0.076, 0.094, -0.016],
-        [0.008, 0.077, 0.094, -0.013, 0.96],
+        [0, 0.077, 0.094, -0.015, 0.99],
+        [0.008, 0.077, 0.094, -0.014, 0.98],
         [0.016, 0.077, 0.093, -0.014, 0.98],
         [0.024, 0.078, 0.096, -0.014],
         [0.052, 0.081, 0.098, -0.01],
@@ -1596,9 +1649,12 @@ function person(rig, variant, robot, ride) {
         head,
         skin,
         [
-          [-0.032, 0.008, 0.01, 0, 0.68],
-          [-0.007, 0.013, 0.018],
-          [0.019, 0.006, 0.013],
+          [-0.034, 0.004, 0.006, 0, 0.69],
+          [-0.025, 0.009, 0.012, -0.002],
+          [-0.009, 0.012, 0.016, -0.001, 0.83],
+          [0.007, 0.012, 0.016, 0.002, 0.98],
+          [0.018, 0.008, 0.013, 0.005],
+          [0.021, 0.004, 0.008, 0.006],
         ],
         8,
         1,
@@ -1610,7 +1666,7 @@ function person(rig, variant, robot, ride) {
       // Asymmetric locks taper along the crown and the temples.
       for (const side of [-1, 1]) {
         const parted = cut === 'bob' || cut === 'bun';
-        const edge = side < 0 ? 0.047 : 0.033;
+        const edge = side < 0 ? 0.047 : 0.031;
         for (let i = 0; i < 4; i++) {
           const a = side * (0.018 + i * 0.012);
           const h = (parted ? 0.048 : 0.039) + 0.013 * sin(i * 3.49 + variant) - i * i * 0.0009;
@@ -1747,7 +1803,8 @@ function person(rig, variant, robot, ride) {
             [-0.109, 0.024, 0.052, -0.016, 0.94],
             [-0.013, 0.019, 0.056, -0.021, 0.87],
             [0.057, 0.021, 0.062],
-            [0.111, 0.018, 0.036],
+            [0.088, 0.015, 0.034, 0, 1, -s * 0.009],
+            [0.121, 0.006, 0.018, 0, 1, -s * 0.029],
           ],
           8,
           1,
@@ -1981,19 +2038,22 @@ function person(rig, variant, robot, ride) {
       ],
     );
   }
+  // Keep the stride distance in world metres even for taller and shorter rigs.
+  const size = robot || ride ? 1 : [1.031, 0.978, 1.044, 0.962, 0.983, 1.017, 1.061, 0.988, 0.932, 1.052][variant];
+  const frame = [1.05, 0.896, 0.983, 0.901, 1.078, 0.963, 1.035, 0.892, 0.946, 0.972][variant];
+  const veteran = !ride && !robot && (variant === 4 || variant === 8);
   let phase = variant * 0.381966,
     previousDistance = 0;
   return finish((t, speed, d, turn = 0) => {
-    if (!robot && !ride && variant) {
-      const size = 1 + sin(variant * 13.7) * 0.048;
-      base.scale.set(1 + 0.066 * cos(variant * 4.5), size, 1);
+    if (!robot && !ride) {
+      base.scale.set(frame, size, 0.68 + 0.32 * frame);
     }
     const effort = Math.min(1, Math.abs(speed) / 1.15);
     const still = (1 - effort) * sin(t * 2.74 + variant);
     // The half-stride sets both stance travel and cadence. People of
     // different builds walk out of phase even when moving at the same speed.
-    const stride = robot || ride ? 0.34 : 0.31 + 0.024 * cos(variant * 5.2);
-    phase += (d - previousDistance) / (4 * stride * Math.max(0.01, effort));
+    const stride = robot || ride ? 0.34 : 0.31 + 0.024 * cos(variant * 5.2) - (veteran ? 0.031 : 0);
+    phase += (d - previousDistance) / (4 * stride * base.scale.z * Math.max(0.01, effort));
     previousDistance = d;
     const brisk = T.MathUtils.clamp((Math.abs(speed) - 1.66) / 1.04, 0, 1);
     const a = tau * phase;
@@ -2021,11 +2081,15 @@ function person(rig, variant, robot, ride) {
     head.rotation.z = -0.7 * torso.rotation.z;
     if (!robot && !ride) {
       const glance = Math.pow(Math.max(0, sin(t * 0.87 + variant * 5.3)), 8);
-      const stoop = (hasPack ? 0.049 : phone ? 0.077 : 0.016) * (0.85 + 0.15 * effort);
+      const stoop = (hasPack ? 0.049 : phone ? 0.077 : veteran ? 0.059 : 0.016) * (0.85 + 0.15 * effort);
       torso.rotation.x -= stoop;
       const previousYaw = torso.rotation.y;
       torso.rotation.y = -0.082 * effort * cos(a - 0.19);
-      head.rotation.x += phone ? -0.28 + 0.18 * glance : stoop + 0.024 * sin(t * 1.78 + variant);
+      const checkPhone = T.MathUtils.smoothstep(sin(t * 0.81 + 0.89 * variant), -0.92, -0.18);
+      head.rotation.x += phone ? -0.32 * checkPhone + 0.12 * glance : stoop + 0.024 * sin(t * 1.78 + variant);
+      // Keep the gaze level during weight transfer, with infrequent side glances.
+      head.rotation.z += 0.016 * sin(1.21 * t + variant) - 0.024 * glance;
+      torso.rotation.z += 0.012 * effort * sin(a - 0.78) - (tote ? 0.022 : 0);
       head.rotation.y +=
         (phone ? -0.12 : 0.23 * glance * (variant % 2 ? 1 : -1)) + previousYaw - torso.rotation.y;
       head.rotation.y += 0.114 * sin(t * 0.754 + variant * 8.5) * sin(t * 0.72 + variant);
@@ -2057,15 +2121,16 @@ function person(rig, variant, robot, ride) {
         elbow.rotation.x = 0.238 + 0.143 * effort - 0.113 * effort * s * cos(a) + 0.651 * brisk;
         hand.rotation.z = -0.054 * s;
         if (!robot) {
-          arm.rotation.x *= 0.67 + 0.12 * cos(variant * 8);
+          arm.rotation.x *= 0.64 + 0.11 * cos(variant * 8) - (veteran ? 0.12 : 0);
           arm.rotation.x += 0.08 * (hasPack ? 1 : 0.35);
           arm.rotation.y = -s * (0.14 + 0.06 * sin(a - 0.23));
-          arm.rotation.z += s * (0.017 * effort * sin(a - 0.08));
+          arm.rotation.z += s * (0.017 * effort * sin(a - 0.08) - 0.019);
+          hand.rotation.y = s * (0.065 + 0.09 * effort * cos(a - 0.32));
           elbow.rotation.x += 0.031 * sin(t * 1.8 + variant) - 0.055;
           hand.rotation.x = 0.061 * sin(a - 0.28) * effort - 0.063;
           if (tote && s === 1) {
             arm.rotation.x *= 0.35;
-            arm.rotation.z = 0.263;
+            arm.rotation.z = 0.186 + 0.018 * sin(a - 0.11);
           } else if (phone && s === -1) {
             arm.rotation.x = 0.378 + 0.017 * cos(a);
             arm.rotation.z = -0.078;
@@ -2083,9 +2148,15 @@ function person(rig, variant, robot, ride) {
         u = (step - Math.floor(step)) * 2;
       const swing = Math.max(0, u - 1),
         lift = sin(pi * swing);
+      // Roll through heel strike and toe-off about the actual sole, lifting
+      // the ankle by the contact arc rather than tipping the shoe into asphalt.
+      const roll = robot || ride ? 0 : effort * (u < 1
+        ? 0.127 * (1 - T.MathUtils.smoothstep(u, 0, 0.17)) - 0.19 * T.MathUtils.smoothstep(u, 0.79, 1)
+        : -0.19 + 0.317 * T.MathUtils.smoothstep(swing, 0.19, 0.9));
+      const contact = 0.091 * cos(roll) + (roll > 0 ? 0.082 : -0.188) * sin(roll);
       const y = ride
         ? 0.404 + s * 0.155 * cos(pedalAngle)
-        : 0.091 + effort * lift * ((robot ? 0.112 : 0.083) + 0.071 * brisk + 0.026 * cos(pi * swing));
+        : contact + effort * lift * ((robot ? 0.112 : 0.058) + 0.071 * brisk + 0.026 * cos(pi * swing));
       const z = ride
         ? 0.093 + s * 0.155 * sin(pedalAngle)
         : stride * effort * (u < 1 ? 2 * u - 1 : cos(pi * swing));
@@ -2103,7 +2174,7 @@ function person(rig, variant, robot, ride) {
         0.399,
       );
       if (!ride) {
-        foot.rotation.x += effort * lift * (-0.17 - 0.34 * cos(pi * swing));
+        foot.rotation.x += roll + effort * lift * (robot ? -0.17 - 0.34 * cos(pi * swing) : -0.071 - 0.145 * cos(pi * swing));
         if (!robot) foot.rotation.y = -s * (0.055 + 0.038 * sin(variant)) * (1 - 0.47 * lift);
       }
     }

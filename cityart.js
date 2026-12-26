@@ -1308,15 +1308,22 @@ function furniture(scene, height) {
     const y = height(x, z),
       offset = r() * TAU,
       type = floor(r() * 4);
-    const tone = [0xa89b87, 0x847464, 0x9d9180, 0x8d8073][type];
+    // Deterministic silhouettes, not a survey of the trees. The plaza alternates
+    // amber ginkgo and green crowns. Street plantings mix upright and tiered
+    // forms while sharing the same leaf cards, draw buckets and instance count.
     const avenue = x < -9 && Math.abs(z) < 274 && x > -41;
     const ginkgo = avenue && (type === 3 || type === 2);
-    const tint = ginkgo ? 0xffecb9 : [0xf1f3df, 0xc4edcd, 0xe2f1c0, 0xfce2ac][type];
-    const tall = type === 3 || type === 1;
-    const spread = s * (avenue ? 1.37 : 1.12) * (tall ? 0.91 : 1.08) * (0.88 + r() * 0.32);
-    const h = s * (tall ? 1.27 : 1.09) * (avenue ? 1.21 : 1);
-    const radius = s * (0.283 + r() * 0.131);
-    const shoulder = y + (2.31 + r() * 0.69) * s;
+    const vase = !ginkgo && type === 1; // ascending zelkova boughs
+    const tiered = !ginkgo && type === 2; // layered maple-like silhouette
+    const broad = !ginkgo && type === 0; // pollarded plane
+    const tone = ginkgo ? 0xb9ab98 : [0xcec6ad, 0x9f9084, 0xa49684, 0x938678][type];
+    const tint = ginkgo ? (type === 3 ? 0xffefc8 : 0xf3ffd9)
+      : [0xe4f2d7, 0xbbe2d0, 0xffd69c, 0xc2dfb6][type];
+    const aspect = ginkgo ? 0.79 : vase ? 1.11 : tiered ? 1.02 : broad ? 0.99 : 0.85;
+    const spread = s * (avenue ? 1.34 : 1.09) * aspect * (0.86 + r() * 0.34);
+    const h = s * (ginkgo ? 1.49 : vase ? 1.29 : tiered ? 0.96 : broad ? 1.08 : 1.37) * (avenue ? 1.1 : 1);
+    const radius = s * (0.27 + r() * 0.125) * (broad ? 1.16 : tiered ? 0.82 : 1);
+    const shoulder = y + (2.41 + r() * 0.65) * s;
     const tx = x + s * cos(offset) * 0.17,
       tz = z + s * sin(offset) * 0.17;
     const dx = rndShift(r, 0.86 * s),
@@ -1356,18 +1363,20 @@ function furniture(scene, height) {
     for (let i = 0; i < n; i++) {
       const level = (i + 0.5 * r()) / n,
         a = offset + i * 2.4 + rndShift(r, 0.53);
-      const reach = spread * (1.63 + 0.94 * r()) * (1 - 0.44 * level);
+      const taper = ginkgo ? 1.13 - 0.81 * level : vase ? 0.89 + 0.26 * sin(level * PI)
+        : tiered ? 1.12 - 0.49 * level : 1 - 0.42 * level;
+      const reach = spread * (1.59 + 0.91 * r()) * taper;
       const q = max(0, level - 0.15),
         x0 = tx + dx * q,
         z0 = tz + dz * q,
         y0 = shoulder + 1.82 * h * (level - 0.15);
       const ax = x0 + cos(a) * reach * 0.4,
         az = z0 + sin(a) * reach * 0.4;
-      const ay = y0 + h * (0.32 + 0.72 * r());
+      const ay = y0 + h * ((vase ? 0.7 : 0.34) + 0.61 * r());
       const angle = a + rndShift(r, 0.96);
       const bx = ax + cos(angle) * reach * 0.6,
         bz = az + sin(angle) * reach * 0.6;
-      const by = ay + h * (0.41 + r() * 0.81);
+      const by = ay + h * ((vase ? 0.89 - 0.59 * level : tiered ? 0.31 : 0.46) + r() * 0.72);
       const girth = radius * (0.31 + r() * 0.24) * (1 - 0.31 * level);
       stem(x0, y0, z0, ax, ay, az, girth, tone);
       const side = (r() < 0.5 ? 1 : -1) * spread * 0.75;
@@ -1378,21 +1387,21 @@ function furniture(scene, height) {
         stem(ax, ay - 0.018, az, bx, by, bz, girth * 0.69, tone);
         stem(ax, ay, az, cx, cy, cz, girth * 0.47, tone);
       }
-      const diameter = (2.11 + r() * 1.03) * spread;
+      const diameter = (1.94 + r() * 1.14) * spread * (ginkgo ? 1.17 - 0.44 * level : 1);
       const warm = cos(a - 0.59) > 0;
-      const shade = warm ? tint : type === 1 ? 0xc7dfdf : 0xdde4d6;
+      const shade = warm ? tint : ginkgo ? 0xe2d8c4 : vase ? 0xadc6ca : 0xcbd6c5;
       for (let j = 0; j < (near ? 3 : 2); j++) {
         const yaw = a + j * 1.23 + 0.37 * r();
-        const tilt = j === 1 ? -0.98 : -0.28 + rndShift(r, 0.38);
+        const tilt = j === 1 ? -1.04 : (tiered ? -0.5 : -0.28) + rndShift(r, 0.38);
         const lateral = j === 2;
         item(
           near ? spray : board,
-          leaves[ginkgo ? 4 : lateral ? 2 : 0],
+          leaves[ginkgo ? 4 : (lateral || (vase && j === 1) || (tiered && j === 0)) ? 2 : 0],
           (lateral ? cx : bx) + rndShift(r, 0.36 * s),
           (lateral ? cy : by) + (j === 0 ? 0.71 : 0.36) * s,
           (lateral ? cz : bz) + rndShift(r, 0.36 * s),
           diameter,
-          diameter * (0.79 + 0.22 * r()),
+          diameter * ((tiered ? 0.54 : vase ? 0.64 : ginkgo ? 0.91 : 0.76) + 0.22 * r()),
           1,
           shade,
           yaw,
@@ -1404,15 +1413,15 @@ function furniture(scene, height) {
     for (let i = 0; i < (near ? 9 : 5); i++) {
       const a = offset + i * 2.39,
         high = i % 3 === 0;
-      const rad = spread * (high ? 0.56 : 1.05);
+      const rad = spread * (high ? (ginkgo ? 0.26 : vase ? 0.98 : 0.58) : 1.04);
       item(
         near ? spray : board,
         leaves[ginkgo ? 4 : i % 4 === 0 ? 2 : 0],
         tx + dx + rad * sin(a),
-        top + h * ((high ? 1.68 : 0.56) + r() * 0.58),
+        top + h * ((high ? (vase ? 1.27 : 1.62) : 0.58) + r() * 0.68),
         tz + dz + rad * cos(a),
-        spread * (3.7 + r() * 0.57),
-        h * (2.74 + r() * 0.64),
+        spread * ((ginkgo && high ? 2.37 : 3.49) + r() * 0.68),
+        h * ((tiered ? 1.91 : vase ? 2.14 : 2.62) + r() * 0.74),
         1,
         tint,
         a,
@@ -1891,6 +1900,23 @@ function architecture(scene, l, height, art, photo) {
                     stone,
                   );
                 }
+                // Double-leaf lobby doors with sidelights, satin steel
+                // threshold, a recessed lightbox and a projecting soffit.
+                const trim = (offset, v, depth, width, height, extent, colour) =>
+                  box(X + oz*offset + ox*depth,bottom+v,Z-ox*offset+oz*depth,
+                      width,height,extent,colour,yaw,metal);
+                const entry = min(1.98, w*.51), clearH = min(2.51, ht-.88);
+                trim(0, .066, .277, w-.41, .09, .57, 0x98938a);
+                trim(0, clearH, .21, w-.39, .111, .183, 0x242a30);
+                trim(0, clearH*.5, .19, .058, clearH, .112, 0x1e252b);
+                for (const sign of [-1,1]) {
+                  trim(sign*entry*.5, clearH*.5, .173, .105, clearH, .213, 0x212c31);
+                  trim(sign*.121, 1.13, .322, .038, .698, .053, 0xc0bcb0);
+                  trim(sign*entry*.253,.197,.221,entry*.442,.14,.056,0x605f5a);
+                }
+                trim(0,ht-.793,.713,w+.24,.126,1.416,0x363534);
+                trim(0,ht-.801,1.419,w+.24,.062,.05,0x918872);
+                trim(0,ht-.867,.901,w*.71,.029,.083,0xffe3ac);
                 box(X + ox * 0.41, lobby - 0.43, Z + oz * 0.41, w, 0.79, 0.56, 0x263337, yaw);
                 continue;
               }

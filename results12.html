@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>ROAM · 주행 분석실</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#08131b" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --line: #243843;
+        --muted: #9db3bf;
+        --mint: #66efd1;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #08131b;
+        color: #f0f7fa;
+        font:
+          15px/1.55 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+      }
+      main,
+      header {
+        max-width: 1210px;
+        margin: auto;
+        padding: 0 4vw;
+      }
+      header,
+      nav,
+      .row,
+      .bar,
+      .heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        height: 74px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        font-size: 23px;
+        font-weight: 900;
+        letter-spacing: -0.06em;
+        color: white;
+      }
+      .brand svg {
+        width: 32px;
+        color: var(--mint);
+      }
+      b {
+        color: var(--mint);
+      }
+      small,
+      label,
+      p,
+      .keys {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      a {
+        color: var(--mint);
+        text-decoration: none;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(30px, 4vw, 44px);
+        line-height: 1.3;
+        letter-spacing: -0.058em;
+      }
+      h2 {
+        font-size: 21px;
+        letter-spacing: -0.045em;
+      }
+      h3 {
+        font-size: 15px;
+      }
+      .heading {
+        margin: 32px 0 18px;
+      }
+      .heading p {
+        margin-top: 7px;
+        font-size: 14px;
+      }
+      main {
+        padding-bottom: 50px;
+      }
+      section {
+        border: 1px solid var(--line);
+        background: #0e1e29;
+        border-radius: 17px;
+        padding: 20px;
+      }
+      select,
+      button,
+      .open {
+        font: 600 14px/1.35 system-ui;
+        cursor: pointer;
+        color: #eaf5f6;
+        padding: 9px 13px;
+        background: #172f3f;
+        border: 1px solid #2e4857;
+        border-radius: 9px;
+      }
+      select:hover,
+      button:hover,
+      .open:hover {
+        border-color: var(--mint);
+      }
+      .open,
+      #play {
+        color: #0e2b2d;
+        background: var(--mint);
+      }
+      .fields {
+        display: grid;
+        grid-template-columns: 1fr 1.28fr 0.95fr 1.29fr;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      label select {
+        display: block;
+        margin-top: 5px;
+        width: 100%;
+        min-width: 0;
+      }
+      label {
+        min-width: 0;
+        color: var(--muted);
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 20px;
+      }
+      figure {
+        margin: 0;
+        min-width: 0;
+      }
+      canvas {
+        width: 100%;
+        display: block;
+        border-radius: 9px;
+      }
+      #map {
+        border: 1px solid #24434f;
+      }
+      .keys {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        font-size: 12px;
+        flex-wrap: wrap;
+        margin: 9px 0 12px;
+      }
+      .keys i {
+        font-style: normal;
+        color: #ffb87c;
+      }
+      .keys span {
+        margin-left: auto;
+      }
+      #time {
+        flex: 1;
+        min-width: 50px;
+        accent-color: var(--mint);
+        cursor: pointer;
+      }
+      #play {
+        min-width: 76px;
+      }
+      .clock {
+        font:
+          13px ui-monospace,
+          monospace;
+      }
+      .images,
+      .readings {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin: 10px 0;
+      }
+      .images canvas {
+        image-rendering: pixelated;
+        margin-top: 6px;
+      }
+      .readings div {
+        background: #0a1822;
+        border-radius: 9px;
+        padding: 9px 13px;
+      }
+      .readings strong {
+        font-weight: 550;
+        display: block;
+        font-size: 19px;
+      }
+      #notice {
+        font-size: 13px;
+        color: #c3d7e1;
+        margin: 9px 0;
+      }
+      #final {
+        font-weight: 700;
+        color: var(--mint);
+      }
+      section + section {
+        margin-top: 26px;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        text-align: right;
+        white-space: nowrap;
+        border-collapse: collapse;
+        margin: 11px 0;
+      }
+      td,
+      th {
+        border-bottom: 1px solid var(--line);
+        padding: 13px 7px;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      th {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      td button {
+        background: none;
+        border: 0;
+        padding: 0;
+        text-align: left;
+      }
+      tr.active {
+        background: #153236;
+      }
+      tr.active td button {
+        color: var(--mint);
+      }
+      .track {
+        display: inline-block;
+        width: 82px;
+        margin-right: 10px;
+        height: 5px;
+        background: #2a424e;
+        vertical-align: middle;
+      }
+      .track i {
+        display: block;
+        background: var(--mint);
+        height: 100%;
+      }
+      .bottom {
+        margin: 24px auto;
+        line-height: 1.85;
+      }
+      .bottom p {
+        margin-top: 8px;
+      }
+      .bad {
+        color: #ffbb8c !important;
+      }
+      @media (max-width: 815px) {
+        .workspace {
+          grid-template-columns: 1fr;
+          gap: 19px;
+        }
+        header {
+          height: 62px;
+          font-size: 13px;
+        }
+        .fields {
+          grid-template-columns: 1fr 1.15fr;
+        }
+        .readings {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .readings div {
+          padding: 6px 9px;
+        }
+        .readings strong {
+          font-size: 16px;
+        }
+        .heading {
+          margin: 22px 0 14px;
+        }
+        .open {
+          padding: 8px 11px;
+        }
+        section {
+          padding: 14px;
+        }
+        .keys {
+          gap: 8px;
+        }
+        .bar {
+          gap: 7px;
+        }
+        nav {
+          gap: 6px;
+        }
+        button,
+        select {
+          font-size: 13px;
+          padding: 8px;
+        }
+        .images {
+          max-width: 460px;
+        }
+      }
+      @media (max-width: 520px) {
+        .readings {
+          grid-template-columns: 1fr 1fr;
+        }
+        #play {
+          min-width: 55px;
+        }
+        .keys span {
+          margin-left: 0;
+        }
+        #coords {
+          display: none;
+        }
+        select {
+          max-width: 100%;
+        }
+        header .version {
+          display: none;
+        }
+        .brand {
+          font-size: 20px;
+        }
+        .clock {
+          font-size: 11px;
+        }
+        .fields {
+          gap: 8px;
+        }
+        .heading p {
+          font-size: 13px;
+        }
+        .bar {
+          flex-wrap: nowrap;
+        }
+        input[type='range'] {
+          width: 65px;
+        }
+        .keys {
+          font-size: 11px;
+        }
+        td {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 38 32">
+          <path d="M2 27 14 5H33L28 14H19L12 27ZM18 25 22 18H29L35 27H20Z" fill="currentColor" />
+        </svg>
+        ROAM
+      </div>
+      <small class="version">ANTBOT &nbsp; / &nbsp; EXPERIMENT 1.2</small
+      ><a href="./index.html">자유 주행으로 이동 ↗</a>
+    </header>
+    <main>
+      <div class="heading">
+        <div>
+          <h1>주행 분석실</h1>
+          <p>4개 지역 · 5개 상황 · 5개 정책으로 같은 출발 조건을 반복한 10,000회 시험</p>
+        </div>
+        <a class="open" id="replay">3D로 재생 ↗</a>
+      </div>
+      <section>
+        <div class="fields">
+          <label>지역<select id="area"></select></label><label>상황<select id="course"></select></label
+          ><label>시드<select id="seed"></select></label><label>정책<select id="policy"></select></label>
+        </div>
+        <div class="workspace">
+          <figure>
+            <canvas width="1008" height="516" id="map" aria-label="주행 궤적과 보행자 위치"></canvas>
+            <div class="keys">
+              <b>● AntBot</b><i>● 횡단 보행자</i>● 주변 보행자 <span>격자 1 m · LiDAR 120방향</span>
+            </div>
+            <div class="bar">
+              <button id="play">재생</button
+              ><input type="range" min="0" value="0" id="time" aria-label="재생 위치" /><span
+                id="clock"
+                class="clock"
+              ></span
+              ><select aria-label="속도" id="speed">
+                <option value=".5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+              </select>
+            </div>
+          </figure>
+          <aside>
+            <div class="row">
+              <h3>전방 센서</h3>
+              <small>48 × 24 &nbsp; / &nbsp; 5 Hz</small>
+            </div>
+            <div class="images">
+              <small>RGB<canvas id="rgb" width="48" height="24"></canvas></small
+              ><small>깊이 · 밝을수록 가까움<canvas id="depth" width="48" height="24"></canvas></small>
+            </div>
+            <div class="readings" id="stats"></div>
+            <p id="note"></p>
+          </aside>
+        </div>
+        <div class="row" style="margin-top: 14px">
+          <span id="final"></span>
+          <nav>
+            <button id="hit">접촉 사례</button><button id="miss">시간 초과 사례</button
+            ><button id="pair">RL과 결과가 다른 사례</button>
+          </nav>
+        </div>
+        <div id="same" class="keys"></div>
+        <div id="notice">지도를 불러오고 있습니다.</div>
+        <small id="coords"></small>
+      </section>
+      <section>
+        <div class="row">
+          <h2>정책별 결과</h2>
+          <nav>
+            <select aria-label="비교 범위" id="scope">
+              <option value="all">전체 10,000회</option>
+              <option value="held">전이 평가 7,500회</option>
+              <option value="city">선택 지역 2,500회</option>
+              <option value="case">선택 지역과 상황 500회</option></select
+            ><button id="export">CSV 저장</button>
+          </nav>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>정책</th>
+                <th>도착률</th>
+                <th>도착</th>
+                <th>접촉</th>
+                <th>초과</th>
+                <th>시간 (s)</th>
+                <th>최소 간격 (m)</th>
+                <th>급제동 (회)</th>
+                <th>에너지 (Wh)</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p>
+          정책명을 누르면 같은 시드로 다시 주행합니다. 시간부터 에너지까지는 각 정책의 도착 사례 평균입니다.
+          급제동은 0.2초 평균 가속도가 −1.65 m/s² 미만으로 떨어진 횟수입니다. 에너지는 모델 추정값입니다.
+        </p>
+      </section>
+      <div class="bottom">
+        <h3>결과를 읽는 방법</h3>
+        <p>
+          Fusion은 광화문에서 학습한 RGB·깊이·LiDAR 감속 모델을 ROAM-RL에 추가합니다. 강남·홍대·여의도에서
+          가중치를 고정했습니다. 전체 도착률 차이는 +0.35%p이고, 동일 조건을 짝지어 계산한 근사 95%
+          신뢰구간은 −0.46~+1.16%p입니다.
+        </p>
+        <p>
+          시험은 각 지역의 16 m 구간에 정해진 동선을 따르는 보행자를 배치합니다. 60 Hz 평면 동역학과 원형
+          충돌 판정을 사용합니다. 접촉하면 즉시 종료하며 제한 시간은 35초입니다. 3D 화면은 궤적을
+          시각화합니다. 자유 주행의 Rapier 접촉과 고해상도 카메라, 실물 로봇에서는 결과가 달라질 수
+          있습니다.
+        </p>
+        <p>
+          <a href="./results11.html">v1.1 실험 기록 ↗</a>　<a
+            href="https://github.com/szara7678/roam/blob/main/reports/v12.md"
+            >실험 방법과 원자료 ↗</a
+          >　© OpenStreetMap contributors · Copernicus DEM
+        </p>
+      </div>
+    </main>
+    <script id="csv" type="text/plain">
+      /*CSV*/
+    </script>
+    <script>
+      /*APP*/
+    </script>
+  </body>
+</html>
