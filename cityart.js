@@ -139,9 +139,13 @@ function glazing(material, photo) {
       if(seGlass>.002){
         vec3 E=normalize(sePosition-cameraPosition);
         vec3 N=inverseTransformDirection(normal,viewMatrix);
-        vec2 pane=floor(vec2(dot(sePosition.xz,vec2(.727,.785))*.56,sePosition.y*.28));
+        vec2 paneUV=vMapUv*vec2(${WIDTH_IN_BAYS}.0,${HEIGHT_IN_FLOORS}.0);
+        vec2 pane=floor(paneUV);
+        vec2 warp=fract(paneUV)-0.5;
         float seed=seHash(pane);
-        N=normalize(N+vec3((seed-.5)*.014,(seHash(pane+9.)-.5)*.018,0.));
+        vec3 lateral=vec3(-N.z,0.,N.x);
+        N=normalize(N+lateral*((seed-.5)*.018+warp.x*.013)+
+          vec3(0.,(seHash(pane+9.)-.5)*.02+warp.y*.018,0.));
         vec3 R=reflect(E,N),lightDir=normalize(vec3(.555,.752,.37));
         vec3 reflection=seSky(R,lightDir);
         float clouds=seNoise(R.xz*4.4/(max(R.y,0.)+.12));
@@ -153,10 +157,13 @@ function glazing(material, photo) {
         float height=.046+.413*pow(tower,1.84);
         float mask=smoothstep(height-.009,height+.004,v);
         vec2 bay=fract(vec2(u*11.,v*54.));
-        float lines=step(.13,bay.x)*step(.22,bay.y);
-        vec3 reflectedCity=vec3(.056,.106,.156)+tower*.105+lines*.071;
+        float lines=smoothstep(.09,.17,bay.x)*smoothstep(.17,.23,bay.y);
+        float blade=seHash(floor(vec2(u*11.,v*54.)));
+        vec3 reflectedCity=vec3(.049,.075,.089)+tower*.15-lines*(.035+blade*.038);
+        reflectedCity+=vec3(.094,.084,.059)*lines*step(.947,blade);
+        reflectedCity*=.71+.29*smoothstep(-.12,.16,v);
         reflection=mix(reflectedCity,reflection,mask);
-        float F=.229+.46*pow(1.-clamp(abs(dot(N,E)),0.,1.),4.);
+        float F=.26+.52*pow(1.-clamp(abs(dot(N,E)),0.,1.),4.);
         float glint=pow(max(0.,dot(R,lightDir)),230.);
         outgoingLight=mix(outgoingLight,reflection*vec3(.65,.825,.93),F*seGlass);
         outgoingLight+=seGlass*glint*vec3(1.,.953,.84)*.75;
@@ -165,7 +172,7 @@ function glazing(material, photo) {
     `,
       );
   };
-  material.customProgramCacheKey = () => 'seoul-curtain-v2' + (photo ? '-pano' : '');
+  material.customProgramCacheKey = () => 'seoul-curtain-v3' + (photo ? '-pano' : '');
   return material;
 }
 
@@ -253,13 +260,110 @@ const fronts = [
   ['#e0dfdc', '#213944', '#83a7b5', 1, 66, 27, 1.62, 0xe3e1d9], // continuous ribbon window
 ];
 
+// A reflection stretches over several floors, as it does on a real curtain
+// wall. The software renderer can use this static layer without a second pass.
+// A small raster blurs fine detail on the opposite side of the street.
+const WIDTH_IN_BAYS = 10,
+  HEIGHT_IN_FLOORS = 8;
+const reflectionPlates = [];
+function reflectedStreet(w, h, style, shop = false) {
+  const r = rng(0x94744 + style * 713);
+  const scale = shop ? 1 : 0.25;
+  let plate = reflectionPlates[+shop];
+  if (!plate) {
+    reflectionPlates[+shop] = plate = document.createElement('canvas');
+    plate.width = w * scale;
+    plate.height = h * scale;
+  }
+  const c = plate.getContext('2d');
+  c.setTransform(scale, 0, 0, scale, 0, 0);
+  const horizon = shop ? h * 0.68 : h;
+  const sky = c.createLinearGradient(0, 0, 0, horizon);
+  sky.addColorStop(0, '#82a7c1');
+  sky.addColorStop(0.39, '#aec7cf');
+  sky.addColorStop(0.72, '#d6e6ee');
+  sky.addColorStop(1, '#e6ece9');
+  c.fillStyle = sky;
+  c.fillRect(0, 0, w, horizon);
+  for (let i = 0; i < 42; i++) {
+    const x = w * r(),
+      y = r() * h * 0.52,
+      radius = 60 + r() * 88;
+    const cloud = c.createRadialGradient(x, y, 0, x, y, radius);
+    cloud.addColorStop(0, '#fffefd48');
+    cloud.addColorStop(1, '#ffffff00');
+    c.fillStyle = cloud;
+    c.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+  c.fillStyle = '#97a1a1';
+  c.fillRect(0, horizon, w, h - horizon);
+  c.fillStyle = '#36494e';
+  c.fillRect(0, horizon + 3, w, h * 0.08);
+  c.fillStyle = '#e9e8de';
+  c.fillRect(0, horizon + 13, w, 2);
+  for (let j = 0; j < 2; j++) {
+    let x = 0;
+    while (x < w) {
+      const span = min(w - x, (shop ? 30 : 96) * (1 + 1.95 * r()));
+      const ht = h * (shop ? 0.12 + r() * 0.47 : j ? 0.06 + r() * 0.48 : 0.28 + r() * 0.425);
+      const y = horizon - ht,
+        bay = shop ? 4 : 10 + 4 * r(),
+        angle = (r() - 0.51) * 0.23;
+      const tint = ['#576d78', '#96abaf', '#b1b9b6', '#b7b1a6', '#658391'][floor(5 * r())];
+      c.save();
+      c.translate(x, y);
+      c.transform(1, angle, 0, 1, 0, 0);
+      const width = span * (0.75 + r() * 0.23);
+      const returnWidth = width * (0.1 + r() * 0.24);
+      c.fillStyle = j ? tint : '#96a9b2';
+      c.fillRect(0, 0, width, ht + 8);
+      c.fillRect(0.24 * width, -ht * 0.036, width * 0.57, ht * 0.042);
+      if (r() > 0.32) c.fillRect(width * 0.47, -ht * 0.11, 1.4, ht * 0.1);
+      const pitch = bay * (1.5 + r() * 0.56);
+      for (let i = 0; i < width - bay + 1; i += bay) {
+        for (let k = 4; k < ht; k += pitch) {
+          c.fillStyle = r() < 0.067 ? '#fff2bd70' : r() < 0.32 ? '#293b4e66' : '#1d364891';
+          c.fillRect(i + 0.6, k, bay - 1.4, pitch * 0.67);
+        }
+      }
+      c.fillStyle = '#18314477';
+      c.fillRect(0, 0, returnWidth, ht + 8);
+      c.fillStyle = '#e7e6dc87';
+      c.fillRect(returnWidth, 0, 1.6, ht);
+      if (!j) {
+        c.fillStyle = '#b0bec84f';
+        c.fillRect(0, 0, width, ht);
+      }
+      c.restore();
+      x += span;
+    }
+  }
+  for (let i = 0; i < (shop ? 9 : 4); i++) {
+    const x = r() * w,
+      y = horizon - 24 - r() * 42;
+    c.fillStyle = '#19272e';
+    c.fillRect(x, y, 3, horizon - y + 10);
+    for (let j = 0; j < 48; j++) {
+      c.fillStyle = r() > 0.34 ? '#1c3230aa' : '#47603baf';
+      c.beginPath();
+      c.arc(x + 35 * (r() - 0.5), y + 27 * (r() - 0.5), 2 + r() * 9, 0, TAU);
+      c.fill();
+    }
+  }
+  return plate;
+}
+
 function wallTexture(style) {
   const r = rng(7981 + style * 111);
   return texture(
-    512,
-    640,
-    (c, w, h) => {
-      const [bg, low, high, jamb, win, head] = fronts[style];
+    WIDTH_IN_BAYS * 48,
+    HEIGHT_IN_FLOORS * 96,
+    (c, rasterW, rasterH) => {
+      // Keep the CPU texture pyramid close to the original memory budget.
+      const w = WIDTH_IN_BAYS * 64,
+        h = HEIGHT_IN_FLOORS * 128;
+      c.scale(0.75, 0.75);
+      const [bg, low, , jamb, win, head] = fronts[style];
       const fill = (color, ...a) => {
         c.fillStyle = color;
         c.fillRect(...a);
@@ -272,9 +376,10 @@ function wallTexture(style) {
       fill(bg, 0, 0, w, h);
       const curtain = [1, 2, 5, 6, 8].includes(style);
       if (style === 3) {
+        const ceilBricks = Math.ceil(h / 4.74);
         const tiles = ['#90513c', '#925b44', '#a96b51', '#985e48', '#b27056', '#7c4a39'];
-        for (let j = 0; j < 136; j++)
-          for (let i = -1; i < 32; i++) {
+        for (let j = 0; j < ceilBricks; j++)
+          for (let i = -1; i < w / 16; i++) {
             const x = i * 16 + (j % 2) * 8,
               y = j * 4.74;
             fill(tiles[floor(r() * tiles.length)], x, y, 15.38, 4.11);
@@ -283,11 +388,12 @@ function wallTexture(style) {
       }
       // Neighbouring panes share a skyline and cloud gradient. Subtle offsets and
       // blinds break up the reflection without making every pane a different sky.
-      const skyline = Array.from({ length: 14 }, () => [0.19 + r() * 0.41, r() > 0.5]);
-      for (let f = 0; f < 5; f++) {
+      const street = reflectedStreet(w, h, style);
+      const projection = street.width / w;
+      for (let f = 0; f < HEIGHT_IN_FLOORS; f++) {
         const y = 128 * f;
         if (style === 7)
-          for (let j = 0; j < 8; j++) {
+          for (let j = 0; j < WIDTH_IN_BAYS; j++) {
             const x = 64 * j;
             fill('#e5cbb4', x, y, 7, 128);
             fill('#57453569', x + 7, y, 3, 128);
@@ -303,9 +409,8 @@ function wallTexture(style) {
           fill('#10182369', 0, y, w, 2);
           fill('#ffffefa4', 0, y + 2, w, 1.5);
         }
-        const skyLevel = 0.27 + r() * 0.18;
         const interior = r() > 0.73;
-        for (let j = 0; j < 8; j++) {
+        for (let j = 0; j < WIDTH_IN_BAYS; j++) {
           const x = 64 * j,
             wx = x + jamb,
             wy = y + head,
@@ -331,33 +436,50 @@ function wallTexture(style) {
             ww + inset * 2,
             8,
           );
+          // The muted interior is behind the glass. Adjacent panels reflect
+          // one streetscape, with slight offsets for imperfect mounting.
+          const blind = r() < (style === 4 ? 0.63 : style === 1 ? 0.12 : 0.25);
+          const warm = interior || r() > 0.82;
           const glass = ramp(wx, wy, wx + r() * 6, wy + win, [
-            [0, low],
-            [skyLevel, high],
-            [0.6, high],
-            [1, low],
+            [0, warm ? '#73654b' : '#1c303d'],
+            [0.34, warm ? '#c6a576' : low],
+            [0.9, '#1b252d'],
+            [1, '#152329'],
           ]);
           fill(glass, wx, wy, ww, win);
-          fill('rgba(6,13,24,' + (0.02 + r() * 0.215) + ')', wx, wy, ww, win);
-          for (let k = 0; k < 3; k++) {
-            const [size, bright] = skyline[floor(((j * 3 + k) * 14) / 24)];
-            const ht = win * (size + r() * 0.048);
-            const sx = wx + (k * ww) / 3,
-              sy = wy + win - ht;
-            fill(bright ? '#10283966' : '#0a182a8a', sx, sy, ww / 3 + 0.25, ht);
-            for (let z = 3; z < ht; z += 5) fill('#d5ecf419', sx, sy + z, ww / 3 - 1, 1);
+          // Partitions, ceiling light strips, and desk silhouettes.
+          if (!blind && (warm || r() > 0.55)) {
+            const side = r() > 0.5 ? wx + 0.18 * ww : wx + 0.69 * ww;
+            fill('#1e2d354d', side, wy, 4, win);
+            fill('#121e29b5', wx, wy + win * 0.7, ww, 7);
+            fill('#16222e', wx + 0.13 * ww, wy + win * 0.55, ww * 0.33, win * 0.15);
+            fill(warm ? '#fff6ca' : '#eefaffb7', wx + 0.1 * ww, wy + win * 0.226, ww * 0.63, 2.7);
+            fill(warm ? '#ffe7abbf' : '#becbd186', wx + 0.29 * ww, wy + win * 0.309, ww * 0.43, 1.51);
           }
-          const blind = r() < (style === 4 ? 0.67 : style === 1 ? 0.12 : 0.28);
           if (blind) {
-            const ht = win * (0.13 + 0.79 * r());
-            fill(r() > 0.4 ? '#a8bbc2a1' : '#d2cfc79e', wx + 1, wy, ww - 2, ht);
+            const ht = win * (0.16 + 0.82 * r());
+            fill(r() > 0.4 ? '#a8bbc2c8' : '#d2cfc7bc', wx + 1, wy, ww - 2, ht);
             for (let k = 1; k < ht; k += 2.8) fill('#1d2f394b', wx + 1, wy + k, ww - 2, 0.76);
             fill('#1e262b81', wx + 1, wy + ht, ww - 2, 1.35);
-          } else if (interior || r() > 0.83) {
-            fill('#76613d48', wx + 1, wy + 1, ww - 2, win * 0.65);
-            fill('#ffefc5ba', wx + 0.1 * ww, wy + win * 0.244, ww * 0.68, 1.59);
-            fill('#ffefc579', wx + 0.29 * ww, wy + win * 0.345, ww * 0.45, 1.21);
           }
+          const deltaX = max(0, min(w - ww, wx + (r() - 0.5) * 11));
+          const deltaY = max(0, min(h - win, wy + (r() - 0.5) * 15));
+          c.globalAlpha =
+            (style === 1 ? 0.7 : style === 6 ? 0.55 : 0.47) +
+            0.17 * (r() - 0.5) -
+            (blind ? 0.12 : warm ? 0.135 : 0);
+          c.drawImage(street, deltaX * projection, deltaY * projection,
+            ww * projection, win * projection, wx, wy, ww, win);
+          c.globalAlpha = 1;
+          fill(style === 5 ? '#29516a36' : style === 1 ? '#1b76973c' : '#11344c41', wx, wy, ww, win);
+          const weathering = ramp(wx, 0, wx + ww, 0, [
+            [0, '#0c1b3483'],
+            [0.15, '#0c1b3421'],
+            [0.54, '#cce3ec00'],
+            [0.97, '#dce8ec2a'],
+            [1, '#11233471'],
+          ]);
+          fill(weathering, wx, wy, ww, win);
           fill(
             ramp(0, wy, 0, wy + win * 0.26, [
               [0, '#101620bf'],
@@ -396,7 +518,7 @@ function wallTexture(style) {
           }
         }
       }
-      patina(c, w, h, r, curtain ? 4 : 8, true);
+      patina(c, rasterW, rasterH, r, curtain ? 4 : 8, true);
     },
     true,
   );
@@ -464,74 +586,187 @@ const categories = [
   ['분식', 'SNACKS', '#c16c51', '#fff6db'],
 ];
 function shopTexture(index) {
-  const [ko, en, bg, fg] = categories[index],
+  const [, en, bg, fg] = categories[index],
     r = rng(index * 2311 + 89);
-  return texture(512, 220, (c, w, h) => {
+  return texture(640, 275, (c, w, h) => {
+    c.scale(1.25, 1.25);
     const fill = (color, ...args) => {
       c.fillStyle = color;
       c.fillRect(...args);
     };
-    fill('#2d3130', 0, 0, w, h);
-    const glass = c.createLinearGradient(0, 46, 60, h);
-    glass.addColorStop(0, '#17232c');
-    glass.addColorStop(0.5, '#586064');
-    glass.addColorStop(0.96, '#30383d');
-    fill(glass, 6, 54, 500, 159);
+    const glow = (x, y, radius, top) => {
+      const g = c.createRadialGradient(x, y, 0, x, y, radius);
+      g.addColorStop(0, top);
+      g.addColorStop(1, '#ffc37400');
+      fill(g, x - radius, y - radius, 2 * radius, 2 * radius);
+    };
+    const fade = (a, b, t, u) => {
+      const g = c.createLinearGradient(0, t, 0, u);
+      g.addColorStop(0, a);
+      g.addColorStop(1, b);
+      return g;
+    };
+    const ellipse = (x, y, a, b, paint) => {
+      c.beginPath();
+      c.ellipse(x, y, a, b, 0, 0, TAU);
+      c.fillStyle = paint;
+      c.fill();
+    };
+    const food = [0, 1, 4, 7].includes(index);
+    const colors = [
+      '#e5dcb3',
+      '#ce9162',
+      '#bf8750',
+      '#c65739',
+      '#4b7e77',
+      '#d69f60',
+      '#d2b055',
+      '#e8e1c9',
+      '#8e7254',
+      '#93b9bb',
+    ];
+    fill('#202327', 0, 0, 512, 220);
+    fill(fade('#161c1c', food ? '#7f583d' : '#6c7e80', 57, 166), 6, 56, 500, 152);
+    for (let i = 0; i < 10; i++) {
+      fill('#2f251faa', 8 + 51 * i, 86, 3, 90);
+      fill('#ffd9a74f', 11 + 51 * i, 86, 1, 88);
+    }
+    fill('#131b1c', 6, 82, 500, 5);
+    fill(fade('#845d43', '#21272a', 167, 208), 6, 167, 500, 41);
+    for (let i = 0; i < 21; i++) {
+      const a = 9 + i * 24.6;
+      c.beginPath();
+      c.moveTo(a, 167);
+      c.lineTo(a + (a - 256) * 0.38, 213);
+      c.lineWidth = 1;
+      c.strokeStyle = '#221f1b84';
+      c.stroke();
+    }
     for (let k = 0; k < 4; k++) {
-      const x = k * 126 + 6;
-      fill('#201b18aa', x, 63, 119, 12);
-      fill('#fff4b7', x + 26, 73, 62, 2.3);
-      if (k === 1) continue;
+      const x = k * 125 + 7;
       for (let j = 0; j < 3; j++) {
-        const y = 135 + j * 21;
-        fill('#1f1e1ccb', x + 6, y, 107, 6);
-        for (let i = 0; i < 13; i++) {
-          const hue = ['#dcb694', '#a8967a', '#b8785e', '#c39357', '#d8ceaa', '#a1aa9d'][floor(r() * 6)];
-          const size = 7 + r() * 11;
-          fill(hue, x + 10 + i * 7.6, y - size, 4.1 + r() * 2.9, size);
-        }
+        const lampX = x + 14 + 41 * j;
+        fill('#fff8cc', lampX, 83, 16, 2);
+        glow(lampX + 8, 86, 28, '#ffd8a7b0');
       }
-      const light = c.createRadialGradient(x + 47, 94, 1, x + 47, 94, 53);
-      light.addColorStop(0, '#ffde99a0');
-      light.addColorStop(1, '#ffcb6e00');
-      fill(light, x, 69, 104, 80);
-      fill('#16191d', x + 46, 54, 1, 37);
-      fill('#fff4ca', x + 39, 89, 16, 6);
+      if (k === 1) {
+        fill('#1d2a2d', x + 19, 95, 87, 69);
+        fill('#fae7b597', x + 22, 96, 79, 1.5);
+        fill('#baa189', x + 68, 143, 34, 20);
+        fill('#efd1a5', x + 66, 140, 36, 3);
+        continue;
+      }
+      if (index === 3) {
+        for (let j = 0; j < 5; j++) {
+          const px = x + 11 + 24 * j;
+          fill('#b87d52', px - 8, 162, 17, 24);
+          for (let i = 0; i < 18; i++) {
+            const sx = px + 15 * (r() - 0.5),
+              sy = 116 + r() * 45;
+            fill('#486444', sx, sy, 1, 163 - sy);
+            ellipse(sx, sy, 4, 5, r() > 0.5 ? '#da998d' : '#95ad6f');
+          }
+        }
+      } else if (food && index !== 1 && k === 0) {
+        for (let j = 0; j < 2; j++) {
+          const px = x + j * 56 + 6;
+          fill('#231f1b', px + 21, 149, 5, 41);
+          fill('#261d16', px + 3, 150, 43, 6);
+          fill('#bc8152', px + 3, 147, 43, 3);
+          fill('#e4dfca', px + 17, 139, 9, 8);
+          fill('#412b1f', px, 141, 3, 51);
+          fill('#34231b', px + 1, 163, 19, 4);
+          fill('#603e27', px + 16, 166, 3, 26);
+        }
+      } else {
+        for (let j = 0; j < 3; j++) {
+          const y = 133 + j * 20;
+          fill('#201d18', x + 3, y, 116, 6);
+          fill('#cc935f', x + 3, y, 116, 1.7);
+          fill('#fed098', x + 4, y + 4, 114, 1.2);
+          const count = index === 1 ? 6 : 16;
+          for (let i = 0; i < count; i++) {
+            const px = x + 5 + (110 * i) / count;
+            if (index === 1) {
+              glow(px + 9, y - 7, 20, '#ffdca4a5');
+              ellipse(px + 9, y - 4, 9, 5 + r() * 4, '#c27c34');
+              ellipse(px + 8, y - 6, 7, 3, '#e8ae68');
+              fill('#fbdf8d', px + 3, y - 8, 4, 1.8);
+            } else {
+              const size = 6 + r() * 11;
+              fill(colors[floor(r() * colors.length)], px, y - size, 5.6, size);
+              fill('#fff6deaa', px + 1, y - 5, 3.7, 2);
+            }
+          }
+        }
+        fill('#2d2a23', x + 4, 177, 114, 13);
+      }
+      if (food) {
+        fill('#241912', x + 54, 56, 1.1, 43);
+        ellipse(x + 55, 98, 13, 6, '#191816');
+        ellipse(x + 55, 101, 11, 2.5, '#fff9bf');
+        glow(x + 55, 107, 34, '#ffca7fa8');
+        glow(x + 55, 102, 15, '#fffbbc9f');
+      }
     }
-    fill('#253a46a5', 6, 55, 500, 156);
-    c.beginPath();
-    c.moveTo(31, 55);
-    c.lineTo(122, 55);
-    c.lineTo(40, 210);
-    c.lineTo(6, 210);
-    c.lineTo(6, 107);
-    c.closePath();
-    c.fillStyle = '#d1eaff23';
-    c.fill();
+    const city = reflectedStreet(512, 157, index, true);
+    c.globalAlpha = 0.31;
+    c.drawImage(city, 6, 55, 500, 157);
+    c.globalAlpha = 1;
+    fill(fade('#0719205f', '#c6e2e01d', 60, 211), 7, 55, 497, 155);
+    fill(fade('#09141bce', '#07162200', 55, 84), 5, 55, 503, 30);
+    // Shopfront transom, glazed double doors and paired metal handles.
     for (let i = 0; i <= 4; i++) {
-      fill('#1b2024', 5 + i * 125, 57, 5, 156);
-      fill('#a69a80', 5 + i * 125, 57, 1.37, 156);
+      fill('#182322', 5 + i * 125, 54, 5, 159);
+      fill('#a9987a', 5 + i * 125, 54, 1.1, 159);
     }
-    fill('#1b2024', 1, 96, 510, 3);
-    fill('#a69a80', 1, 95, 510, 1);
-    fill('#392f27', 8, 186, 119, 25);
-    fill('#392f27', 263, 186, 239, 25);
-    fill('#2a2d2f', 194, 95, 5, 117);
-    for (const x of [182, 208]) fill('#ded4bf', x, 143, 3, 29);
-    fill('#ded4bf', 255, 0, 3, 56);
-    fill(bg, 2, 2, 508, 51);
-    fill('#00000044', 3, 53, 506, 7);
-    fill('#fdfaed52', 2, 3, 508, 1);
+    fill('#142020', 1, 95, 510, 4);
+    fill('#aeac94', 1, 95, 510, 1);
+    fill('#2a2623', 8, 188, 119, 24);
+    fill('#2a2623', 262, 188, 240, 24);
+    fill('#182322', 192, 97, 5, 116);
+    for (const x of [182, 205]) {
+      fill('#191f1faa', x + 1, 144, 4, 28);
+      fill('#ded4bf', x, 143, 2.2, 28);
+    }
+    fill('#ffffff60', 135, 147, 119, 3);
+    c.fillStyle = '#f8ebce';
+    c.font = 'bold 7px sans-serif';
+    c.textAlign = 'center';
+    c.fillText('OPEN', 160, 127);
+    // Window notice and lettering are fictional, generic retail labels.
+    const px = index % 2 ? 450 : 23;
+    fill('#121c1c88', px + 1, 113, 36, 55);
+    fill(index % 2 ? '#e4be83' : '#e1dfd2', px, 111, 35, 54);
+    fill(bg, px, 111, 35, 9);
+    ellipse(px + 17, 135, 9, 8, index === 1 ? '#9e5c2c' : bg);
+    fill('#4a4642', px + 7, 150, 21, 2);
+    fill('#4a4642', px + 11, 155, 13, 1.5);
+    const board = index === 1 ? '#433024' : bg;
+    fill(board, 2, 1, 508, 52);
+    fill(fade('#0000008a', '#00000000', 1, 18), 2, 1, 508, 23);
+    fill('#00000055', 3, 52, 506, 5);
+    fill('#fdfaed86', 2, 49, 508, 1);
+    const title = ['원두커피', '오늘의 빵', '서점', '꽃집', '한식당', '문구', '식료품', '분식'][index];
     c.fillStyle = fg;
     c.textAlign = 'center';
-    c.font = 'bold 34px "Noto Sans CJK KR",sans-serif';
-    c.fillText(ko, 197, 40, 182);
-    c.font = 'bold 19px sans-serif';
-    c.fillText(en, 340, 36, 157);
-    fill(fg, 269, 13, 1.4, 28);
-    patina(c, w, h, r, 3.8);
+    c.font = 'bold 29px "Noto Sans CJK KR",sans-serif';
+    c.shadowColor = '#100f0ec0';
+    c.shadowBlur = 3;
+    c.shadowOffsetY = 2;
+    c.fillText(title, 201, 38, 180);
+    c.font = 'bold 16px sans-serif';
+    c.fillText(en.split('').join(' '), 345, 35, 120);
+    c.shadowColor = '#00000000';
+    if (index === 1) {
+      for (const dx of [-1, 0, 1]) ellipse(99 + dx * 6, 28 + abs(dx) * 3, 4, 9, fg);
+      fill(fg, 88, 34, 22, 1.3);
+    }
+    for (const x of [102, 253, 410]) glow(x, 4, 41, '#fff1cd35');
+    patina(c, w, h, r, 4.2);
   });
 }
+
 function crossingSign() {
   return texture(128, 128, (c) => {
     c.fillStyle = '#f5f5f2';
@@ -761,89 +996,111 @@ function crossingHead() {
   });
 }
 
-// Alpha-tested leafy branch clusters. Individual leaves are painted in depth order
-// with mottled sunlight and vein highlights rather than flat billboard silhouettes.
-function leafCard(shrub = false) {
-  const r = rng(shrub ? 763911 : 83913);
-  const t = texture(512, 512, (c, w, h) => {
-    const branch = (x, y, u, v, thick, col) => {
+// Forked sprays of leaves grow from the base of each card. Clumps have a
+// shared light value and a darker base so that the canopy reads at a distance.
+function leafCard(kind = 0) {
+  const shrub = kind === 1, grass = kind === 3, loose = kind === 2;
+  const r = rng(416692 + 1309 * kind);
+  const t = texture(512, 512, (c) => {
+    const palette = shrub
+      ? ['#172620','#1e3522','#2d4525','#425932','#5d7d41','#7a9451','#9eaf60','#b4c879','#dbe899']
+      : ['#132826','#1e382a','#314d30','#476436','#628342','#87a54e','#aec368','#c4d47c','#dde69b'];
+    if (grass) {
+      // Clumps of sedge. Taper and bend each blade toward the tuft perimeter.
+      for (let i = 0; i < 260; i++) {
+        const dx = (r() - 0.5) * 450, run = r() * 0.79 + 0.19,
+          x = 256 + dx * run, y = 460 - (1 - abs(dx / 406)) * (115 + 330 * r()),
+          base = 256 + dx * 0.42, cy = y - r() * 60, cx = base + (x - base) * 0.5;
+        const gradient = c.createLinearGradient(x, y, base, 485);
+        gradient.addColorStop(0, r() < 0.16 ? '#c2aa6d' : palette[4 + floor(4 * r())]);
+        gradient.addColorStop(1, palette[floor(r() * 3)]);
+        c.fillStyle = gradient;
+        c.beginPath();
+        c.moveTo(base, 488);
+        c.quadraticCurveTo(cx, cy, x, y);
+        c.quadraticCurveTo(cx + 5 + r() * 8, cy + 5, base + 6, 484);
+        c.fill();
+      }
+      return;
+    }
+    const lobes = [];
+    c.lineCap = 'round';
+    function fork(x, y, a, length, width, level) {
+      const ex = x + sin(a) * length, ey = y - cos(a) * length;
+      const dx = ex - x, dy = ey - y;
+      c.lineWidth = width;
+      c.strokeStyle = level > 1 ? '#463d30' : '#504535';
       c.beginPath();
       c.moveTo(x, y);
-      c.quadraticCurveTo((x + u) * 0.5 + (r() - 0.5) * 13, (y + v) * 0.5, u, v);
-      c.strokeStyle = col;
-      c.lineWidth = thick;
+      c.quadraticCurveTo(x + dx * 0.42 + rnd(), y + dy * 0.55, ex, ey);
       c.stroke();
-    };
-    const lobes = [];
-    for (let i = 0; i < 14; i++) {
-      const ang = TAU * (i / 14 + 0.07 * r()),
-        rad = 0.38 + 0.31 * r();
-      const x = 256 + 260 * rad * sin(ang),
-        y = 262 - 215 * rad * cos(ang);
-      const cx = 256 + (x - 256) * 0.5 + (r() - 0.5) * 45,
-        cy = 320 + (y - 270) * 0.43;
-      branch(252, 410, cx, cy, 3, '#4d422b');
-      branch(cx, cy, x, y, 2.5, '#53472e');
-      for (let j = 0; j < 6; j++) {
-        const angle = TAU * r(),
-          xx = x + sin(angle) * (r() * 67 + 13),
-          yy = y + cos(angle) * (20 + r() * 32);
-        branch(cx, cy, xx, yy, 1.07, '#463b27');
-        lobes.push([xx, yy, r(), 36 + r() * 33]);
+      if (level === 0) {
+        lobes.push([ex, ey, a, r(), (loose ? 23 : 37) + 27 * r()]);
+      } else {
+        for (let k = -1; k <= 1; k++) {
+          const u = k === 0 ? 1 : 0.54 + r() * 0.43;
+          const next = a + k * (0.46 + r() * 0.6) + 0.14 * rnd() / 4;
+          fork(x + dx * u, y + dy * u, next, length * (0.59 + r() * 0.26), width * 0.6, level - 1);
+        }
       }
     }
-    for (let j = 0; j < 25; j++) lobes.push([129 + r() * 227, 122 + r() * 226, r(), 43 + r() * 43]);
-    lobes.sort((a, b) => a[2] - b[2]);
-    const palette = shrub
-      ? ['#20392b', '#2c492a', '#385d2c', '#4d6f35', '#5c833e', '#749442', '#8dac54', '#92b364', '#b1ca81']
-      : ['#152d20', '#233e26', '#35572c', '#436a33', '#557b35', '#68943e', '#80a648', '#a4c360', '#cfdf85'];
-    for (const [x, y, z, diameter] of lobes) {
-      const base = 1 + 3 * z + (253 - y) * 0.008 + (x - 251) * 0.0022;
-      for (let n = 0; n < 119; n++) {
-        const a = r() * TAU,
-          rad = diameter * Math.sqrt(r()),
-          px = x + rad * cos(a),
-          py = y + rad * sin(a) * 0.772;
-        if (px < 12 || px > w - 12 || py < 12 || py > h - 12) continue;
-        if (hypot((px - 256) / 245, (py - 258) / 239) > 1 - r() * 0.056) continue;
-        const luminance =
-          base +
-          2.35 * r() +
-          (0.84 * (x - px)) / diameter +
-          (0.514 * (y - py)) / diameter +
-          (n / 119 - 0.5) * 1.12;
-        const k = min(8, max(0, floor(luminance))),
-          len = 2.3 + 4.99 * r(),
-          rot = a * 0.77 + 0.69 * r();
+    function rnd() { return (r() - 0.5) * 12; }
+    for (let i = 0; i < 9; i++) {
+      const a = ((i + r()) / 9 - 0.5) * 2.85;
+      const length = (160 + r() * 41) / (1 + 0.55 * abs(sin(a)));
+      fork(256 + rnd(), 444 + rnd(), a, length, 3.2 + 2 * r(), 2);
+    }
+    lobes.sort((a, b) => a[3] - b[3]);
+    for (const [x, y, tilt, z, diameter] of lobes) {
+      const base = 0.03 + 3.46 * z + (260 - y) * 0.007 + (x - 256) * 0.0029;
+      const count = loose ? 64 : 114;
+      for (let n = 0; n < count; n++) {
+        const a = r() * TAU, rad = diameter * Math.sqrt(r()),
+          dx = rad * cos(a), dy = rad * sin(a) * 0.72,
+          px = x + dx * cos(tilt) - dy * sin(tilt),
+          py = y + dx * sin(tilt) + dy * cos(tilt);
+        const boundary = hypot((px - 256) / 242, (py - 250) / 238);
+        if (boundary > 1 || (boundary > 0.83 && r() < (boundary - 0.83) / 0.17)) continue;
+        const luminance = base + 2.76 * r() + (x - px + (y - py) * 1.3) / diameter + n / count;
+        const k = min(8, max(0, floor(luminance))), len = 3.9 + 6 * r(),
+          rot = a + tilt + 0.55 * r(), b = 0.3 + 0.39 * r();
+        const u = len * cos(rot), v = len * sin(rot);
         c.fillStyle = palette[k];
         c.beginPath();
-        c.ellipse(px, py, len, 0.34 * len + 0.5, rot, 0, TAU);
+        c.moveTo(px - u, py - v);
+        c.quadraticCurveTo(px + v * b, py - u * b, px + u, py + v);
+        c.quadraticCurveTo(px - v * b, py + u * b, px - u, py - v);
         c.fill();
-        if (n > 65 && r() > 0.51) {
+        if (r() < 0.29) {
           c.fillStyle = palette[min(k + 1, 8)];
           c.beginPath();
-          c.ellipse(px + cos(rot) * 0.64, py + sin(rot) * 0.64, 0.82 * len, 0.14 * len, rot, 0, TAU);
+          c.ellipse(px, py, len * 0.72, 0.14 * len, rot, 0, TAU);
           c.fill();
         }
       }
-      if (shrub && z > 0.57 && r() > 0.32) {
-        const hue = r() > 0.41 ? '#ffefe1' : '#f5a9a3';
-        for (let i = 0; i < 16; i++) {
-          const a = TAU * r(),
-            v = 21 * r(),
-            xx = x + sin(a) * v,
-            yy = y + cos(a) * v;
-          if (xx < 12 || xx > w - 12 || yy < 12 || yy > h - 12) continue;
-          c.fillStyle = hue;
-          c.beginPath();
-          c.ellipse(xx, yy, 4.8, 3.1, a, 0, TAU);
-          c.fill();
-          c.fillStyle = '#ffba2c';
-          c.fillRect(xx - 1, yy - 1, 2.6, 2.6);
+      if (shrub && z > 0.78) {
+        for (let j = 0; j < 5; j++) {
+          const xx = x + rnd() * 4, yy = y + rnd() * 4;
+          if (hypot(xx - 256, yy - 250) > 217) continue;
+          c.fillStyle = r() < 0.46 ? '#f9dfc4' : '#db827b';
+          for (let k = 0; k < 5; k++) {
+            const a = k * TAU / 5;
+            c.beginPath();
+            c.ellipse(xx + cos(a) * 3.8, yy + sin(a) * 3.8, 4.3, 2.9, a, 0, TAU);
+            c.fill();
+          }
+          c.fillStyle = '#ffd37e';
+          c.fillRect(xx - 1, yy - 1, 3, 3);
         }
       }
     }
   });
+  // Crop exposed twig tips where a branch ran past the texture boundary.
+  const context = t.image.getContext('2d');
+  context.clearRect(0, 0, 512, 8);
+  context.clearRect(0, 504, 512, 8);
+  context.clearRect(0, 0, 8, 512);
+  context.clearRect(504, 0, 8, 512);
   t.premultiplyAlpha = false;
   return t;
 }
@@ -869,14 +1126,17 @@ function furniture(scene, height) {
   const branch = new T.CylinderGeometry(0.318, 0.5, 1, 7, 1, true),
     pole = new T.CylinderGeometry(0.5, 0.5, 1, 10);
 
-  const leaves = [prepared('trees', () => leafCard()), prepared('flowers', () => leafCard(true))].map((t) => {
-    const m = new T.MeshBasicMaterial({ map: t, alphaTest: 0.42, side: T.DoubleSide, depthWrite: true });
-    m.alphaToCoverage = true;
-    return m;
+  // One texture per leaf shape, shared across all 3D clusters and the shadow
+  // pass. A dim, texture-matched emissive term models transmitted skylight.
+  const leaves = ['trees', 'flowers', 'spray', 'sedge'].map((key, i) => {
+    const map = prepared(key, () => leafCard(i));
+    const material = new T.MeshLambertMaterial({
+      map, alphaTest: 0.38, side: T.DoubleSide, depthWrite: true,
+      emissiveMap: map, emissive: 0xeafbde, emissiveIntensity: 0.21,
+    });
+    material.alphaToCoverage = true;
+    return material;
   });
-  // Only the software renderer needs a simplified leaf shadow. Reuse the
-  // cutout material so the proxy reads as a twig in the main colour pass.
-  const shade = new T.MeshLambertMaterial({ map: leaves[0].map, side: T.DoubleSide, alphaTest: 0.42 });
   const posters = [0, 1].map(
     (i) => new T.MeshBasicMaterial({ map: prepared('poster' + i, () => bannerTexture(i)), side: T.DoubleSide }),
   );
@@ -1083,7 +1343,7 @@ function furniture(scene, height) {
   function item(g, m, x, y, z, w, h, d, tint, yaw = 0, rx = 0, rz = 0, quat = null) {
     const tag =
       m.userData.semantic ||
-      (m === bark || m === shade || leaves.includes(m)
+      (m === bark || leaves.includes(m)
         ? 'vegetation'
         : posters.includes(m)
           ? 'sign'
@@ -1138,159 +1398,113 @@ function furniture(scene, height) {
     item(board, m, x, y, z, w, h, 1, 0xffffff, yaw);
   }
   function planting(x, y, z, w, d, random) {
-    for (let i = 0; i < 20; i++) {
-      const u = (i % 2 ? 1 : -1) * (0.55 + random() * 0.27);
-      const zz = z - d * 0.428 + floor(i / 2) * d * 0.095 + rndShift(random, 0.2);
-      const size = 0.93 + random() * 0.49;
+    for (let i = 0; i < 26; i++) {
+      const u = (i % 2 ? 1 : -1) * (0.46 + random() * 0.29);
+      const zz = z - d * 0.43 + floor(i / 2) * d * 0.072 + rndShift(random, 0.16);
+      const size = 0.97 + random() * 0.57;
+      const m = i % 7 < 2 ? leaves[0] : leaves[1];
       for (let k = 0; k < 3; k++) {
         const a = i * 2.097 + (k * PI) / 3;
-        item(
-          board,
-          leaves[1],
-          x + u * min(1, w * 0.42),
-          y + 0.21 + random() * 0.091,
-          zz,
-          size,
-          0.675 * size,
-          1,
-          k === 2 ? 0xfffbe5 : 0xe4efd8,
-          a,
-          k === 2 ? -1.003 : -0.246,
-          0.063 * sin(a),
-        );
+        item(board, m, x + u * min(1, w * 0.42), y + 0.22 + random() * 0.09, zz,
+          size, 0.655 * size, 1, k === 2 ? 0xfffbe5 : 0xe4efd8, a, k === 2 ? -0.98 : -0.27, 0.22 * sin(a));
       }
+      item(board, leaves[3], x + 1.29 * u, y + 0.16, zz + 0.19, 0.79, size * 0.39,
+        1, 0xffefcc, 0.67 * i, -0.28, -0.18 * u);
     }
   }
   const rndShift = (r, spread) => (r() - 0.5) * spread;
-  function tree(x, z, s, r, near) {
-    const y = height(x, z),
-      offset = r() * TAU,
-      lean = (0.084 + r() * 0.156) * s;
-    const chroma = r(),
-      wide = 0.884 + r() * 0.418;
-    const top = y + (2.34 + r() * 0.63) * s,
-      xx = x + lean * sin(offset),
-      zz = z + lean * cos(offset);
-    const tone = chroma > 0.46 ? 0x766452 : 0x685c4a;
-    const radius = 0.384 * s;
-    stem(x, y - 0.15, z, xx, top + 0.27, zz, radius, tone);
+  // A shallow bend keeps the leafy surface from vanishing edge-on. Share a
+  // single patch across nearby crowns and use flat clusters at a distance.
+  const spray = new T.PlaneGeometry(1, 1, 2, 2);
+  const vertices = spray.attributes.position;
+  for (let i = 0; i < vertices.count; i++) {
+    const u = vertices.getX(i), v = vertices.getY(i);
+    vertices.setZ(i, 0.098 - 0.49 * u * u - 0.31 * v * v);
+  }
+  spray.computeVertexNormals();
+  function tree(x, z, s, _random, near) {
+    // Stable detail stream per stem. LOD and shadow choices never affect the
+    // next tree's placement, and the two renderers share the same canopy.
+    const r = rng(Math.imul(round(x * 100), 126733) ^ Math.imul(round(z * 100), 43619));
+    const y = height(x, z), offset = r() * TAU, type = floor(r() * 4);
+    const tone = [0xa89b87, 0x847464, 0x9d9180, 0x8d8073][type];
+    const tint = [0xfff9db, 0xe5fbea, 0xf4f2cb, 0xffe2a6][type];
+    const tall = type === 3 || type === 1;
+    const spread = s * (tall ? 0.86 : 1.08) * (0.88 + r() * 0.32);
+    const h = s * (tall ? 1.16 : 0.98);
+    const radius = s * (0.283 + r() * 0.131);
+    const shoulder = y + (2.14 + r() * 0.69) * s;
+    const tx = x + s * cos(offset) * 0.17, tz = z + s * sin(offset) * 0.17;
+    const dx = rndShift(r, 0.86 * s), dz = rndShift(r, 0.86 * s);
+    const top = shoulder + 1.82 * h;
+    stem(x, y - 0.19, z, tx, shoulder + 0.08, tz, radius, tone);
+    stem(tx, shoulder - 0.13, tz, tx + dx, top, tz + dz, radius * 0.69, tone);
     if (near) {
-      stem(
-        x,
-        y - 0.065,
-        z,
-        x + 0.041 * sin(offset),
-        y + 0.651 * s,
-        z + 0.041 * cos(offset),
-        radius * 1.32,
-        0x685443,
-      );
-      stem(
-        xx,
-        top - 0.19,
-        zz,
-        xx + 0.29 * s * cos(offset),
-        top + 1.82 * s,
-        zz + 0.43 * s * sin(offset),
-        radius * 0.542,
-        tone,
-      );
-    }
-    const type = floor(r() * 4),
-      tints = [0xf4ffe9, 0xc1d6bc, 0xe2ecdd, 0xffe5a4];
-    const tall = type === 1 || type === 3;
-    const aspect = tall ? 1.19 : 0.88;
-    if (near) {
-      for (let k = 0; k < 5; k++) {
-        const a = offset + (k * TAU) / 5;
-        stem(
-          x,
-          y + 0.242 * s,
-          z,
-          x + 0.403 * s * sin(a),
-          y - 0.02,
-          z + 0.403 * s * cos(a),
-          s * 0.131,
-          0x5b4a3e,
-        );
+      stem(x, y - 0.095, z, x + 0.045 * cos(offset), y + 0.56 * s, z + 0.045 * sin(offset), radius * 1.33, tone);
+      for (let i = 0; i < 4; i++) {
+        const a = offset + i * 1.57 + r() * 0.49, v = (0.22 + r() * 0.19) * s;
+        stem(x + 0.086 * cos(a), y + 0.31 * s, z + 0.086 * sin(a),
+          x + v * cos(a), y - 0.034, z + v * sin(a), radius * 0.46, tone);
       }
     }
-    const n = near ? 6 : 4;
+    const n = near ? 7 : 4;
+    // Follow the trunk upward in a loose spiral. Every bough bends at a
+    // different angle, supports a lateral fork and ends in crossed sprays.
     for (let i = 0; i < n; i++) {
-      const a = offset + TAU * (i / n + 0.069 * r()),
-        h = ((0.54 + r() * 0.65) * s * wide) / aspect;
-      const ax = xx + cos(a) * h,
-        az = zz + sin(a) * h,
-        ay = top + (0.39 + 0.977 * r()) * s;
-      const bend = a + 0.51 * (r() - 0.5);
-      const bx = ax + cos(bend) * 0.731 * h,
-        bz = az + sin(bend) * 0.731 * h,
-        by = ay + (0.72 + r() * 0.84) * s * aspect;
-      stem(xx, top - s * (0.19 + 0.34 * r()), zz, ax, ay, az, (0.133 + 0.059 * r()) * s, tone);
+      const level = (i + 0.5 * r()) / n, a = offset + i * 2.40 + rndShift(r, 0.53);
+      const reach = spread * (1.63 + 0.94 * r()) * (1 - 0.44 * level);
+      const q = max(0, level - 0.15), x0 = tx + dx * q, z0 = tz + dz * q,
+        y0 = shoulder + 1.82 * h * (level - 0.15);
+      const ax = x0 + cos(a) * reach * 0.4, az = z0 + sin(a) * reach * 0.4;
+      const ay = y0 + h * (0.32 + 0.72 * r());
+      const angle = a + rndShift(r, 0.96);
+      const bx = ax + cos(angle) * reach * 0.6, bz = az + sin(angle) * reach * 0.6;
+      const by = ay + h * (0.41 + r() * 0.81);
+      const girth = radius * (0.31 + r() * 0.24) * (1 - 0.31 * level);
+      stem(x0, y0, z0, ax, ay, az, girth, tone);
+      const side = (r() < 0.5 ? 1 : -1) * spread * 0.75;
+      const cx = ax + (bx - ax) * 0.55 + side * sin(a), cz = az + (bz - az) * 0.55 - side * cos(a);
+      const cy = ay + (by - ay) * 0.72;
       if (near) {
-        stem(ax, ay, az, bx, by, bz, 0.107 * s, tone);
-        stem(ax, ay, az, bx + 0.63 * s * sin(a), by - 0.211 * s, bz - 0.63 * s * cos(a), 0.071 * s, tone);
+        stem(ax, ay - 0.018, az, bx, by, bz, girth * 0.69, tone);
+        stem(ax, ay, az, cx, cy, cz, girth * 0.47, tone);
       }
-      const radius = ((2.409 + r() * 1.68) * s) / aspect,
-        leafTint = i % 2 === 0 ? tints[type] : 0xc6d6b6;
-      // The rasterizer casts the stems plus a sparse leaf shadow proxy. WebGL
-      // uses the alpha texture on the full branch mesh in its actual depth pass.
-      if (scene.cpu && near) {
-        for (let m = 0; m < 6; m++) {
-          const t = TAU * (m / 6) + 0.07 * r(),
-            v = s * r() * 0.991;
-          item(
-            board,
-            shade,
-            bx + v * sin(t),
-            by + rndShift(r, 0.791 * s),
-            bz + v * cos(t),
-            (0.218 + 0.39 * r()) * s,
-            (0.331 + 0.484 * r()) * s,
-            1,
-            0xf2f6df,
-            t,
-            -0.9 - r() * 0.49,
-          );
-        }
-      }
+      const diameter = (2.11 + r() * 1.03) * spread;
+      const warm = cos(a - 0.59) > 0;
+      const shade = warm ? tint : type === 1 ? 0xc7dfdf : 0xdde4d6;
       for (let j = 0; j < (near ? 3 : 2); j++) {
-        const yaw = a + j * 1.125 + 0.34 * r();
-        const tilt = j === 2 ? -0.98 : -0.21 + r() * 0.43;
-        item(
-          board,
-          leaves[0],
-          bx + rndShift(r, 0.613 * s),
-          by + rndShift(r, 0.73 * s),
-          bz + rndShift(r, 0.67 * s),
-          radius,
-          radius * (0.773 + 0.27 * r()) * aspect,
-          1,
-          leafTint,
-          yaw,
-          tilt,
-          rndShift(r, 0.59),
-        );
+        const yaw = a + j * 1.23 + 0.37 * r();
+        const tilt = j === 1 ? -0.98 : -0.28 + rndShift(r, 0.38);
+        const lateral = j === 2;
+        item(near ? spray : board, leaves[lateral ? 2 : 0],
+          (lateral ? cx : bx) + rndShift(r, 0.36 * s),
+          (lateral ? cy : by) + (j === 0 ? 0.71 : 0.36) * s,
+          (lateral ? cz : bz) + rndShift(r, 0.36 * s),
+          diameter, diameter * (0.79 + 0.22 * r()), 1, shade, yaw, tilt, rndShift(r, 0.84));
       }
     }
-    for (let i = 0; i < (near ? 8 : 4); i++) {
-      const a = offset + i * 2.39,
-        high = i % 2 === 0,
-        rad = s * (high ? 0.417 : 1.11);
-      item(
-        board,
-        leaves[0],
-        x + rad * sin(a),
-        top + s * ((high ? 3.11 : 2.41) + r() * 0.59) * aspect,
-        z + rad * cos(a),
-        (s * (3.13 + r() * 1.39)) / aspect,
-        s * (2.29 + r() * 0.941) * aspect,
-        1,
-        tints[type],
-        a,
-        i % 3 === 0 ? -1.06 : -0.276,
-        rndShift(r, 0.63),
-      );
+    for (let i = 0; i < (near ? 9 : 5); i++) {
+      const a = offset + i * 2.39, high = i % 3 === 0;
+      const rad = spread * (high ? 0.56 : 1.05);
+      item(near ? spray : board, leaves[i % 4 === 0 ? 2 : 0],
+        tx + dx + rad * sin(a), top + h * ((high ? 1.68 : 0.56) + r() * 0.58),
+        tz + dz + rad * cos(a), spread * (3.7 + r() * 0.57), h * (2.74 + r() * 0.64),
+        1, tint, a, i % 3 === 2 ? -0.95 : -0.42, rndShift(r, 0.92));
+    }
+    // A sparse understory is confined to woodland and avoids surfaced trails.
+    if (near && scene.nav && y > 78) {
+      for (let k = 0; k < 19; k++) {
+        const a = offset + k * 2.4, v = 0.45 + r() * 4.6;
+        const px = x + v * cos(a), pz = z + v * sin(a);
+        const code = scene.nav.surfaces[scene.nav.idx({ x: px, z: pz })];
+        if (code !== 0 && code !== 1) continue;
+        const shrub = r() < 0.18, size = shrub ? 0.85 + r() * 1.1 : 0.49 + r() * 0.78;
+        const rise = size * (shrub ? 0.81 : 0.52);
+        const py = height(px, pz) + rise * 0.34;
+        for (let j = 0; j < 3; j++)
+          item(board, leaves[shrub ? 0 : 3], px, py, pz, size, rise, 1,
+            shrub ? 0xddecce : 0xffefbe, a + j * 1.047, -0.28, rndShift(r, 0.29));
+      }
     }
   }
   let shelterRoof, guideBoard, glassPanel;
@@ -1465,7 +1679,7 @@ function furniture(scene, height) {
         mesh.setColorAt(i, data[i][1]);
       }
       mesh.userData.semantic = tag;
-      mesh.castShadow = m === leaves[0] || m === leaves[1] ? !scene.cpu : !m.isMeshBasicMaterial;
+      mesh.castShadow = !m.isMeshBasicMaterial && !(scene.cpu && (m === leaves[2] || m === leaves[3]));
       mesh.receiveShadow = !m.isMeshBasicMaterial;
       scene.add(mesh);
     }
@@ -1596,6 +1810,7 @@ function architecture(scene, l, height, art, photo) {
     const apt = /아파트|주공|맨션|빌라|주택/.test(label) || f.type === 'apartments' || f.t === 'apartments';
     const publicBldg = /대사관|정부서울청사|박물관|세종문화회관|도서관/.test(label);
     const tower = central && label.includes('정부서울청사');
+    const plazaOffice = central && label.includes('KT광화문빌딩');
     const museum = central && label.includes('대한민국역사박물관');
     const embassy = central && label.includes('주한미국대사관');
     // Stable per-footprint choices survive tile changes and loading order.
@@ -1610,7 +1825,7 @@ function architecture(scene, l, height, art, photo) {
         ? 5
         : apt
           ? 4
-          : tower
+          : tower || plazaOffice
             ? 1
             : museum
               ? 2
@@ -1635,11 +1850,11 @@ function architecture(scene, l, height, art, photo) {
         [a, d] = p[(i + 1) % p.length],
         length = hypot(a - x, d - z);
       if (length < 0.025) continue;
-      const amount = max(1, round(length / (fronts[style]?.[6] || 2.09))) / 8;
-      const u = ((seed + 3 * i) % 8) / 8,
+      const amount = max(1, round(length / (fronts[style]?.[6] || 2.09))) / WIDTH_IN_BAYS;
+      const u = ((seed + 3 * i) % WIDTH_IN_BAYS) / WIDTH_IN_BAYS,
         wallIndex = h < 3.55 ? -1 : style;
       face(-1, x, z, a, d, low, bottom, u, u + length / 3, 0, (bottom - low) / 3, 0x9b9a91, 0.7);
-      if (opening) face(5, x, z, a, d, bottom, lobby, u, u + amount, 0, 0.2, 0xeee8df, 0.71);
+      if (opening) face(5, x, z, a, d, bottom, lobby, u, u + amount, 0, 1 / HEIGHT_IN_FLOORS, 0xf8f6f1, 0.98);
       // Only dress sufficiently wide street-facing fronts. No POIs are emitted.
       if (
         opening &&
@@ -1657,11 +1872,37 @@ function architecture(scene, l, height, art, photo) {
         const outward = ox * (cx - X) + oz * (cz - Z);
         if (outward > 0) {
           const code = Math.abs(Math.imul(round(cx * 11), 7347) ^ Math.imul(round(cz * 7), 18101));
-          const n = max(1, min(5, round(length / 9.7)));
+          const n = max(1, min(plazaOffice ? 10 : 6, round(length / 9.7)));
           const span = (length - 0.376) / n;
           if (length < 54 || n >= 3)
             for (let j = 0; j < n; j++) {
-              if (n > 2 && (j + code) % 4 === 2) continue;
+              if (n > 2 && (j + code) % 4 === 2) {
+                const t = (j + 0.5) / n;
+                const X = x + (a - x) * t,
+                  Z = z + (d - z) * t,
+                  yaw = Math.atan2(ox, oz);
+                const w = min(span - 0.32, 8.6),
+                  ht = lobby - bottom;
+                for (const side of [-1, 1]) {
+                  const xx = X + oz * side * w * 0.445,
+                    zz = Z - ox * side * w * 0.445;
+                  box(
+                    xx + ox * 0.22,
+                    bottom + ht * 0.48,
+                    zz + oz * 0.22,
+                    0.69,
+                    ht * 0.96,
+                    0.58,
+                    0xc0bbb0,
+                    yaw,
+                    stone,
+                  );
+                }
+                box(X + ox * 0.41, lobby - 0.43, Z + oz * 0.41, w, 0.79, 0.56, 0x263337, yaw);
+                if (plazaOffice)
+                  sign(X + ox * 0.701, lobby - 0.432, Z + oz * 0.701, w * 0.62, 0.68, 'WEST LOBBY', yaw);
+                continue;
+              }
               const t = (j + 0.5) / n;
               art.storefront(
                 x + (a - x) * t,
@@ -1675,7 +1916,34 @@ function architecture(scene, l, height, art, photo) {
             }
         }
       }
-      face(wallIndex, x, z, a, d, lobby, top, u, u + amount, 0, floors / 5, tint, near ? 0.82 : 0.94);
+      // Only the lowest courses reflect trees and the street. Above that
+      // repeat the sky-facing panel region with an offset seam on a mullion.
+      if (wallIndex >= 0 && floors > HEIGHT_IN_FLOORS) {
+        let k = 0;
+        while (k < floors) {
+          const rows = min(floors - k, k === 0 ? HEIGHT_IN_FLOORS : 4);
+          const start = k === 0 ? 0 : 0.5;
+          const off = u + ((k * 2) % WIDTH_IN_BAYS) / WIDTH_IN_BAYS;
+          face(
+            wallIndex,
+            x,
+            z,
+            a,
+            d,
+            lobby + ((top - lobby) * k) / floors,
+            lobby + ((top - lobby) * (k + rows)) / floors,
+            off,
+            off + amount,
+            start,
+            start + rows / HEIGHT_IN_FLOORS,
+            tint,
+            k ? 1.11 : 0.98,
+          );
+          k += rows;
+        }
+      } else {
+        face(wallIndex, x, z, a, d, lobby, top, u, u + amount, 0, floors / HEIGHT_IN_FLOORS, tint, 0.97);
+      }
       if (historic || tower || (near && length > 6.1 && h >= 6)) {
         const yaw = -Math.atan2(d - z, a - x),
           cx = (x + a) / 2,
@@ -1710,12 +1978,48 @@ function architecture(scene, l, height, art, photo) {
             box(cx, top - 0.932, cz, length + 0.018, 1.31, 0.41, 0xbcc5ca, yaw);
           }
         } else if (distance < 193 && !hall && length > 7.1 && style >= 0 && h > 8.5) {
-          const steel = fronts[style][7];
-          const bays = round(amount * 8);
+          const steel = plazaOffice ? 0xb2b6b2 : fronts[style][7];
+          if (plazaOffice && length > 16) {
+            const side = signed > 0 ? 1 : -1;
+            const ox = ((d - z) / length) * side,
+              oz = (-(a - x) / length) * side;
+            // A dark reveal, an aluminium lip and a pale floating canopy.
+            for (let j = 1; j <= floors; j++) {
+              const Y = lobby + ((top - lobby) * j) / floors;
+              box(cx, Y - 0.48, cz, length + 0.04, 0.87, 0.14, 0x334854, yaw);
+              box(cx, Y - 0.066, cz, length + 0.05, 0.135, 0.47, steel, yaw);
+              if (j % 3 === 0) box(cx, Y - 0.96, cz, length + 0.12, 0.185, 0.68, 0xdbe0dd, yaw);
+            }
+            box(cx + ox * 0.67, lobby + 0.14, cz + oz * 0.67, length, 0.27, 1.68, 0x2a3134, yaw);
+            box(cx + ox * 1.47, lobby + 0.11, cz + oz * 1.47, length, 0.19, 0.128, 0xcfc9bf, yaw);
+            const n = max(1, round(length / 7));
+            for (let j = 0; j < n; j++) {
+              const t = (j + 0.5) / n;
+              box(
+                x + (a - x) * t + ox * 1.21,
+                lobby - 0.021,
+                z + (d - z) * t + oz * 1.21,
+                1.55,
+                0.036,
+                0.157,
+                0xfff7d6,
+                yaw,
+              );
+            }
+          }
+          const bays = round(amount * WIDTH_IN_BAYS);
           // Projected fins and sloping shadows belong to the same module as
           // the raster detail so their edges remain registered at every LOD.
-          const spacing = style === 7 ? 1 : style === 1 ? 4 : 2;
-          const rib = style === 0 ? 0.428 : style === 7 ? 0.32 : style === 6 ? 0.186 : 0.117;
+          const spacing = plazaOffice ? 3 : style === 7 ? 1 : style === 1 ? 4 : 2;
+          const rib = plazaOffice
+            ? 0.163
+            : style === 0
+              ? 0.428
+              : style === 7
+                ? 0.32
+                : style === 6
+                  ? 0.186
+                  : 0.117;
           if (![3, 4, 8].includes(style)) {
             for (let j = 0; j <= bays; j += max(spacing, Math.ceil(bays / 28))) {
               const t = j / bays;

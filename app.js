@@ -524,7 +524,7 @@ function panel(t) {
           .join('') +
         '</div>';
       s += '<p>조명과 노면 반사가 달라집니다. 마찰력과 제동 거리는 같습니다.</p>';
-      if (!view.scene.cpu) s += opt('grade', '접촉 음영과 하이라이트 보정', view.usePost);
+      s += opt('grade', view.scene.cpu ? '화면 가장자리와 계단 현상 보정' : '접촉 음영 · 노면 반사 · 하이라이트', view.usePost);
       s += '<small>전방 센서에는 선택한 환경이 기록됩니다.</small>';
     }
   }
@@ -633,7 +633,7 @@ function panel(t) {
       '<p>모바일은 왼쪽 조이스틱으로 이동하고 두 손가락으로 확대합니다. 지면을 한 번 눌러 바로 자동 이동할 수도 있습니다.</p>' +
       btn('restore', '기본 시점 복원', 'focus') +
       btn('lab', '주행 테스트 열기', 'lab') +
-      '<hr><small>ROAM v0.3 · Rapier 3D · 60 Hz<br>서울 OSM 지도와 Copernicus GLO-30 지표면을 사용합니다. 약 25 × 31 m 간격의 자료에서 지면을 추정합니다. 도로와 보도 정보가 연결되는 구간에 가상 경계석과 횡단부를 추가했습니다. 실측 경사로나 교량 높이는 포함되지 않습니다. 보도 폭과 일부 횡단 방향은 추정치입니다. 건물 높이는 태그, 층수 또는 추정값이며 건물 외관과 가로 시설, 인물, 차량은 가상입니다. 실제 안전성 검증용으로 사용할 수 없습니다.</small><p><small>' +
+      '<hr><small>ROAM v0.4 · Rapier 3D · 60 Hz<br>서울 OSM 지도와 Copernicus GLO-30 지표면을 사용합니다. 약 25 × 31 m 간격의 자료에서 지면을 추정합니다. 도로와 보도 정보가 연결되는 구간에 가상 경계석과 횡단부를 추가했습니다. 실측 경사로나 교량 높이는 포함되지 않습니다. 보도 폭과 일부 횡단 방향은 추정치입니다. 건물 높이는 태그, 층수 또는 추정값이며 건물 외관과 가로 시설, 인물, 차량은 가상입니다. 실제 안전성 검증용으로 사용할 수 없습니다.</small><p><small>' +
       demNotice +
       '</small><p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a></p>' +
       btn('osm', '가공 지도 JSON 저장', 'download') +

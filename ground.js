@@ -2,6 +2,7 @@ import * as T from 'three';
 import earcut from 'earcut';
 import { absolute } from './elevation/elevation.js';
 import { corners } from './layout.js';
+import { bakeStreetMaterials } from './pavement.js';
 import sunset from './assets/sunset.jpg';
 import cloudy from './assets/cloudy.jpg';
 import sky from './assets/sky.jpg';
@@ -92,18 +93,32 @@ function terrainMaterial(tex, cpu, water) {
     vertexColors: true,
     side: T.DoubleSide,
   });
-  mat.userData.wettable = [photos.asphalt, photos.stone, photos.path].includes(tex);
+  mat.userData.wettable = [
+    photos.asphalt,
+    photos.stone,
+    photos.path,
+    photos.granite,
+    photos.traffic,
+    photos.paint,
+    photos.grate,
+    photos.cover,
+    photos.tactile,
+  ].includes(tex);
   mat.userData.rain = { value: 0 };
   if (!cpu) {
     if (tex) {
       mat.bumpMap = tex;
-      mat.bumpScale = tex === photos.asphalt ? 0.008 : 0.024;
+      mat.bumpScale =
+        tex === photos.traffic || tex === photos.paint ? 0.006 : tex === photos.tactile ? 0.009 : 0.018;
     }
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.geRain = mat.userData.rain;
       shader.vertexShader =
         'varying vec3 geWorld;\n' +
-        shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ngeWorld = position;');
+        shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\ngeWorld = position;',
+        );
       shader.fragmentShader =
         'uniform float geRain; varying vec3 geWorld;\n' +
         shader.fragmentShader.replace(
@@ -128,6 +143,7 @@ function terrainMaterial(tex, cpu, water) {
   return mat;
 }
 export function ground(scene, l) {
+  bakeStreetMaterials(photos);
   const cut = (p, emit) => cutFace(p, emit, l.mesh.step || 10);
   const [x0, z0, x1, z1] = l.bounds,
     cx = (x0 + x1) / 2,
@@ -135,14 +151,19 @@ export function ground(scene, l) {
   const fields = new Map(),
     color = new T.Color();
   const layers = {
-    base: ['stone', 5, '#d0cdc4'],
-    plaza: ['stone', 4.7, '#fff8ef'],
+    base: ['granite', 7.5, '#d9d7d2'],
+    plaza: ['granite', 8.4, '#f3f1ed'],
     park: ['grass', 8, '#bad980'],
     water: [null, 1, '#478398'],
-    footway: ['path', 2.9, '#f1f1e9'],
-    road: ['asphalt', 6, '#f3f5ff'],
-    line: [null, 1, '#f6f6eb'],
-    crossing: [null, 3.2, '#ffffff'],
+    footway: ['path', 2.5, '#fffefd'],
+    bike: ['asphalt', 4, '#ffffff'],
+    road: ['traffic', 6, '#fffeff'],
+    line: ['paint', 3, '#f6f6eb'],
+    crossing: ['paint', 3.2, '#ffffff'],
+    warning: ['tactile', 0.3, '#ffffff'],
+    plazaDrain: ['grate', 1, '#ffffff'],
+    drain: ['grate', 1, '#e1dfda'],
+    cover: ['cover', 1, '#ffffff'],
   };
   for (const [id, [name, repeat, c]] of Object.entries(layers)) {
     const mat = terrainMaterial(photos[name], scene.cpu, id === 'water');
@@ -165,19 +186,30 @@ export function ground(scene, l) {
       m.receiveShadow = true;
       m.name = '지면 ' + id;
       m.userData.semantic =
-        { plaza: 'sidewalk', footway: 'sidewalk', base: 'ground', line: 'marking' }[id] || id;
+        {
+          plaza: 'sidewalk',
+          footway: 'sidewalk',
+          base: 'ground',
+          line: 'marking',
+          bike: 'sidewalk',
+          warning: 'marking',
+          plazaDrain: 'sidewalk',
+          drain: 'road',
+          cover: 'road',
+        }[id] || id;
       scene.add(m);
       v = [];
       u = [];
       co = [];
       index = [];
     }
-    function poly(p, y, tint = c) {
+    function poly(p, y, tint = c, coords) {
       const first = v.length / 3;
       color.set(tint);
       for (const [x, z] of p) {
         v.push(x, l.height(x, z) + y, z);
-        u.push(x / repeat, -z / repeat);
+        if (coords) u.push(...coords(x, z));
+        else u.push(x / repeat, -z / repeat);
         co.push(color.r, color.g, color.b);
       }
       for (let i = 2; i < p.length; i++) index.push(first, first + i, first + i - 1);
@@ -199,8 +231,12 @@ export function ground(scene, l) {
     if (mountain && h > 78) fields.get('park').poly(pts, -0.004, '#b6cf79');
     else base.poly(pts, -0.004);
   }
+  const pigment = new T.Color().setRGB(2.26, 0.55, 0.34);
+  let motorIndex = 0;
   for (const f of l.polygons) {
-    const layer = fields.get(f.kind);
+    const road = f.kind === 'road' ? l.motorways[motorIndex++] : null;
+    const bike = f.style === 'cycleway';
+    const layer = fields.get(bike ? 'bike' : f.kind);
     if (!layer || f.crossing) continue;
     const p = f.points,
       paths = [p, ...(f.holes || [])],
@@ -211,8 +247,26 @@ export function ground(scene, l) {
       n += r.length;
       return i;
     });
-    const put = (q) =>
-      layer.poly(q, f.top + (f.bridge ? 0.037 : 0), f.style === 'cycleway' ? '#d28875' : undefined);
+    // Align tire wear with the mapped road frame. Indexing follows the order
+    // in which layout.js appends both polygons and motorway descriptors.
+    let coords;
+    if (road?.w > 2.1) {
+      const r = road;
+      const c = Math.cos(r.yaw),
+        s = Math.sin(r.yaw);
+      const lanes = Math.max(1, Math.min(9, Number(r.lanes) || Math.round(r.w / 3.45)));
+      coords = (x, z) => [
+        ((((x - r.x) * c - (z - r.z) * s) / r.w + 0.5) * lanes) / 2,
+        -(x * s + z * c) / 8.9,
+      ];
+    }
+    const put = (q) => {
+      // Dedicated cycle tracks use pigmented asphalt. A small visual offset
+      // keeps overlapping sidewalk layers from fighting in the depth buffer.
+      if (bike) {
+        layer.poly(q, f.top + 0.004 + (f.bridge ? 0.037 : 0), pigment);
+      } else layer.poly(q, f.top + (f.bridge ? 0.037 : 0), undefined, coords);
+    };
     if (f.kind === 'road' || f.kind === 'footway') cut(p, put);
     else {
       const idx = earcut(flat.flat(), holes);
@@ -220,6 +274,33 @@ export function ground(scene, l) {
     }
   }
   const lines = fields.get('line');
+  // Local coordinates stay continuous across DEM triangle boundaries.
+  function patch(id, x, z, y, w, d, yaw, U = 1, V = 1, round = false) {
+    const c = Math.cos(yaw),
+      s = Math.sin(yaw);
+    const uv = (a, b) => [
+      (((a - x) * c - (b - z) * s) / w) * U + 0.5 * U,
+      (-((a - x) * s + (b - z) * c) / d) * V - 0.5 * V,
+    ];
+    const p = round
+      ? Array.from({ length: 24 }, (_, i) => [
+          x + w * 0.5 * Math.cos((i * Math.PI) / 12),
+          z + d * 0.5 * Math.sin((i * Math.PI) / 12),
+        ])
+      : corners({ x, z, w, d, yaw });
+    cut(p, (q) => fields.get(id).poly(q, y, undefined, uv));
+  }
+  // Inlaid drainage along the existing central plaza furniture rows.
+  if (l.central)
+    for (const side of [-1, 1]) {
+      const x = side > 0 ? 9.41 : -10.97;
+      patch('plazaDrain', x, -16, 0.014, 0.17, 469, 0.016, 1, 560);
+      for (const offset of [-0.215, 0.215]) {
+        cut(corners({ x: x + offset, z: -16, w: 0.257, d: 469, yaw: 0.016 }), (p) =>
+          fields.get('plaza').poly(p, 0.014, '#a2a2a0'),
+        );
+      }
+    }
   for (const r of l.roadDetails) {
     const { x, z, d, w, yaw } = r,
       c = Math.cos(yaw),
@@ -232,12 +313,35 @@ export function ground(scene, l) {
     if (r.crossing) {
       for (let b = -d / 2 + 0.36; b < d / 2; b += 0.93) paint(0, b, w, 0.47, '#f4f1e7', 0.064);
       for (const side of [-1, 1]) {
-        paint(0, side * (d / 2 + 0.53), Math.min(2.6, w - 0.3), 0.56, '#ecb332', 0.07);
-        for (let i = -5; i <= 5; i++) paint(i * 0.2, side * (d / 2 + 0.52), 0.056, 0.44, '#ffe088', 0.074);
+        const j = side * (d / 2 + 0.53),
+          tx = x + s * j,
+          tz = z + c * j;
+        if (
+          !(l.curbCuts || []).some(
+            (q) => Math.hypot(q.x - cx, q.z - cz) <= 204 && Math.hypot(tx - q.x, tz - q.z) < 1.65,
+          )
+        ) {
+          const n = Math.min(9, Math.floor((w - 0.3) / 0.3));
+          patch('warning', tx, tz, 0.072 + extra, n * 0.3, 0.6, yaw, n, 2);
+        }
       }
     } else if (d > 2.7) {
       const lanes = Math.max(1, Math.min(9, Number(r.lanes) || Math.round(w / 3.45)));
-      for (const a of [-1, 1]) paint((w / 2 - 0.22) * a, 0, 0.105, d, a === -1 ? '#e0b663' : '#d6d7ce', 0.033);
+      for (const a of [-1, 1])
+        paint((w / 2 - 0.22) * a, 0, 0.105, d, a === -1 ? '#ffbf42' : '#e2e1da', 0.033);
+      // Flush hardware is decorative. Keep it below all lane paint and
+      // sidewalks, with no extra surfaces in the physics or navigation meshes.
+      if (d > 14 && w > 5.5 && !r.bridge && Math.hypot(x - cx, z - cz) < d / 2 + 195) {
+        const offset = w / 2 - 0.5;
+        for (let j = -d / 2 + 9; j < d / 2 - 2; j += 22) {
+          patch('drain', x + c * offset + s * j, z - s * offset + c * j, 0.031, 0.37, 0.74, yaw);
+        }
+        if (d > 22) {
+          const a = w * 0.5 - (0.55 * w) / lanes;
+          for (let j = -d / 2 + 16; j < d / 2 - 3; j += 51)
+            patch('cover', x + c * a + s * j, z - s * a + c * j, 0.032, 0.705, 0.705, yaw, 1, 1, true);
+        }
+      }
       // Graphic arrows indicate the nominal local direction on wide streets.
       // They are deliberately omitted from the routing graph.
       if (d > 22 && lanes >= 2 && w / lanes > 2.5) {
@@ -285,22 +389,12 @@ export function ground(scene, l) {
     const c = Math.cos(yaw),
       s = Math.sin(yaw),
       n = Math.floor(Math.min(3.2, w - 0.18) / 0.31);
-    const tile = (a, b, W, D, y, color) =>
-      cut(corners({ x: x + c * a + s * b, z: z - s * a + c * b, w: W, d: D, yaw }), (p) =>
-        lines.poly(p, y, color),
-      );
-    for (let j = 0; j < n; j++) {
-      const b = (j + 0.5 - n / 2) * 0.31;
-      for (const r of [0.42, 0.73]) {
-        tile(-r * roadSide, b, 0.302, 0.302, 0.078, '#edb230');
-        if (Math.hypot(x - cx, z - cz) < 95)
-          for (let k = -1; k <= 1; k++) tile(-r * roadSide, b + k * 0.085, 0.23, 0.025, 0.081, '#ffda78');
-      }
-    }
+    if (n > 0)
+      patch('warning', x - c * 0.575 * roadSide, z + s * 0.575 * roadSide, 0.079, 0.62, n * 0.31, yaw, 2, n);
   }
   const curbs = l.boxes.filter((o) => o.kind === 'curb');
   if (curbs.length) {
-    const mat = new T.MeshStandardMaterial({ roughness: 0.78 });
+    const mat = new T.MeshStandardMaterial({ roughness: 0.78, map: photos.stone });
     const mesh = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), mat, curbs.length);
     const v = new T.Object3D();
     curbs.forEach((q, i) => {
@@ -309,7 +403,7 @@ export function ground(scene, l) {
       v.scale.set(q.w, q.h, Math.max(0.01, q.d - 0.009));
       v.updateMatrix();
       mesh.setMatrixAt(i, v.matrix);
-      mesh.setColorAt(i, color.set(q.color).multiplyScalar(0.84 + 0.14 * (i % 3)));
+      mesh.setColorAt(i, color.set(q.color).multiplyScalar(1.54 + 0.12 * (i % 3)));
     });
     mesh.name = '보차도 경계석';
     mesh.userData.semantic = 'curb';
@@ -335,7 +429,9 @@ export function ground(scene, l) {
       const h = i ? absolute(x, z) : l.height(x, z) - 2;
       pos.push(x, h, z);
       const normal = (absolute(x + 20, z + 14) - absolute(x - 20, z - 14)) / 45;
-      color.set(h > 95 ? '#456353' : '#657c78').multiplyScalar(1.04 - Math.max(-0.45, Math.min(0.42, normal)));
+      color
+        .set(h > 95 ? '#456353' : '#657c78')
+        .multiplyScalar(1.04 - Math.max(-0.45, Math.min(0.42, normal)));
       color.lerp(new T.Color('#d5e4ed'), 0.28 + 0.7 * (1 - Math.exp(-r / 4350)));
       col.push(color.r, color.g, color.b);
       if (i) {
@@ -348,7 +444,10 @@ export function ground(scene, l) {
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
   g.setIndex(ind);
-  const ridge = new T.Mesh(g, new T.MeshBasicMaterial({ fog: false, side: T.DoubleSide, vertexColors: true }));
+  const ridge = new T.Mesh(
+    g,
+    new T.MeshBasicMaterial({ fog: false, side: T.DoubleSide, vertexColors: true }),
+  );
   ridge.userData.semantic = 'ground';
   scene.add(ridge);
 }

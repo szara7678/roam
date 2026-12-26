@@ -327,6 +327,7 @@ export function batch(scene, render, camera = null) {
       semantic: classId[parent?.userData.semantic] ?? (scene.skyPhoto ? classId.unknown : classId.warehouse),
       unlit: !!mat.isMeshBasicMaterial,
       shadow: !!o.castShadow,
+      cutout: mat.alphaTest > 0,
       ridge: mat.fog === false,
       frontOnly: mat.side === FrontSide && world.determinant() > 0,
       static:

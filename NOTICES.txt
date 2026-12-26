@@ -1,4 +1,4 @@
-ROAM Seoul 0.3
+ROAM Seoul 0.4
 MIT License
 
 Copyright (c) 2026 ROAM Seoul contributors
@@ -425,7 +425,7 @@ concrete_pavers_02 · Amal Kumar · https://polyhaven.com/a/concrete_pavers_02
 grass_ground · Charlotte Baglioni · https://polyhaven.com/a/grass_ground
 kloofendal_48d_partly_cloudy_puresky · Greg Zaal, Jarod Guest · https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
 
-v0.3 — Additional CC0 panoramas, adapted for evening light and rain.
+v0.4 — Additional CC0 panoramas, adapted for evening light and rain.
 Qwantani Sunset (Pure Sky) by Greg Zaal and Jarod Guest · https://polyhaven.com/a/qwantani_sunset_puresky
 Wasteland Clouds (Pure Sky) by Sergej Majboroda and Jarod Guest · https://polyhaven.com/a/wasteland_clouds_puresky
 https://polyhaven.com/license

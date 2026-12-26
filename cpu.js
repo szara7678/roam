@@ -8,7 +8,7 @@ export class SoftwareRenderer {
     this.ctx = canvas.getContext('2d', { alpha: false });
     this.shadowMap = {};
     const mod = (this.mod = new WebAssembly.Instance(new WebAssembly.Module(wasm)).exports);
-    mod.memory.grow(2250);
+    mod.memory.grow(1550);
     this.buffer = mod.memory.buffer;
     this.f = new Float32Array(this.buffer);
     this.u = new Uint32Array(this.buffer);
@@ -90,7 +90,7 @@ export class SoftwareRenderer {
       const [width, height] = this.size;
       const scale = Math.min(
         1.55,
-        Math.sqrt((this.maxPixels || (this.motion ? 280000 : 940000)) / (width * height)),
+        Math.sqrt(Math.min(1360000, this.maxPixels || (this.motion ? 280000 : 940000)) / (width * height)),
       );
       if (canvas.width !== Math.round(width * scale) || canvas.height !== Math.round(height * scale)) {
         this.pr = scale;
@@ -116,8 +116,11 @@ export class SoftwareRenderer {
           new Uint32Array(this.photoSky.getContext('2d').getImageData(0, 0, 2048, 1024).data.buffer),
           this.sky >> 2,
         );
-      this.cache = new WeakMap();
-      this.pos = this.start;
+      if (this.texScene !== scene) {
+        this.texScene = scene;
+        this.cache = new WeakMap();
+        this.pos = this.start;
+      }
     }
     scene.updateMatrixWorld();
     cam.updateMatrixWorld();
@@ -153,8 +156,16 @@ export class SoftwareRenderer {
               tex.getContext('2d').getImageData(0, 0, tex.width, tex.height).data.buffer,
             );
             ptr = this.pos * 4;
-            u.set(arr, this.pos);
-            this.pos += arr.length;
+            const need = this.pos + Math.ceil((arr.length * 4) / 3) + 4;
+            if (need > this.u.length) {
+              m.memory.grow(Math.ceil((need - this.u.length) / 16384) + 128);
+              this.buffer = m.memory.buffer;
+              this.f = new Float32Array(this.buffer);
+              this.u = new Uint32Array(this.buffer);
+              this.saved = '';
+            }
+            this.u.set(arr, this.pos);
+            this.pos += m.pyramid(ptr, tex.width, tex.height);
             this.cache.set(tex, ptr);
           }
         }
@@ -169,12 +180,17 @@ export class SoftwareRenderer {
           th: tex?.height || 0,
           fixed: flags.static,
           mask:
-            (flags.semantic << 8) + (flags.unlit ? 1 : 0) + (flags.ridge ? 2 : 0) + (flags.frontOnly ? 4 : 0),
+            (flags.semantic << 8) +
+            (flags.unlit ? 1 : 0) +
+            (flags.ridge ? 2 : 0) +
+            (flags.frontOnly ? 4 : 0) +
+            (flags.cutout ? 8 : 0),
           shadow: flags.shadow,
         });
       },
       cam,
     );
+    if (buffer !== this.buffer) return this.render(scene, cam);
     // Grow without invalidating ImageData views from an earlier frame.
     let estimate = this.pos;
     const unique = new Set();
@@ -243,7 +259,13 @@ export class SoftwareRenderer {
       m.cast();
       run(1, false);
     }
-    m.finish(+(!this.motion || this.viewport));
+    for (const g of scene.contacts || []) {
+      if (!g.visible || !g.userData.contactSize) continue;
+      const { x, y, z } = g.position;
+      const a = g.rotation.y;
+      m.contact(x, y, z, ...g.userData.contactSize, Math.cos(a), Math.sin(a));
+    }
+    m.finish(+(!this.motion || this.viewport), +(!this.viewport && this.optics !== false));
     const data = new ImageData(new Uint8ClampedArray(buffer, m.frame(), w * h * 4), w, h);
     if (this.viewport) {
       if (!this.photo) {

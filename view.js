@@ -122,7 +122,7 @@ export class View {
     scene.add((this.hemi = new T.HemisphereLight(0xe0f1ff, 0xffe1c9, sim.factory ? 2.15 : 1.83)));
     const sun = (this.sun = new T.DirectionalLight(0xfff2d9, sim.factory ? 1.36 : 2.22));
     sun.castShadow = true;
-    Object.assign(sun.shadow.camera, { left: -34, right: 34, bottom: -34, top: 34, near: 0.5, far: 180 });
+    Object.assign(sun.shadow.camera, { left: -34, right: 34, bottom: -34, top: 34, near: 0.5, far: 245 });
     sun.shadow.mapSize.set(innerWidth < 660 ? 1024 : 2048, innerWidth < 660 ? 1024 : 2048);
     sun.shadow.bias = -0.00022;
     sun.shadow.normalBias = 0.033;
@@ -196,6 +196,7 @@ export class View {
       1,
     );
     b.position.y = 0.052;
+    g.userData.contactSize = [b.scale.x, b.scale.y];
     g.add(b);
   }
   screen(x, y, z) {
@@ -341,6 +342,7 @@ export class View {
       this.track.count = i;
       this.track.instanceMatrix.needsUpdate = true;
     }
+    if (this.scene.cpu || this.sensor) this.scene.contacts = [this.avatar, ...this.entries.values()];
     this.aim(sim);
   }
   setLight(index) {
@@ -352,12 +354,14 @@ export class View {
     objs.forEach((o) => (o.visible = false));
     try {
       if (!this.sensor) this.sensor = this.scene.cpu ? this.r : new SoftwareRenderer(this.captureCanvas);
+      this.scene.contacts = [this.avatar, ...this.entries.values()];
       return this.sensor.measure(this.scene, this.fp);
     } finally {
       objs.forEach((o, i) => (o.visible = state[i]));
     }
   }
   draw() {
+    if (this.scene.cpu) this.r.optics = this.usePost;
     if (!this.scene.cpu && this.usePost) {
       try {
         this.grade ??= new GradePass(this.r);

@@ -1,6 +1,6 @@
 {
   "name": "roam-seoul",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "ROAM Seoul local robot test environment",
   "scripts": {
     "test": "node tests.mjs",

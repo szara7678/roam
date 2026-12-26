@@ -36,3 +36,4 @@ assert(sim.pos.z > 7.8);
 console.log('gravity, 120-ray scan, barrier contact passed');
 sim.world.free();
 await import('./export-support/test.mjs');
+await import('./software/test.mjs');

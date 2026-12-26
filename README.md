@@ -1,8 +1,16 @@
-# ROAM Seoul · v0.3
+# ROAM Seoul · v0.4
 
 A browser simulator and Python training environment for robot navigation on Seoul map data. Collect synchronized observations, replay a controller, inspect a reconstructed indoor scene, or export a local world for Gazebo and Isaac Sim. All examples use synthetic sensors.
 
-![Lighting variants and aligned RGB, depth and semantic frames](docs/preview.jpg)
+![Street views in clear weather, after rain and at sunset](docs/streets.jpg)
+
+## Street rendering in v0.4
+
+Use the weather control at the top of the screen to compare daylight, sunset and wet streets. Press **C** for a street-level camera. The simulation still runs at a fixed 60 Hz physics step. Graphics speed depends on the device. WebGL 2 is recommended for movement, especially with wet reflections enabled.
+
+The WebGL pass traces reflections in screen space, so off-screen objects may disappear in reflections. The software renderer separately shades the RGB camera with mipmapped materials and cutout shadows. Image-space antialiasing for the player does not modify sensor depth or class buffers. Run `node software/test.mjs` to check these invariants. The recordings in `examples/` are the original v0.3 fixtures for reproducibility.
+
+**서울 거리 그래픽** · 광화문광장에서 오른쪽 위 날씨를 ‘비 온 뒤’로 바꾸고 세종대로를 향하면 노면에 차량과 유리창이 비칩니다. 해질녘에는 가로수와 사람의 그림자가 길어집니다. 상점과 건물 외벽, 포장 무늬, 점자블록, 배수구와 조경은 가상 연출입니다. 시뮬레이터의 주행·충돌 형상이나 실제 접근성 판단 자료로 쓰지 마세요.
 
 ## Quick start
 
@@ -24,6 +32,8 @@ Open **dist/index.html** to drive, or **dist/lab.html** to inspect sensor record
 | Inspect sample data | [Synthetic examples](examples/README.md) · [Contributing](CONTRIBUTING.md) |
 
 **Limits.** A navigation sandbox with simplified rigid body proxies. No joint-level locomotion or sensor noise calibration. Urban geometry and elevations are approximate. Video reconstruction requires known camera intrinsics and metric poses. Map and terrain licenses are separate from the MIT code.
+
+![Lighting variants and aligned RGB, depth and semantic frames](docs/preview.jpg)
 
 ## 서울에서 시작하기
 
