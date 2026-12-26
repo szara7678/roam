@@ -6,14 +6,17 @@ from importlib.util import find_spec
 import json
 import math
 from pathlib import Path
+import re
 import sys
 import tempfile
 
+JOINT_TOPIC = '/joint_states'
 TOPICS = {
     '/tf': 'tf2_msgs/msg/TFMessage',
     '/odom': 'nav_msgs/msg/Odometry',
     '/scan': 'sensor_msgs/msg/LaserScan',
     '/action': 'geometry_msgs/msg/Twist',
+    JOINT_TOPIC: 'sensor_msgs/msg/JointState',
 }
 NS = 1_000_000_000
 BEAMS = 120
@@ -26,6 +29,25 @@ def mount_height(value):
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 < value < 20:
         raise ValueError('invalid scan height')
     return float(value)
+
+
+def joint_positions(row):
+    """Optional display kinematics. Preserve original joint names, order and radians."""
+    if 'jointPositionRad' not in row:
+        return None
+    values = row['jointPositionRad']
+    if not isinstance(values, dict) or not values:
+        raise ValueError('jointPositionRad must be a nonempty object')
+    if row.get('jointSource', 'display-kinematics') != 'display-kinematics':
+        raise ValueError('unsupported jointSource')
+    if row.get('modelFormat', 'URDF') not in ('URDF', 'MJCF'):
+        raise ValueError('unsupported modelFormat')
+    for name, angle in values.items():
+        if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.:-]*', name):
+            raise ValueError(f'invalid joint name {name!r}')
+        if type(angle) not in (float, int) or not math.isfinite(angle):
+            raise ValueError(f'invalid joint angle for {name!r}')
+    return values
 
 
 def frames(filename, expected_scene=None):
@@ -56,7 +78,9 @@ def frames(filename, expected_scene=None):
                 last = ns
                 # Older recordings predate per-robot horizontal laser mounts.
                 height = mount_height(row.get('laserHeightM', LASER_Z))
-                yield ns, vals[1:], cmd, scan, height
+                frame = ns, vals[1:], cmd, scan, height
+                joints = joint_positions(row)
+                yield frame if joints is None else (*frame, joints)
             except (KeyError, TypeError, ValueError, OverflowError) as exc:
                 raise ValueError(f'{filename}, line {i}: {exc}') from exc
 
@@ -76,10 +100,12 @@ def samples(filename, expected_scene=None):
 
 
 def messages(frame, interval, cx, cz, classes, portable=False):
-    ns, (x, y, z, yaw, v, omega), cmd, scan, *mount = frame
+    ns, (x, y, z, yaw, v, omega), cmd, scan, *extras = frame
+    height = extras[0] if extras else LASER_Z
+    joints = extras[1] if len(extras) > 1 else None
 
-    def make(name, **kwargs):
-        return classes[name](**kwargs)
+    def make(msg_type, **kwargs):
+        return classes[msg_type](**kwargs)
 
     def array(values, dtype):
         if portable:
@@ -107,7 +133,7 @@ def messages(frame, interval, cx, cz, classes, portable=False):
     east, north, up = x-cx, cz-z, y
     q = orientation(math.pi/2 + yaw)
     base = transform('odom', 'base_link', vector(east,north,up), q)
-    laser = transform('base_link', 'laser', vector(z=mount[0] if mount else LASER_Z), orientation(0.0))
+    laser = transform('base_link', 'laser', vector(z=height), orientation(0.0))
     yield '/tf', make('TFMessage', transforms=[base,laser])
     pose = make('Pose', position=make('Point', x=east,y=north,z=up), orientation=q)
     covariance = array([0.0]*36,'float64')
@@ -123,6 +149,12 @@ def messages(frame, interval, cx, cz, classes, portable=False):
                         ranges=array(ranges,'float32'), intensities=array([],'float32'))
     # Keep recorded actions separate from real actuator command topics.
     yield '/action', motion(*cmd)
+    if joints is not None:
+        # The position vector follows the same insertion order as the names.
+        # Neither velocity nor effort is measured in the visualization.
+        yield JOINT_TOPIC, make('JointState', header=header(''), name=list(joints),
+                                position=array([float(v) for v in joints.values()], 'float64'),
+                                velocity=array([], 'float64'), effort=array([], 'float64'))
 
 
 @contextmanager
@@ -131,27 +163,33 @@ def native_writer(destination):
     from rclpy.serialization import serialize_message
     from builtin_interfaces.msg import Time
     from std_msgs.msg import Header
-    from sensor_msgs.msg import LaserScan
+    from sensor_msgs.msg import JointState, LaserScan
     from nav_msgs.msg import Odometry
     from tf2_msgs.msg import TFMessage
     from geometry_msgs.msg import (Vector3, Point, Quaternion, Transform, TransformStamped, Twist,
                                    Pose, PoseWithCovariance, TwistWithCovariance)
-    classes = {cls.__name__: cls for cls in (Time, Header, LaserScan, Odometry, TFMessage,
+    classes = {cls.__name__: cls for cls in (Time, Header, JointState, LaserScan, Odometry, TFMessage,
                Vector3, Point, Quaternion, Transform, TransformStamped, Twist, Pose,
                PoseWithCovariance, TwistWithCovariance)}
     bag = rosbag2_py.SequentialWriter()
     bag.open(rosbag2_py.StorageOptions(uri=str(destination),storage_id='sqlite3'),
              rosbag2_py.ConverterOptions('cdr','cdr'))
     try:
-        for tid, (topic, typ) in enumerate(TOPICS.items(), start=1):
+        registered = set()
+
+        def register(topic):
+            tid, typ = len(registered) + 1, TOPICS[topic]
             opts = dict(name=topic, type=typ, serialization_format='cdr')
             try:  # Jazzy and newer
                 meta = rosbag2_py.TopicMetadata(id=tid, **opts)
             except TypeError:  # Humble
                 meta = rosbag2_py.TopicMetadata(**opts)
             bag.create_topic(meta)
+            registered.add(topic)
 
         def write(topic, ns, msg):
+            if topic not in registered:
+                register(topic)
             bag.write(topic, serialize_message(msg), ns)
 
         yield classes, write
@@ -170,10 +208,11 @@ def portable_writer(destination):
                if k.split('/')[0] in ('geometry_msgs','builtin_interfaces','std_msgs',
                                         'sensor_msgs','tf2_msgs','nav_msgs')}
     with Writer(destination, version=8) as bag:
-        connections = {topic: bag.add_connection(topic,typ,typestore=store)
-                       for topic,typ in TOPICS.items()}
+        connections = {}
 
         def write(topic, ns, msg):
+            if topic not in connections:
+                connections[topic] = bag.add_connection(topic, TOPICS[topic], typestore=store)
             bag.write(connections[topic], ns, store.serialize_cdr(msg, TOPICS[topic]))
 
         yield classes, write
@@ -230,7 +269,7 @@ def main():
         sys.exit(f'{exc}. Source ROS 2 or install rosbags==0.11.11 and pass --engine rosbags')
     except (OSError, ValueError, RuntimeError) as exc:
         sys.exit(str(exc))
-    print(f'{count} frames, {count*len(TOPICS)} messages ({engine}) -> {args.destination}')
+    print(f'{count} frames ({engine}) -> {args.destination}')
 
 
 if __name__=='__main__':

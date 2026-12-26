@@ -1,14 +1,20 @@
-# ROAM · v0.5
+# ROAM · v0.6
 
 A browser simulator and Python training environment for robot navigation using public maps. The first region is Seoul. Collect synchronized observations, replay a controller, inspect a reconstructed indoor scene, or export a local world for Gazebo and Isaac Sim. All examples use synthetic sensors.
 
-![Gwanghwamun Square, city traffic, lighting and a rover on wet pavement](docs/v05.jpg)
+![Gwanghwamun streets and updated robots](docs/v06.jpg)
 
-## New in v0.5
+## New in v0.6
+
+- Inspect four models converted from published robot descriptions. Three URDFs and the ToddlerBot 2XC MJCF supply mesh geometry and joint frames. See [model preparation and limits](robot_lab/README.md) and [ROS 2 export](ros2/README.md).
+- **광화문광장 → 거리 둘러보기**에서 서점 모퉁이와 빵집, 꽃집, 골목 카페로 이동하세요. 보행자의 옷과 관절 모션, 차량, 접촉 음영과 가로등을 개선했습니다. 상점과 내부 이미지는 가상입니다.
+- **테스트 → ROAM-BC는 어떻게 운전하나요?**에서 다음 경유지와 합성 라이다가 속도 명령에 어떻게 반영되는지 확인하세요. [학습 방법과 48회 주행 결과](reports/v06.md)에 교사 규칙과 기본 경로 추종의 차이, 실험 조건과 수치를 공개합니다.
+
+## Robot selection
 
 Select **로봇 선택** for Leo Rover 1.7, TurtleBot3 Burger, TurtleBot3 Waffle Pi or ToddlerBot 2.0. Each profile sets a speed envelope, footprint, camera and virtual scan origin. Use 1×, 4× or 8× to change simulation time. The old `rover` and `humanoid` identifiers remain available for reproducible scripts.
 
-**광화문광장 → 거리 둘러보기**에서 다섯 장면을 바로 열 수 있습니다. 광화문 일대의 건물, 동상과 전광판을 새로 그렸습니다. 같은 장소에서 옷차림과 보행 동작, 차량 실루엣, 햇빛과 노면 반사를 비교하세요. [로봇별 공개 사양과 시험 결과](reports/v05.md)에 주행 조건과 사진 출처를 정리했습니다.
+**광화문광장 → 거리 둘러보기**에서 아홉 장면을 바로 열 수 있습니다. 광화문 일대의 건물, 동상과 전광판을 새로 그렸습니다. 같은 장소에서 옷차림과 보행 동작, 차량 실루엣, 햇빛과 노면 반사를 비교하세요. [로봇별 공개 사양과 시험 결과](reports/v05.md)에 주행 조건과 사진 출처를 정리했습니다.
 
 ## Street rendering
 

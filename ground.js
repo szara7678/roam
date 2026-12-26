@@ -10,11 +10,12 @@ import stone from './assets/stone.jpg';
 import asphalt from './assets/road.jpg';
 import grass from './assets/grass.jpg';
 import path from './assets/path.jpg';
+import streetShops from './assets/street-shops.jpg';
 
 export const photos = {};
 export async function preload() {
   await Promise.all(
-    Object.entries({ sky, sunset, cloudy, stone, asphalt, grass, path }).map(
+    Object.entries({ sky, sunset, cloudy, stone, asphalt, grass, path, streetShops }).map(
       ([key, src]) =>
         new Promise((resolve, reject) => {
           const img = new Image();

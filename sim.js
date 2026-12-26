@@ -1,3 +1,4 @@
+import { makeJoints } from './joints.js';
 import { fleet, envelopes } from './fleet.js';
 import R from '@dimforge/rapier3d-compat';
 import earcut from 'earcut';
@@ -169,6 +170,7 @@ export class Sim {
     if (this.body) this.world.removeRigidBody(this.body);
     this.type = type;
     this.profile = fleet[type] || null;
+    this.joints = makeJoints(type);
     this.laserHeight = this.profile?.laser ?? 0.42;
     const [r, h] = robots[type];
     this.height = h;
@@ -344,6 +346,8 @@ export class Sim {
       lastPos: { ...this.pos },
     };
     this.route = route;
+    this.auto = { v: 0, w: 0 };
+    this.obs = null;
     this.result = null;
     this.waiting = 0;
     this.nextPlan = this.t + 0.7;
@@ -535,6 +539,10 @@ export class Sim {
     this.maxGrade = Math.max(this.maxGrade, Math.abs(grade * 100));
     this.distance += Math.hypot(delta, dy);
     this.speed = delta / dt;
+    if (this.joints) {
+      const along = -(u.x - this.pos.x) * Math.sin(a) - (u.z - this.pos.z) * Math.cos(a);
+      this.joints.advance(along, this.w * dt, dt);
+    }
     this.pos = { x: u.x, y: Math.max(this.H(u.x, u.z), u.y - this.height / 2), z: u.z, yaw: a };
     for (const o of this.items) {
       Object.assign(o, o.body.translation());
@@ -589,7 +597,15 @@ export class Sim {
       scene: this.scene.name,
       type: this.type,
       laserHeightM: this.laserHeight,
-      ...(this.profile ? { robot: this.profile.name, cameraMountM: this.profile.cam } : {}),
+      ...(this.profile
+        ? {
+            robot: this.profile.name,
+            cameraMountM: this.profile.cam,
+            modelFormat: this.joints.source,
+            jointPositionRad: { ...this.joints.angles },
+            jointSource: 'display-kinematics',
+          }
+        : {}),
       x: round(x),
       y: round(y),
       z: round(z),
@@ -602,6 +618,16 @@ export class Sim {
       omega: round(this.w),
       action: this.action.map(round),
       obs: this.obs?.map(round),
+      ...(this.job && this.auto.intent
+        ? {
+            controller: {
+              inputSI: this.auto.inputSI.map(round),
+              normalizedCommand: this.auto.intent.map(round),
+              requestedMps: round(this.auto.requested),
+              limitedMps: round(this.auto.v),
+            },
+          }
+        : {}),
       collision: this.touch,
       hits: this.hits,
       scan: this.scan,

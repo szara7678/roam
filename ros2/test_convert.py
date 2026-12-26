@@ -12,7 +12,7 @@ import camera_bag
 
 from rosbags.rosbag2 import Reader
 from rosbags.typesys import Stores, get_typestore
-from convert import convert, TOPICS
+from convert import convert, TOPICS, JOINT_TOPIC
 
 ENGINE = os.environ.get('ROAM_ENGINE','rosbags')
 
@@ -40,6 +40,7 @@ class TestBag(unittest.TestCase):
         store=get_typestore(Stores.ROS2_HUMBLE)
         topics=Counter()
         with Reader(self.bag) as reader:
+            self.assertNotIn(JOINT_TOPIC, {c.topic for c in reader.connections})
             for connection,ns,raw in reader.messages():
                 key=connection.topic
                 topics[key]+=1
@@ -71,7 +72,7 @@ class TestBag(unittest.TestCase):
                     self.assertEqual(laser.transform.translation.z,.42)
                 elif key=='/action':
                     self.assertEqual((msg.linear.x,msg.angular.z),(1.8,.35))
-        self.assertEqual(topics,{topic:3 for topic in TOPICS})
+        self.assertEqual(topics,{topic:3 for topic in TOPICS if topic != JOINT_TOPIC})
         with self.assertRaises(FileExistsError):
             convert(self.source,self.bag,engine=ENGINE)
 
@@ -122,6 +123,57 @@ class TestBag(unittest.TestCase):
                     if path == extended:
                         self.assertEqual(tf['ground_lidar'].transform.translation.z, ground_z)
                         self.assertEqual(messages[camera_bag.CLOUD].header.frame_id, 'ground_lidar')
+
+    def zipped_rows(self, count):
+        source = self.base / 'joints.zip'
+        metadata = {'frames': count, 'photos': 0, 'camera': {
+            'schema': 'roam-camera-1', 'projection': 'pinhole',
+            'width': 320, 'height': 180, 'K': [150, 0, 160, 0, 150, 90, 0, 0, 1]}}
+        with ZipFile(source, 'w') as archive:
+            archive.writestr('metadata.json', json.dumps(metadata))
+            archive.writestr('run.jsonl', self.source.read_bytes())
+        return source
+
+    def test_optional_joint_states(self):
+        store = get_typestore(Stores.ROS2_HUMBLE)
+        for model, values in [('URDF', {'wheel_right_joint': 9.25, 'wheel_left_joint': -5}),
+                              ('MJCF', {'neck_yaw_drive': -.28, 'left_knee': .4})]:
+            with self.subTest(model=model):
+                self.write_rows(self.frame, dict(self.frame, t=2.1, modelFormat=model,
+                                jointPositionRad=values, jointSource='display-kinematics'),
+                                dict(self.frame, t=2.2))
+                plain, extended = self.base / model, self.base / (model + '_zip')
+                self.assertEqual(convert(self.source, plain, engine=ENGINE), (3, ENGINE))
+                counts = camera_bag.convert(self.zipped_rows(3), extended, verify=True)
+                self.assertEqual(counts[JOINT_TOPIC], 1)
+                self.assertEqual(sum(counts.values()), 13)
+                info = json.loads((extended / 'roam_sensors.json').read_text())
+                self.assertEqual(info['joints']['source'], 'display-kinematics')
+                for bag in [plain, extended]:
+                    with Reader(bag) as reader:
+                        rows = [(c, ns, raw) for c, ns, raw in reader.messages()
+                                if c.topic == JOINT_TOPIC]
+                    self.assertEqual(len(rows), 1)
+                    c, ns, raw = rows[0]
+                    self.assertEqual(c.msgtype, 'sensor_msgs/msg/JointState')
+                    self.assertEqual(ns, 2_100_000_000)
+                    msg = store.deserialize_cdr(raw, c.msgtype)
+                    self.assertEqual(msg.header.stamp.sec * 10**9 + msg.header.stamp.nanosec, ns)
+                    self.assertEqual(msg.name, list(values))
+                    self.assertEqual(list(msg.position), list(values.values()))
+                    self.assertEqual((len(msg.velocity), len(msg.effort)), (0, 0))
+
+    def test_reject_joint_errors(self):
+        for value in [None, [], {}, {'': 0}, {'joint name': .1}, {'joint\x00name': .1},
+                      {'a': True}, {'b': '0.2'}, {'c': float('inf')}, {'d': float('nan')}]:
+            with self.subTest(value=value):
+                self.write_rows(dict(self.frame, jointPositionRad=value))
+                with self.assertRaisesRegex(ValueError, 'joint'):
+                    convert(self.source, self.bag, engine=ENGINE)
+                self.assertFalse(self.bag.exists())
+                with self.assertRaisesRegex(ValueError, 'joint'):
+                    camera_bag.convert(self.zipped_rows(1), self.bag, verify=True)
+                self.assertFalse(self.bag.exists())
 
     def test_manual_centre(self):
         self.assertEqual(convert(self.source,self.bag,cx=10,cz=-4,engine=ENGINE),(3,ENGINE))

@@ -1,3 +1,4 @@
+import { descriptions } from './joints.js';
 import { fleet } from './fleet.js';
 import { attach, calibration, classes, preview } from './sensors.js';
 import { climates } from './lighting.js';
@@ -193,6 +194,7 @@ function resetRecord() {
   shots = {};
   captured = 0;
 }
+let lastLookout = null;
 let zone = null,
   swapping = false,
   lastSwap = 0;
@@ -203,6 +205,10 @@ const lookouts = [
   ['문화회관', -6, -15, 1.57, 1, 0, -0.125, 0],
   ['노을 속 광장', 0.4, 1, 0, 0, 1, -0.037, 0],
   ['비 온 뒤 횡단보도', 6, -17, -1.66, 1, 2, -0.073, -0.08],
+  ['빵집 앞', -39.3, 143.5, 0, 1, 0, -0.14, 0.97],
+  ['서점 모퉁이', -38.5, 148, 0, 1, 0, -0.11, 0.63],
+  ['꽃집 앞', -39.5, 114, 0, 1, 0, -0.16, 1.24],
+  ['골목 카페', -67, 97, 1.57, 1, 1, -0.16, 1.31],
 ];
 function setup(i, center = null, auto = false, lookout = null) {
   const [label, x, z, a] = center
@@ -272,6 +278,7 @@ function setup(i, center = null, auto = false, lookout = null) {
       }
     }
   }
+  lastLookout = lookout;
   local = i;
   zone = center;
   $('place').textContent = label;
@@ -436,6 +443,7 @@ const title = {
   nav: '목적지 지정',
   place: '환경 편집',
   lab: '주행 테스트',
+  whybc: 'ROAM-BC · 판단 과정',
   crop: '3D 지도 추출',
   light: '빛과 날씨',
   data: '센서 기록',
@@ -481,6 +489,8 @@ function panel(t) {
         o.brand +
         ' · ' +
         o.kind +
+        ' · ' +
+        descriptions[id].source +
         '</small></span><span>' +
         o.speed.toFixed(2) +
         ' m/s<small>높이 ' +
@@ -488,8 +498,23 @@ function panel(t) {
         ' mm</small></span></button>';
     }
     s +=
-      '<p>실제 기종의 높이와 속도 한도를 반영한 간이 모델입니다. 센서와 충돌체는 가상이며 관절 토크나 균형 제어는 모사하지 않습니다.</p>' +
+      '<p>공개 설계의 부품과 관절을 불러왔습니다. 주행에는 원기둥 충돌체와 가상 센서를 씁니다. 보행은 관절 애니메이션입니다.</p>' +
       '<small>모델 옆 1× 버튼을 누르면 전체 시뮬레이션 시간이 4×, 8×로 바뀝니다. 기록은 시뮬레이션 시간 기준입니다.</small>';
+    if (sim.profile) {
+      const desc = descriptions[sim.type];
+      s +=
+        '<h3>' +
+        sim.profile.name +
+        '</h3>' +
+        stats([
+          ['모델', desc.source + ' · 링크 ' + desc.links.length + '개'],
+          ['회전 관절', Object.keys(sim.joints.angles).length + '개'],
+          ['가상 라이다 높이', Math.round(sim.laserHeight * 1000) + ' mm'],
+        ]) +
+        (view ? btn('detailRobot', '기체 가까이 보기', 'focus') : '') +
+        btn('jointPose', '현재 관절 각도 저장', 'download') +
+        '<small>주행 기록에도 관절별 표시 각도가 라디안 단위로 저장됩니다.</small>';
+    }
     if (sim.profile)
       s +=
         '<p><a href="' +
@@ -504,6 +529,8 @@ function panel(t) {
       cols(btn('dong', '세종대로 횡단', 'walk'), btn('namsan', '남산 오르막', 'route')) +
       (view
         ? '<hr><small>거리 둘러보기 · 현재 이동 모드 유지</small>' +
+          cols(...lookouts.slice(5, 7).map(([label], i) => btn('look' + (i + 5), label, 'camera'))) +
+          cols(...lookouts.slice(7, 9).map(([label], i) => btn('look' + (i + 7), label, 'camera'))) +
           cols(...lookouts.slice(0, 2).map(([label], i) => btn('look' + i, label, 'camera'))) +
           cols(...lookouts.slice(2, 4).map(([label], i) => btn('look' + (i + 2), label, 'camera'))) +
           btn('look4', lookouts[4][0], 'camera', 'wide')
@@ -575,6 +602,7 @@ function panel(t) {
         'wide ' + (sim.policy && sim.policy !== base ? 'active' : ''),
       ) +
       '<small id="policyInfo"></small>' +
+      btn('whybc', 'ROAM-BC는 어떻게 운전하나요?', 'help') +
       btn('weights', '기본 정책 내려받기', 'download') +
       '<hr>' +
       opt('laser', 'LiDAR 광선 표시', laser) +
@@ -674,6 +702,21 @@ function panel(t) {
       btn('report', '결과 JSON 저장', 'download', 'primary wide') +
       btn('again', '같은 출발점에서 재시도', 'reset');
   }
+  if (t === 'whybc') {
+    s +=
+      '<p>BC는 행동 복제입니다. 길을 따라가고 장애물 앞에서 감속하는 규칙을 작은 신경망이 따라 배웠습니다.</p>' +
+      '<small>가상 관측 25,000개로 학습하고 3,000개로 검증했습니다. 카메라 영상은 입력에 포함되지 않습니다.</small>' +
+      '<h3>다음 경유지와 라이다 · 10 Hz</h3><div id="intentReadout"></div>' +
+      '<small>길 찾기는 지도에서 따로 수행합니다. 신경망이 제안한 속도는 경유지 거리와 장애물까지의 여유에 따라 더 낮아질 수 있습니다.</small>' +
+      btn(
+        'bcTrace',
+        sim.job && sim.policy === base ? '주행 화면으로 돌아가기' : 'ROAM-BC 예시 주행 시작',
+        'route',
+        'wide primary',
+      ) +
+      btn('compare', '같은 조건에서 두 방식 비교', 'activity') +
+      btn('lab', '주행 테스트로 돌아가기', 'right');
+  }
   if (t === 'compare') {
     s +=
       '<p>같은 출발점과 보행자 초기 상태에서 경로 추종과 학습 정책을 비교합니다. 외부 정책을 선택하지 않으면 ROAM-BC를 사용합니다. 편집한 물체는 포함하지 않습니다.</p>';
@@ -713,7 +756,7 @@ function panel(t) {
       '<p>모바일은 왼쪽 조이스틱으로 이동하고 두 손가락으로 확대합니다. 지면을 한 번 눌러 바로 자동 이동할 수도 있습니다.</p>' +
       btn('restore', '기본 시점 복원', 'focus') +
       btn('lab', '주행 테스트 열기', 'lab') +
-      '<hr><small>ROAM v0.5 · Rapier 3D · 60 Hz<br>서울 OSM 지도와 Copernicus GLO-30 지표면을 사용합니다. 약 25 × 31 m 간격의 자료에서 지면을 추정합니다. 도로와 보도 정보가 연결되는 구간에 가상 경계석과 횡단부를 추가했습니다. 실측 경사로나 교량 높이는 포함되지 않습니다. 보도 폭과 일부 횡단 방향은 추정치입니다. 건물 높이는 태그, 층수 또는 추정값이며 건물 외관과 가로 시설, 인물, 차량은 가상입니다. 실제 안전성 검증용으로 사용할 수 없습니다.</small><p><small>' +
+      '<hr><small>ROAM v0.6 · Rapier 3D · 60 Hz<br>서울 OSM 지도와 Copernicus GLO-30 지표면을 사용합니다. 약 25 × 31 m 간격의 자료에서 지면을 추정합니다. 도로와 보도 정보가 연결되는 구간에 가상 경계석과 횡단부를 추가했습니다. 실측 경사로나 교량 높이는 포함되지 않습니다. 보도 폭과 일부 횡단 방향은 추정치입니다. 건물 높이는 태그, 층수 또는 추정값이며 건물 외관과 가로 시설, 인물, 차량은 가상입니다. 실제 안전성 검증용으로 사용할 수 없습니다.</small><p><small>' +
       demNotice +
       '</small><p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a></p>' +
       btn('osm', '가공 지도 JSON 저장', 'download') +
@@ -909,7 +952,7 @@ function action(k) {
     }, 85);
     return;
   }
-  if (/^look[0-4]$/.test(k) && view) return setup(0, null, false, lookouts[Number(k.at(-1))]);
+  if (/^look[0-8]$/.test(k) && view) return setup(0, null, false, lookouts[Number(k.at(-1))]);
   if (k.startsWith('spawn')) return setup(+k.slice(5));
   if (k.startsWith('obj-')) {
     selection = k.slice(4);
@@ -917,6 +960,48 @@ function action(k) {
     return;
   }
   switch (k) {
+    case 'detailRobot':
+      if (sim.profile && view) {
+        panel('');
+        view.reset();
+        view.mode = 0;
+        view.zoom = 0.51;
+        view.orbit = 2.48;
+        view.elev = 0.16;
+        mapMode(false);
+      }
+      break;
+    case 'jointPose':
+      if (sim.joints)
+        save(
+          'joints.json',
+          JSON.stringify(
+            {
+              robot: sim.profile.name,
+              model: sim.joints.source,
+              time: sim.t,
+              source: 'display-kinematics',
+              jointPositionRad: sim.joints.angles,
+            },
+            null,
+            2,
+          ),
+          'application/json',
+        );
+      break;
+    case 'whybc':
+      panel('whybc');
+      break;
+    case 'bcTrace':
+      if (sim.job && sim.policy === base) {
+        panel('');
+        return;
+      }
+      sim.stop();
+      sim.policy = base;
+      action('example');
+      panel('whybc');
+      break;
     case 'city':
       selectCity();
       break;
@@ -970,7 +1055,7 @@ function action(k) {
       msg('배치한 물체를 지웠습니다.');
       break;
     case 'restart':
-      setup(local, zone);
+      setup(local, zone, false, lastLookout);
       break;
     case 'restore':
       if (view) {
@@ -1083,6 +1168,25 @@ function refresh() {
   if (!sim) return;
   const o = sim.pos,
     job = sim.job;
+  const explain = $('intentReadout');
+  if (explain) {
+    const a = sim.auto;
+    if (!sim.job || !a.inputSI || sim.policy !== base) {
+      explain.textContent =
+        sim.job && sim.policy !== base
+          ? '다른 제어기가 선택되어 있습니다.'
+          : '예시 주행을 시작하면 여기에 판단 근거가 표시됩니다.';
+    } else {
+      const [angle, d, f, l, r] = a.inputSI;
+      explain.innerHTML = stats([
+        ['방향 오차', ((angle * 180) / Math.PI).toFixed(1) + '°'],
+        ['경유지까지', d.toFixed(2) + ' m'],
+        ['왼쪽 · 정면 · 오른쪽', [l, f, r].map((x) => x.toFixed(1)).join(' · ') + ' m'],
+        ['전진 제안 → 제한 후', a.requested.toFixed(2) + ' → ' + a.v.toFixed(2) + ' m/s'],
+        ['회전 명령', sim.action[1].toFixed(2) + ' rad/s'],
+      ]);
+    }
+  }
   $('speed').textContent = sim.speed.toFixed(sim.profile ? 2 : 1);
   $('hits').textContent = sim.hits;
   const slope = 100 * sim.scene.grade(o.x, o.z, o.yaw);

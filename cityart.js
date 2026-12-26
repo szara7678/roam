@@ -5,6 +5,7 @@ import earcut from 'earcut';
 import { terrain as originalTerrain, texture } from './terrain.js';
 import { westTower, theatre, graniteTower } from './plaza.js';
 import { landmarks } from './landmarks.js';
+import { categories, shopBuilder, upperFloor } from './street-retail.js';
 import { rng } from './layout.js';
 
 export { texture };
@@ -131,7 +132,12 @@ function glazing(material, photo) {
         `
       #include <roughnessmap_fragment>
       float seGlass=smoothstep(.026,.105,diffuseColor.b-diffuseColor.r);
-      roughnessFactor=mix(.81,.147,seGlass);
+      vec2 seTile=sePosition.xz*vec2(.74,.85)+vec2(sePosition.y*.26,sePosition.y*1.87);
+      float seDust=seNoise(seTile*1.77)*.65+seNoise(seTile*4.15)*.35;
+      float seGrout=seNoise(seTile*vec2(23.,1.13));
+      float seMasonry=(1.-seGlass)*(seDust*.11+seGrout*.084-.097);
+      diffuseColor.rgb*=1.+seMasonry;
+      roughnessFactor=mix(.72+.19*seDust,.11+.08*seDust,seGlass);
     `,
       )
       .replace(
@@ -541,6 +547,26 @@ function wallTexture(style) {
           }
         }
       }
+      // Sills accumulate dust and leave narrow irregular run-off on the
+      // first rows of stone. Keep curtain-wall coatings mostly clear.
+      if (!curtain) {
+        for (let j = 0; j < HEIGHT_IN_FLOORS; j++)
+          for (let i = 0; i < WIDTH_IN_BAYS; i++) {
+            const x = 64 * i,
+              y = j * 128;
+            const cap = y + head + win;
+            const wash = ramp(0, cap, 0, cap + 23, [
+              [0, '#1e25288b'],
+              [0.23, '#473f3546'],
+              [1, '#4a464700'],
+            ]);
+            fill(wash, x + 1, cap, 62, 23);
+            for (let k = 0; k < 15; k++)
+              fill('#42352815', x + r() * 64, cap, 0.35 + r() * 1.38, 1 + r() * 19);
+            fill('#fffcedb8', x + jamb * 0.43, cap + 1, 64 - jamb * 0.86, 1.42);
+            fill('#161d2558', x, 0 + y, 64, 1.45);
+          }
+      }
       patina(c, rasterW, rasterH, r, curtain ? 4 : 8, true);
     },
     true,
@@ -597,199 +623,6 @@ function bannerTexture(index) {
 }
 
 // Generic retail categories only. There is no POI or real merchant attribution.
-// Shop bays and signals are visual decorations, independent of the physics layout.
-const categories = [
-  ['커피', 'COFFEE', '#174e45', '#f7ecce'],
-  ['제과점', 'BAKERY', '#a6633b', '#fff0cb'],
-  ['서점', 'BOOKS', '#354965', '#f3eee0'],
-  ['꽃집', 'FLOWERS', '#e4dad1', '#584444'],
-  ['식당', 'KITCHEN', '#862e27', '#fff2d8'],
-  ['문구', 'STATIONERY', '#d5ac5e', '#29383b'],
-  ['식료품', 'GROCERY', '#425046', '#f8eeda'],
-  ['분식', 'SNACKS', '#c16c51', '#fff6db'],
-];
-function shopTexture(index) {
-  const [, en, bg, fg] = categories[index],
-    r = rng(index * 2311 + 89);
-  return texture(640, 275, (c, w, h) => {
-    c.scale(1.25, 1.25);
-    const fill = (color, ...args) => {
-      c.fillStyle = color;
-      c.fillRect(...args);
-    };
-    const glow = (x, y, radius, top) => {
-      const g = c.createRadialGradient(x, y, 0, x, y, radius);
-      g.addColorStop(0, top);
-      g.addColorStop(1, '#ffc37400');
-      fill(g, x - radius, y - radius, 2 * radius, 2 * radius);
-    };
-    const fade = (a, b, t, u) => {
-      const g = c.createLinearGradient(0, t, 0, u);
-      g.addColorStop(0, a);
-      g.addColorStop(1, b);
-      return g;
-    };
-    const ellipse = (x, y, a, b, paint) => {
-      c.beginPath();
-      c.ellipse(x, y, a, b, 0, 0, TAU);
-      c.fillStyle = paint;
-      c.fill();
-    };
-    const food = [0, 1, 4, 7].includes(index);
-    const colors = [
-      '#e5dcb3',
-      '#ce9162',
-      '#bf8750',
-      '#c65739',
-      '#4b7e77',
-      '#d69f60',
-      '#d2b055',
-      '#e8e1c9',
-      '#8e7254',
-      '#93b9bb',
-    ];
-    fill('#202327', 0, 0, 512, 220);
-    fill(fade('#161c1c', food ? '#7f583d' : '#6c7e80', 57, 166), 6, 56, 500, 152);
-    for (let i = 0; i < 10; i++) {
-      fill('#2f251faa', 8 + 51 * i, 86, 3, 90);
-      fill('#ffd9a74f', 11 + 51 * i, 86, 1, 88);
-    }
-    fill('#131b1c', 6, 82, 500, 5);
-    fill(fade('#845d43', '#21272a', 167, 208), 6, 167, 500, 41);
-    for (let i = 0; i < 21; i++) {
-      const a = 9 + i * 24.6;
-      c.beginPath();
-      c.moveTo(a, 167);
-      c.lineTo(a + (a - 256) * 0.38, 213);
-      c.lineWidth = 1;
-      c.strokeStyle = '#221f1b84';
-      c.stroke();
-    }
-    for (let k = 0; k < 4; k++) {
-      const x = k * 125 + 7;
-      for (let j = 0; j < 3; j++) {
-        const lampX = x + 14 + 41 * j;
-        fill('#fff8cc', lampX, 83, 16, 2);
-        glow(lampX + 8, 86, 28, '#ffd8a7b0');
-      }
-      if (k === 1) {
-        fill('#1d2a2d', x + 19, 95, 87, 69);
-        fill('#fae7b597', x + 22, 96, 79, 1.5);
-        fill('#baa189', x + 68, 143, 34, 20);
-        fill('#efd1a5', x + 66, 140, 36, 3);
-        continue;
-      }
-      if (index === 3) {
-        for (let j = 0; j < 5; j++) {
-          const px = x + 11 + 24 * j;
-          fill('#b87d52', px - 8, 162, 17, 24);
-          for (let i = 0; i < 18; i++) {
-            const sx = px + 15 * (r() - 0.5),
-              sy = 116 + r() * 45;
-            fill('#486444', sx, sy, 1, 163 - sy);
-            ellipse(sx, sy, 4, 5, r() > 0.5 ? '#da998d' : '#95ad6f');
-          }
-        }
-      } else if (food && index !== 1 && k === 0) {
-        for (let j = 0; j < 2; j++) {
-          const px = x + j * 56 + 6;
-          fill('#231f1b', px + 21, 149, 5, 41);
-          fill('#261d16', px + 3, 150, 43, 6);
-          fill('#bc8152', px + 3, 147, 43, 3);
-          fill('#e4dfca', px + 17, 139, 9, 8);
-          fill('#412b1f', px, 141, 3, 51);
-          fill('#34231b', px + 1, 163, 19, 4);
-          fill('#603e27', px + 16, 166, 3, 26);
-        }
-      } else {
-        for (let j = 0; j < 3; j++) {
-          const y = 133 + j * 20;
-          fill('#201d18', x + 3, y, 116, 6);
-          fill('#cc935f', x + 3, y, 116, 1.7);
-          fill('#fed098', x + 4, y + 4, 114, 1.2);
-          const count = index === 1 ? 6 : 16;
-          for (let i = 0; i < count; i++) {
-            const px = x + 5 + (110 * i) / count;
-            if (index === 1) {
-              glow(px + 9, y - 7, 20, '#ffdca4a5');
-              ellipse(px + 9, y - 4, 9, 5 + r() * 4, '#c27c34');
-              ellipse(px + 8, y - 6, 7, 3, '#e8ae68');
-              fill('#fbdf8d', px + 3, y - 8, 4, 1.8);
-            } else {
-              const size = 6 + r() * 11;
-              fill(colors[floor(r() * colors.length)], px, y - size, 5.6, size);
-              fill('#fff6deaa', px + 1, y - 5, 3.7, 2);
-            }
-          }
-        }
-        fill('#2d2a23', x + 4, 177, 114, 13);
-      }
-      if (food) {
-        fill('#241912', x + 54, 56, 1.1, 43);
-        ellipse(x + 55, 98, 13, 6, '#191816');
-        ellipse(x + 55, 101, 11, 2.5, '#fff9bf');
-        glow(x + 55, 107, 34, '#ffca7fa8');
-        glow(x + 55, 102, 15, '#fffbbc9f');
-      }
-    }
-    const city = reflectedStreet(512, 157, index, true);
-    c.globalAlpha = 0.31;
-    c.drawImage(city, 6, 55, 500, 157);
-    c.globalAlpha = 1;
-    fill(fade('#0719205f', '#c6e2e01d', 60, 211), 7, 55, 497, 155);
-    fill(fade('#09141bce', '#07162200', 55, 84), 5, 55, 503, 30);
-    // Shopfront transom, glazed double doors and paired metal handles.
-    for (let i = 0; i <= 4; i++) {
-      fill('#182322', 5 + i * 125, 54, 5, 159);
-      fill('#a9987a', 5 + i * 125, 54, 1.1, 159);
-    }
-    fill('#142020', 1, 95, 510, 4);
-    fill('#aeac94', 1, 95, 510, 1);
-    fill('#2a2623', 8, 188, 119, 24);
-    fill('#2a2623', 262, 188, 240, 24);
-    fill('#182322', 192, 97, 5, 116);
-    for (const x of [182, 205]) {
-      fill('#191f1faa', x + 1, 144, 4, 28);
-      fill('#ded4bf', x, 143, 2.2, 28);
-    }
-    fill('#ffffff60', 135, 147, 119, 3);
-    c.fillStyle = '#f8ebce';
-    c.font = 'bold 7px sans-serif';
-    c.textAlign = 'center';
-    c.fillText('OPEN', 160, 127);
-    // Window notice and lettering are fictional, generic retail labels.
-    const px = index % 2 ? 450 : 23;
-    fill('#121c1c88', px + 1, 113, 36, 55);
-    fill(index % 2 ? '#e4be83' : '#e1dfd2', px, 111, 35, 54);
-    fill(bg, px, 111, 35, 9);
-    ellipse(px + 17, 135, 9, 8, index === 1 ? '#9e5c2c' : bg);
-    fill('#4a4642', px + 7, 150, 21, 2);
-    fill('#4a4642', px + 11, 155, 13, 1.5);
-    const board = index === 1 ? '#433024' : bg;
-    fill(board, 2, 1, 508, 52);
-    fill(fade('#0000008a', '#00000000', 1, 18), 2, 1, 508, 23);
-    fill('#00000055', 3, 52, 506, 5);
-    fill('#fdfaed86', 2, 49, 508, 1);
-    const title = ['원두커피', '오늘의 빵', '서점', '꽃집', '한식당', '문구', '식료품', '분식'][index];
-    c.fillStyle = fg;
-    c.textAlign = 'center';
-    c.font = 'bold 29px "Noto Sans CJK KR",sans-serif';
-    c.shadowColor = '#100f0ec0';
-    c.shadowBlur = 3;
-    c.shadowOffsetY = 2;
-    c.fillText(title, 201, 38, 180);
-    c.font = 'bold 16px sans-serif';
-    c.fillText(en.split('').join(' '), 345, 35, 120);
-    c.shadowColor = '#00000000';
-    if (index === 1) {
-      for (const dx of [-1, 0, 1]) ellipse(99 + dx * 6, 28 + abs(dx) * 3, 4, 9, fg);
-      fill(fg, 88, 34, 22, 1.3);
-    }
-    for (const x of [102, 253, 410]) glow(x, 4, 41, '#fff1cd35');
-    patina(c, w, h, r, 4.2);
-  });
-}
-
 function crossingSign() {
   return texture(128, 128, (c) => {
     c.fillStyle = '#f5f5f2';
@@ -1182,23 +1015,31 @@ function furniture(scene, height) {
     return material;
   });
   const posters = [0, 1].map(
-    (i) => new T.MeshBasicMaterial({ map: prepared('poster' + i, () => bannerTexture(i)), side: T.DoubleSide }),
+    (i) =>
+      new T.MeshBasicMaterial({ map: prepared('poster' + i, () => bannerTexture(i)), side: T.DoubleSide }),
   );
-  const signMaterials = new Map(),
-    shops = new Map();
+  const signMaterials = new Map();
+  const paintShop = shopBuilder({
+    item,
+    box,
+    board,
+    pole,
+    stone,
+    wood,
+    metal,
+    prepared,
+    reflectedStreet,
+    patina,
+    cpu: scene.cpu,
+  });
   let semantic = 'fixture';
   const select = (tag) => {
     semantic = tag;
   };
   const blades = new Map();
   let signalMat, crossingMat, walkMat, routeMat;
-  function storefront(x, z, y, w, h, yaw, index) {
-    let mat = shops.get(index);
-    if (!mat)
-      shops.set(
-        index,
-        (mat = new T.MeshBasicMaterial({ map: prepared('bay' + index, () => shopTexture(index)) })),
-      );
+  function storefront(x, z, y, w, h, yaw, index, detail = false) {
+    paintShop(x, z, y, w, h, yaw, index, detail);
     const nx = sin(yaw),
       nz = cos(yaw);
     if (w > 5.75 && h >= 3.1 && index % 3 !== 0) {
@@ -1235,49 +1076,6 @@ function furniture(scene, height) {
         );
       }
       select(prev);
-    }
-    // Keep the threshold and exterior door stiles distinct in oblique views.
-    box(x + nx * 0.19, y + 0.063, z + nz * 0.19, w, 0.126, 0.379, 0x7b7974, yaw, stone);
-    for (const t of [-0.242, 0, 0.247]) {
-      box(
-        x + nx * 0.162 + nz * t * w,
-        y + h * 0.378,
-        z + nz * 0.162 - nx * t * w,
-        0.07,
-        h * 0.751,
-        0.067,
-        0x334045,
-        yaw,
-      );
-    }
-    item(board, mat, x + nx * 0.139, y + h * 0.5, z + nz * 0.139, w, h, 1, 0xffffff, yaw);
-    box(x + nx * 0.193, y + h + 0.024, z + nz * 0.193, w + 0.048, 0.096, 0.391, 0x333a3d, yaw);
-    if (index % 2 === 0) {
-      box(
-        x + nx * 0.359,
-        y + h * 0.736,
-        z + nz * 0.359,
-        w - 0.081,
-        0.154,
-        0.648,
-        categories[index][2],
-        yaw,
-        metal,
-        0.138,
-      );
-      box(x + nx * 0.641, y + h * 0.711, z + nz * 0.641, w - 0.081, 0.112, 0.062, categories[index][2], yaw);
-    }
-    for (const k of [-1, 1]) {
-      box(
-        x + nx * 0.089 + nz * k * w * 0.5,
-        y + h * 0.5,
-        z + nz * 0.089 - nx * k * w * 0.5,
-        0.119,
-        h,
-        0.151,
-        0x333c40,
-        yaw,
-      );
     }
   }
   function signal(x, z, angle, toCenter, span, plaza = false) {
@@ -1697,7 +1495,8 @@ function furniture(scene, height) {
     const { x, z, w, h, d, yaw = 0, color, kind } = o;
     const ground = height(x, z),
       y = ground + o.y;
-    if (kind === 'curb' || kind === 'tree' || kind === 'bronze' || kind === 'plinth' || kind === 'gate') return;
+    if (kind === 'curb' || kind === 'tree' || kind === 'bronze' || kind === 'plinth' || kind === 'gate')
+      return;
     if (kind === 'planter') {
       box(x, ground + h * 0.457, z, w, h * 0.914, d, 0xcec9bc, yaw, stone);
       box(x, ground + h * 0.91, z, w + 0.044, 0.089, d + 0.039, 0xe8e3d9, yaw, stone);
@@ -1724,7 +1523,17 @@ function furniture(scene, height) {
         );
       }
       for (let i = 0; i < 5; i++) {
-        box(x - 0.259 + i * 0.129, ground + 0.458, z, 0.117, 0.083, d, i % 2 ? 0xc08b5b : 0xb8794f, yaw, wood);
+        box(
+          x - 0.259 + i * 0.129,
+          ground + 0.458,
+          z,
+          0.117,
+          0.083,
+          d,
+          i % 2 ? 0xc08b5b : 0xb8794f,
+          yaw,
+          wood,
+        );
       }
       for (let i = 0; i < 3; i++)
         box(
@@ -1948,26 +1757,33 @@ function architecture(scene, l, height, art, photo) {
     const seed = Math.abs(Math.imul(featureHash ^ (featureHash >>> 16), 0x1b873593));
     const choices =
       h < 11 ? [3, 3, 4, 0, 5, 7] : h < 22 ? [0, 3, 6, 7, 8, 2, 5, 4] : [1, 2, 7, 6, 0, 8, 1, 6, 7, 2];
-    const style = insurance
-      ? 6
-      : embassy
-        ? 8
-        : historic
-          ? -1
-          : hall
-            ? 5
-            : apt
-              ? 4
-              : tower || plazaOffice
-                ? 1
-                : museum
-                  ? 2
-                  : publicBldg
-                    ? 0
-                    : choices[(seed >>> 8) % choices.length];
+    const market = central && Z >= 100 && Z < 144 && X > -96 && X < -38;
+    const style = market
+      ? Z > 120
+        ? 0
+        : X < -54
+          ? 3
+          : 7
+      : insurance
+        ? 6
+        : embassy
+          ? 8
+          : historic
+            ? -1
+            : hall
+              ? 5
+              : apt
+                ? 4
+                : tower || plazaOffice
+                  ? 1
+                  : museum
+                    ? 2
+                    : publicBldg
+                      ? 0
+                      : choices[(seed >>> 8) % choices.length];
     const tall = h >= 7.1 && !historic,
-      opening = tall && near && !plazaOffice && !insurance && !publicBldg && hw > 7 && hd > 7;
-    const lobby = min(top, bottom + (opening ? min(h * 0.39, 4.14) : 0));
+      opening = tall && near && !plazaOffice && !insurance && !publicBldg && (market || (hw > 7 && hd > 7));
+    const lobby = min(top, bottom + (opening ? min(h * (market ? 0.46 : 0.39), 4.14) : 0));
     const floors = max(1, round((top - lobby) / (apt ? 3.1 : 3.68)));
     const neutral = [0xf8f4ed, 0xc7d9e4, 0xf9e6cf, 0xb6bbc0, 0xedf4ff, 0xd3c2a8, 0xe1e5dc];
     const baseColor = historic ? 0xb7482c : h < 4.2 ? 0xbab4a2 : neutral[(seed >>> 12) % neutral.length];
@@ -1993,7 +1809,7 @@ function architecture(scene, l, height, art, photo) {
       const u = ((seed + 3 * i) % WIDTH_IN_BAYS) / WIDTH_IN_BAYS,
         wallIndex = h < 3.55 ? -1 : style;
       face(-1, x, z, a, d, low, bottom, u, u + length / 3, 0, (bottom - low) / 3, 0x9b9a91, 0.7);
-      if (opening) face(5, x, z, a, d, bottom, lobby, u, u + amount, 0, 1 / HEIGHT_IN_FLOORS, 0xf8f6f1, 0.98);
+      let shops = false;
       // Only dress sufficiently wide street-facing fronts. No POIs are emitted.
       if (
         opening &&
@@ -2013,9 +1829,29 @@ function architecture(scene, l, height, art, photo) {
           const code = Math.abs(Math.imul(round(cx * 11), 7347) ^ Math.imul(round(cz * 7), 18101));
           const n = max(1, min(6, round(length / 9.7)));
           const span = (length - 0.376) / n;
-          if (length < 54 || n >= 3)
+          if (length < 54 || n >= 3) {
+            shops = true;
+            // Seal the strip between jambs, and only add a solid lobby face
+            // behind non-retail bays. Recessed windows occupy the other spans.
+            const infill = (t0, t1) =>
+              face(
+                5,
+                x + (a - x) * t0,
+                z + (d - z) * t0,
+                x + (a - x) * t1,
+                z + (d - z) * t1,
+                bottom,
+                lobby,
+                u + amount * t0,
+                u + amount * t1,
+                0,
+                1 / HEIGHT_IN_FLOORS,
+                0xf8f6f1,
+                0.98,
+              );
             for (let j = 0; j < n; j++) {
-              if (n > 2 && (j + code) % 4 === 2) {
+              if (!market && n > 2 && (j + code) % 4 === 2) {
+                infill(j / n, (j + 1) / n);
                 const t = (j + 0.5) / n;
                 const X = x + (a - x) * t,
                   Z = z + (d - z) * t,
@@ -2041,18 +1877,29 @@ function architecture(scene, l, height, art, photo) {
                 continue;
               }
               const t = (j + 0.5) / n;
+              const width = min(12.8, span - 0.233);
+              infill(j / n, t - (width - 0.17) / length / 2);
+              infill(t + (width - 0.17) / length / 2, (j + 1) / n);
               art.storefront(
                 x + (a - x) * t,
                 z + (d - z) * t,
                 bottom,
-                min(12.8, span - 0.233),
-                lobby - bottom - 0.091,
+                width,
+                lobby - bottom,
                 Math.atan2(ox, oz),
-                (code + j * 3) % categories.length,
+                (code + j * 3 + (market && oz < -0.89 ? (X > -54 ? 1 : X > -62 ? 6 : 0) : 0)) %
+                  categories.length,
+                market && (cx > -65 || oz < -0.89),
               );
             }
+            if (market && (cx > -65 || oz < -0.89)) {
+              upperFloor(art, cx, cz, Math.atan2(ox, oz), lobby, top, length, floors, style);
+            }
+          }
         }
       }
+      if (opening && !shops)
+        face(5, x, z, a, d, bottom, lobby, u, u + amount, 0, 1 / HEIGHT_IN_FLOORS, 0xf8f6f1, 0.98);
       // Only the lowest courses reflect trees and the street. Above that
       // repeat the sky-facing panel region with an offset seam on a mullion.
       if (wallIndex >= 0 && floors > HEIGHT_IN_FLOORS) {

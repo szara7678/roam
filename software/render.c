@@ -25,7 +25,36 @@ static unsigned char labels[MAX],savedLabels[MAX];
 static int weather,indoors;
 static u32 graded[MAX];
 static float sx,sz,sn,plinth;
-static P horizonB,horizonC;
+static P deltaB,deltaC;
+static inline P subtract(P a,P b){return (P){a.x-b.x,a.y-b.y,a.z-b.z};}
+static inline P between(P a,P b,float q){
+ return (P){lerp(a.x,b.x,q),lerp(a.y,b.y,q),lerp(a.z,b.z,q)};
+}
+static inline P lit(float *co,int index,P scale,float sheen){
+ float *c=co+index*3;
+ return (P){sq(max(0,c[0]))*255*scale.x+sheen,sq(max(0,c[1]))*255*scale.y+sheen*.9f,
+            sq(max(0,c[2]))*255*scale.z+sheen*.78f};
+}
+// Same RGBA light field as the WebGL pass. Decode the packed elevation
+// before interpolation so low-byte carries never turn into height jumps.
+static u32 *illumination;
+static float fieldX,fieldZ,fieldScale;
+static int fieldW,fieldH;
+export(field) void field(u32 *data,int w,int h,float x,float z,float meters){
+ illumination=data;fieldX=x;fieldZ=z;fieldScale=1.f/meters;
+ fieldW=w;fieldH=h;
+}
+static inline P ambience(float x,float y,float z){
+ float u=(x-fieldX)*fieldScale,v=(z-fieldZ)*fieldScale;
+ int i=(int)u,j=(int)v;
+ if(u<0||i>=fieldW-1||v<0||j>=fieldH-1)return (P){0,0,0};
+ int k=fieldW*j+i;
+ u32 a=illumination[k],b=illumination[k+1],c=illumination[k+fieldW],d=illumination[k+fieldW+1];
+ #define channel(n,mask) lerp(lerp((float)((a>>n)&mask),(float)((b>>n)&mask),u-i),lerp((float)((c>>n)&mask),(float)((d>>n)&mask),u-i),v-j)
+ float blocked=channel(0,255)/255.f,lamp=channel(8,255)/255.f,base=channel(16,65535)*.02f-128;
+ #undef channel
+ return (P){blocked,lamp,y-base};
+}
 export(plaza) void plaza(float base){plinth=base;}
 export(labels) unsigned char *classes(){return labels;}
 export(depth) float *depthbuf(){return depth;}
@@ -52,7 +81,7 @@ export(cast) void cast(){
   #define obscured(n) ((float)(light[k0+(n)]>y+.11f&&sprior[k0+(n)]<=y+.11f))
   float x0=lerp(obscured(0),obscured(1),A-a);
   float x1=lerp(obscured(SM),obscured(SM+1),A-a);
-  float q=lerp(x0,x1,B-b)*(weather==2?.104f:weather==1?.44f:.485f);
+  float q=lerp(x0,x1,B-b)*(weather==2?.082f:weather==1?.48f:.50f);
   if(q>0.f){u32 p=screen[k];screen[k]=pack((p&255)*(1-q),((p>>8)&255)*(1-.84f*q),((p>>16)&255)*(1-.58f*q));}
   #undef obscured
  }
@@ -191,7 +220,7 @@ static float sun(float x,float y,float z){
  if(u>2&&v>2&&u<SM-3&&v<SM-3){
   float blur=(light[i-SM]>y)+(light[i-1]>y)+(light[i+2]>y)+(light[i+SM*2]>y)
     +(light[i-SM+1]>y)+(light[i+SM-1]>y)+(light[i+SM+2]>y)+(light[i+SM*2+1]>y);
-  float penumbra=weather==2?.73f:.135f+.37f*grad((light[i]-y)*.16f);
+  float penumbra=weather==2?.76f:.075f+.53f*grad((light[i]-y)*.10f);
   contact=lerp(contact,.125f*blur,penumbra);
  }
  // Fade directional shadows out over the last metres of the camera tile.
@@ -233,6 +262,14 @@ static void raster(S a,S b,S c,float r,float g,float bl,P blocked,u32* tex,int t
    if(iz<=depth[k])continue;
    float dist=1/iz;
    float rr=r,gg=g,bb=bl;
+   // Perspective-correct per-vertex light and albedo before texture sampling.
+   // This also preserves the gradients on articulated clothing and painted metal.
+   if(flags&16) {
+     float b1=u*b.z*dist,c1=v*c.z*dist;
+     rr+=b1*deltaB.x+c1*deltaC.x;
+     gg+=b1*deltaB.y+c1*deltaC.y;
+     bb+=b1*deltaB.z+c1*deltaC.z;
+   }
    if(tex){
     float tu=dist*(a.u+u*(b.u-a.u)+v*(c.u-a.u)),tv=-dist*(a.v+u*(b.v-a.v)+v*(c.v-a.v));
     float dx0=max(__builtin_fabsf(ux-uz*tu)*tw,__builtin_fabsf(vx+uz*tv)*th);
@@ -241,14 +278,6 @@ static void raster(S a,S b,S c,float r,float g,float bl,P blocked,u32* tex,int t
     u32 color=tap(tex,tw,th,tu,tv,size);
     if((color>>24)<100)continue;
     rr*=((color&255)/255.f);gg*=(((color>>8)&255)/255.f);bb*=(((color>>16)&255)/255.f);
-   }
-   // Interpolate the distant mountain tint in perspective. The horizon
-   // is not a receiver of the near field directional shadow tile.
-   if(flags&16) {
-     float b1=u*b.z*dist,c1=v*c.z*dist;
-     rr+=b1*horizonB.x+c1*horizonC.x;
-     gg+=b1*horizonB.y+c1*horizonC.y;
-     bb+=b1*horizonB.z+c1*horizonC.z;
    }
    depth[k]=iz;labels[k]=(unsigned char)(flags>>8);
    if(dist<68.f&&!(flags&1)){
@@ -298,11 +327,15 @@ export(draw) void draw(float *v,float *co,float *uv,u32 *ix,int n,int count,u32*
     // Sky and ground irradiance stay visible in a shadow; only the direct
     // solar component is attenuated. Store display-space factors per face.
     float up=.5f+.5f*ny*inv;
-    P env=weather==2?(P){.34f+.35f*up,.35f+.39f*up,.39f+.44f*up}:
-      weather==1?(P){.145f+.177f*up,.114f+.179f*up,.128f+.305f*up}:
-                 (P){.187f+.099f*up,.172f+.211f*up,.158f+.389f*up};
+    P env=weather==2?(P){.255f+.44f*up,.285f+.475f*up,.309f+.525f*up}:
+      weather==1?(P){.175f+.249f*up,.126f+.26f*up,.107f+.428f*up}:
+                 (P){.19f+.132f*up,.18f+.233f*up,.165f+.346f*up};
     P key=weather==2?(P){.19f,.19f,.186f}:
-          weather==1?(P){2.19f,1.11f,.438f}:(P){1.46f,1.21f,1.009f};
+          weather==1?(P){2.55f,1.28f,.496f}:(P){1.51f,1.34f,1.139f};
+    // Ground-reflected light warms vertical faces opposite the sun.
+    float bounce=sat(-((nx*sx+nz*sz)*sn)*inv)*up*(1-up);
+    float gain=weather==1?.91f:weather==2?.18f:.58f;
+    env.x+=bounce*gain;env.y+=bounce*gain*.72f;env.z+=bounce*gain*.43f;
     int tag=flags>>8;
     if(tag==10)diff=.23f+.69f*diff; // diffuse light through two-sided foliage
     scale=(P){sq(env.x+key.x*diff),sq(env.y+key.y*diff),sq(env.z+key.z*diff)};
@@ -318,37 +351,78 @@ export(draw) void draw(float *v,float *co,float *uv,u32 *ix,int n,int count,u32*
     }
    }
   }
-  int j=ia*3;
-  float r=sq(max(0,co[j]))*255*scale.x+sheen,g=sq(max(0,co[j+1]))*255*scale.y+sheen*.9f,b2=sq(max(0,co[j+2]))*255*scale.z+sheen*.78f;
+  P base=lit(co,ia,scale,sheen);
+  // Skip the interpolation path on uniform faces in the static environment.
+  int varied=(flags&3)==3 || ((flags>>8)>=15&&((flags>>8)==15||(flags>>8)==16||(flags>>8)==19));
+  P col[3]={base,base,base};
+  if(varied){
+    col[1]=lit(co,ib,scale,sheen);col[2]=lit(co,ic,scale,sheen);
+    flags|=16;
+  }
   if(!clipped){
-   int mask=flags;
-   if((flags&3)==3&&!tex){
-     int j=ib*3,k=ic*3;
-     horizonB=(P){sq(max(0,co[j]))*255-r,sq(max(0,co[j+1]))*255-g,sq(max(0,co[j+2]))*255-b2};
-     horizonC=(P){sq(max(0,co[k]))*255-r,sq(max(0,co[k+1]))*255-g,sq(max(0,co[k+2]))*255-b2};
-     mask|=16;
-   }
-   raster(u,q,s,r,g,b2,blocked,tex,tw,th,mask);continue;
+   if(varied){deltaB=subtract(col[1],base);deltaC=subtract(col[2],base);}
+   raster(u,q,s,base.x,base.y,base.z,blocked,tex,tw,th,flags);continue;
   }
-  V pts[4];int cnt=0;
+  V pts[4];P shades[4];int cnt=0;
   for(int k=0;k<3;k++){
-   int a=ix[i+k],b=ix[i+(k+1)%3];P t=camera[a],d=camera[b];
+   int l=(k+1)%3,a=ix[i+k],b=ix[i+l];P t=camera[a],d=camera[b];
    float U=uv?uv[a*2]:0,T=uv?uv[a*2+1]:0;
-   if(t.z>=.06f)pts[cnt++]=(V){t.x,t.y,t.z,U,T};
+   if(t.z>=.06f){
+    shades[cnt]=col[k];
+    pts[cnt++]=(V){t.x,t.y,t.z,U,T};
+   }
    if((t.z>=.06f)!=(d.z>=.06f)){
-    float l=(.06f-t.z)/(d.z-t.z);
-    pts[cnt++]=(V){lerp(t.x,d.x,l),lerp(t.y,d.y,l),.06f,uv?lerp(U,uv[b*2],l):0,uv?lerp(T,uv[b*2+1],l):0};
+    float f=(.06f-t.z)/(d.z-t.z);
+    shades[cnt]=between(col[k],col[l],f);
+    pts[cnt++]=(V){lerp(t.x,d.x,f),lerp(t.y,d.y,f),.06f,lerp(U,uv?uv[b*2]:0,f),lerp(T,uv?uv[b*2+1]:0,f)};
    }
   }
-  for(int k=2;k<cnt;k++)raster(proj(pts[0]),proj(pts[k-1]),proj(pts[k]),r,g,b2,blocked,tex,tw,th,flags);
+  for(int k=2;k<cnt;k++){
+    P src=shades[0];
+    if(varied){deltaB=subtract(shades[k-1],src);deltaC=subtract(shades[k],src);}
+    raster(proj(pts[0]),proj(pts[k-1]),proj(pts[k]),src.x,src.y,src.z,blocked,tex,tw,th,flags);
+  }
  }
 }
 
-// Symmetric inverse-depth gradients cancel on a planar surface. Fade the
-// discontinuity test out at large gaps to avoid outlines along the skyline.
-static inline float cavity(int k,int offset,float q,float size){
- float a=(depth[k+offset]-q)*size,b=(depth[k-offset]-q)*size;
- return sat((a+b-.06f)*1.8f)*sat(2.2f-max(a,b));
+// Reconstruct a screen-space tangent from reciprocal depth on the less
+// discontinuous side. For a flat ramp the reciprocal slope is constant.
+static inline float slope(float q,int k,int stride){
+ float lo=q-depth[k-stride],hi=depth[k+stride]-q;
+ return __builtin_fabsf(lo)<__builtin_fabsf(hi)?lo:hi;
+}
+// Cosine-weighted visibility over a finite metric hemisphere, with distance
+// attenuation. Reject foreground discontinuities beyond the probe's reach.
+static inline float horizon(int k,int x,int y,float d,float u,float v,P n,float falloff){
+ float q=depth[k+x+y*W];
+ if(q<.01f)return 0;
+ float s=1/q,z=s-d;
+ float a=z*u+x*s/fx,b=z*v+y*s/fy;
+ float len2=a*a+b*b+z*z;
+ float h=a*n.x+b*n.y+z*n.z;
+ if(h<=.001f||len2*falloff>=1.f)return 0;
+ float mask=sat((h-.001f)/sq(len2+.00002f)-.053f);
+ return mask*(1.f-len2*falloff);
+}
+static float ambient(int k,int x,int y,float d,float q,float u,float v,int high){
+ if(d>=52.f)return 0;
+ int edge=min(min(x,W-1-x),min(y,H-1-y));
+ if(edge<2)return 0;
+ float a=slope(q,k,1)*fx*d,b=slope(q,k,W)*fy*d,c=-1-a*u-b*v;
+ float inv=1/sq(a*a+b*b+c*c);
+ P n={a*inv,b*inv,c*inv};
+ // Sample rings in metres, reduced during motion. Stable lattice avoids noise
+ // across recorded RGB frames. Ground-truth depth and class buffers are read only.
+ float reach=min(2.85f,.38f+.129f*d);
+ int r=min(edge,max(2,min(20,(int)(.23f*fy*reach/d+.5f))));
+ int l=max(1,(int)(r*.27f+.5f));
+ int t=max(1,(int)(r*.64f+.5f));
+ float far=1.f/(reach*reach);
+ #define pair(i,j,scale) (horizon(k,(i),(j),d,u,v,n,far*scale)+horizon(k,-(i),-(j),d,u,v,n,far*scale))
+ float occlusion=pair(l,0,5)+pair(0,l,5)+pair(t,t,1)+pair(t,-t,1);
+ if(high)occlusion+=pair(r,0,1)+pair(0,r,1);
+ #undef pair
+ return min(.39f,occlusion*(high?.099f:.144f))*sat((52.f-d)*.065f);
 }
 static inline float range(float x){return min(255.f,max(0.f,x));}
 // World-locked rain patches. Reconstruct view rays from the same Z used by the sensor.
@@ -362,8 +436,8 @@ static inline float noise(float u,float v){
 }
 static inline P rgb(u32 p){return (P){p&255,p>>8&255,p>>16&255};}
 static inline float soft(float c){
- if(c<213)return c;
- return 213+42*(c-213)/(c-171);
+ if(c<198)return c;
+ return 198+57*(c-198)/(c-141);
 }
 static inline P reflection(int i,int j,float d,float u,float v,float dotY,float wave,int high){
  // Reflect the viewing direction in the plane, project to the top of the image.
@@ -395,10 +469,10 @@ static inline P reflection(int i,int j,float d,float u,float v,float dotY,float 
  P p=rgb(average4(screen[k-W],screen[k+1],screen[k-1],screen[k+W]));
  return p;
 }
-// Symmetric inverse-depth taps approximate small and large contact shadows.
+// Ambient occlusion is applied to RGB after opaque geometry and cutout shadows.
 // Preserve sharp labels and unprocessed sensor depths even at glass edges.
 export(finish) void finish(int high,int optics){
- int radius=max(2,min(7,H/141));
+
  for(int j=0;j<H;j++){
   float v=(j+.5f-H*.5f)/fy;
   for(int i=0;i<W;i++){
@@ -406,17 +480,9 @@ export(finish) void finish(int high,int optics){
    float r=p&255,g=(p>>8)&255,b=(p>>16)&255;
    int tag=labels[k];
    float u=(i+.5f-W*.5f)/fx;
-   float edge=1.f-(optics?.107f:.035f)*(u*u+v*v);
-   float ao=0,d=q>0?1/q:50000;
-   if(q>.018f&&j>=radius&&i>=radius&&j<H-radius&&i<W-radius){
-    float t=d*d/max(.084f,min(1.25f,d*radius*4.5f/fy));
-    ao=cavity(k,radius,q,t)+cavity(k,radius*W,q,t);
-    if(high)ao+=.6f*(cavity(k,radius*(W+1),q,t)+cavity(k,radius*(W-1),q,t));
-    ao*=high?.095f:.13f;
-    int l=radius*3;
-    if(high&&j>=l&&j<H-l&&i>=l&&i<W-l)
-      ao+=.068f*(cavity(k,l,q,t*.32f)+cavity(k,l*W,q,t*.32f));
-   }
+   float edge=1.f-(optics?.076f:.013f)*sat(.74f*(u*u+v*v));
+   float d=q>0?1/q:50000;
+   float ao=ambient(k,i,j,d,q,u,v,high);
    float dotY=m[4]*u-m[5]*v-m[6];
    float rayX=m[0]*u-m[1]*v-m[2],rayZ=m[8]*u-m[9]*v-m[10];
    float mu=max(0,(rayX*sx+dotY+rayZ*sz)*sn/sq(1+u*u+v*v));
@@ -440,7 +506,7 @@ export(finish) void finish(int high,int optics){
         float h=max(0,y-.73f),t=x-1.35f*fl(x/1.35f+.5f);
         float spot=1/(1+14*t*t/(.29f+h)+1.85f*h*h);
         float wash=grad((z-3.84f)*4)*grad((5.1f-z)*2.6f)*grad((y-.4f)*4);
-        float key=wash*(2.15f*spot+.18f*grad((4.f-y)*.31f))+
+        float key=wash*(1.62f*spot+.112f*grad((4.f-y)*.31f))+
            grad((y-3.6f)*1.4f)*grad((z+2.6f)*.305f)*.83f;
         r*=1+1.19f*key;g*=1+1.04f*key;b*=1+.60f*key;
       }
@@ -472,6 +538,19 @@ export(finish) void finish(int high,int optics){
       r+=sheen*.74f;g+=sheen*.84f;b+=sheen;
     }
    }
+   if(illumination && d<150){
+     P field=ambience(px+rayX*d,py+dotY*d,pz+rayZ*d);
+     float blend=grad((150.f-d)/42.f);
+     float lost=field.x*grad((6.3f-field.z)/6.15f)*blend;
+     r*=1-.215f*lost;g*=1-.201f*lost;b*=1-.181f*lost;
+     if(weather==1){
+       float lamp=field.y*grad((6.3f-field.z)/4.3f)*blend;
+       r+=lamp*(.38f*r+27);g+=lamp*(.23f*g+17);b+=lamp*(.11f*b+8);
+       if(tag==11&&__builtin_fabsf(field.z-6.295f)<.13f&&field.y>.87f&&g>108){
+        r+=134;g+=108;b+=65;
+       }
+     }
+   }
    float luma=.22f*r+.65f*g+.13f*b;
    float fill=1-grad(luma/142.f);
    // Broad, non-repeating mineral colour variation. The field is anchored
@@ -487,13 +566,13 @@ export(finish) void finish(int high,int optics){
    if(!indoors){
     // Chroma compression in the shoulder avoids exaggerated foliage,
     // skin and road paint when they intersect a hard sun patch.
-    float satc=1.f-(tag==10?.22f:.095f)-.13f*grad((luma-180.f)/71.f);
+    float satc=1.f-(tag==10?.28f:.11f)-.135f*grad((luma-180.f)/71.f);
     r=lerp(luma,r,satc);g=lerp(luma,g,satc);b=lerp(luma,b,satc);
    }
-   float contrast=optics?1.102f:1.039f;
-   float red=(r*contrast-11.f+fill*4)*mult;
-   float green=(g*contrast-11.f+fill*8)*mult;
-   float blue=(b*contrast-10.f+fill*12)*mult+ao*5;
+   float contrast=optics?1.118f:1.052f;
+   float red=(r*contrast-12.f+fill*5)*mult;
+   float green=(g*contrast-11.f+fill*9)*mult;
+   float blue=(b*contrast-12.f+fill*10)*mult+ao*4;
    graded[k]=pack(range(soft(red)),range(soft(green)),range(soft(blue)));
   }
  }
@@ -537,7 +616,9 @@ export(contact) void contact(float x,float y,float z,float w,float l,float co,fl
   float dz=pz-z+m[8]*X+m[9]*Y-m[10]*t;
   float u=(dx*co-dz*si)*iw,v=(dx*si+dz*co)*il;
   float shade=grad(1-u*u)*grad(1-v*v);
-  if(w<1.55f)shade*=.43f+.42f*grad(1-u*u*4.3f-v*v*2.f);
+  if(w<1.55f)shade*=.38f+.57f*grad(1-u*u*4.8f-v*v*2.9f);
+  else shade=max(shade*.82f,grad(1.f-u*u*1.78f)*grad(1.f-v*v*1.28f));
+  shade*=1-grad(__builtin_fabsf(dy)*3.125f);
   if(shade>0){
     P p=rgb(screen[k]);
     screen[k]=pack(p.x*(1-.53f*shade),p.y*(1-.48f*shade),p.z*(1-.435f*shade));

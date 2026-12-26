@@ -97,7 +97,8 @@ export class SoftwareRenderer {
         canvas.width = Math.round(width * scale);
         canvas.height = Math.round(height * scale);
       }
-      const signature = key + '#' + canvas.width + ',' + canvas.height;
+      const signature =
+        key + '#' + canvas.width + ',' + canvas.height + ',' + cam.projectionMatrix.elements[5];
       reuse = !this.motion && this.saved === signature && scene === this.scene;
       if (!this.motion) this.saved = signature;
       else this.saved = '';
@@ -120,6 +121,14 @@ export class SoftwareRenderer {
         this.texScene = scene;
         this.cache = new WeakMap();
         this.pos = this.start;
+        const field = scene.streetLight;
+        if (field) {
+          const { texture, origin, size } = field;
+          const { data, width, height } = texture.image;
+          u.set(new Uint32Array(data.buffer), this.pos);
+          m.field(this.pos * 4, width, height, origin.x, origin.y, size);
+          this.pos += width * height;
+        } else m.field(0, 0, 0, 0, 0, 1);
       }
     }
     scene.updateMatrixWorld();
@@ -261,10 +270,13 @@ export class SoftwareRenderer {
       run(1, false);
     }
     for (const g of scene.contacts || []) {
-      if (!g.visible || !g.userData.contactSize) continue;
+      if (!g.visible || !g.userData.contactPatches) continue;
       const { x, y, z } = g.position;
-      const a = g.rotation.y;
-      m.contact(x, y, z, ...g.userData.contactSize, Math.cos(a), Math.sin(a));
+      const a = g.rotation.y,
+        co = Math.cos(a),
+        si = Math.sin(a);
+      for (const [dx, dz, width, length] of g.userData.contactPatches)
+        m.contact(x + dx * co + dz * si, y, z + dz * co - dx * si, width, length, co, si);
     }
     m.finish(+(!this.motion || this.viewport), +(!this.viewport && this.optics !== false));
     const data = new ImageData(new Uint8ClampedArray(buffer, m.frame(), w * h * 4), w, h);

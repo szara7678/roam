@@ -38,6 +38,7 @@ python ros2/camera_bag.py ROAM_frame.zip frame_bag --cx 8.5 --cz -9.95 --verify
 | `/odom` | `nav_msgs/Odometry` | 위치, 평면 자세, 속도 |
 | `/scan` | `sensor_msgs/LaserScan` | 수평 라이다 120개 방향, 30 m 미검출은 +∞ |
 | `/action` | `geometry_msgs/Twist` | 기록된 선속도와 각속도 명령 |
+| `/joint_states` | `sensor_msgs/JointState` | `jointPositionRad`가 있는 행의 표시용 관절 각도(rad) |
 | `/ground_lidar/points` | `sensor_msgs/PointCloud2` | 아래로 기울어진 라이다의 3차원 좌표와 라벨 |
 | `/camera/rgb/image_raw` | `sensor_msgs/Image` | JPEG를 해제한 rgb8 영상 |
 | `/camera/depth/image_raw` | `sensor_msgs/Image` | 16UC1, 광축 방향 깊이, mm |
@@ -46,7 +47,9 @@ python ros2/camera_bag.py ROAM_frame.zip frame_bag --cx 8.5 --cz -9.95 --verify
 
 시각은 `run.jsonl` 각 행의 시뮬레이션 시간 `t`를 나노초로 변환합니다. 한 행에서 읽은 메시지는 시각이 모두 같습니다. 헤더가 없는 `/action`에는 bag의 기록 시각을 사용합니다.
 
-통상 주행 기록은 10 Hz, 영상은 2 Hz입니다. 실제로 영상이 있는 시점에만 세 영상과 보정 정보, 카메라 TF가 저장됩니다. 중간 프레임을 복제하거나 보간하지 않습니다. 예를 들어 주행 120행에 하향 라이다가 모두 있고 영상이 24세트라면 메시지는 120 × 5 + 24 × 4 = 696개입니다. 영상 기록이 꺼져 있으면 카메라 토픽은 생성되지 않습니다.
+통상 주행 기록은 10 Hz, 영상은 2 Hz입니다. 실제로 영상이 있는 시점에만 세 영상과 보정 정보, 카메라 TF가 저장됩니다. 중간 프레임을 복제하거나 보간하지 않습니다. 예를 들어 주행 120행에 하향 라이다가 모두 있고 영상이 24세트라면 관절 기록을 제외한 메시지는 120 × 5 + 24 × 4 = 696개입니다. 120행 모두 관절을 기록했다면 816개가 됩니다. 영상 기록이 꺼져 있으면 카메라 토픽은 생성되지 않습니다.
+
+관절 각도가 포함되면 `roam_sensors.json`의 `joints`에 `display-kinematics` 출처와 단위를 남깁니다. [관절 기록](README.md#표시용-관절-각도)은 화면 표시용 운동학 값입니다. 하드웨어 측정값이나 제어 명령으로 사용할 수 없습니다. 관절 속도와 토크 배열은 비어 있습니다.
 
 ## 카메라 좌표와 깊이
 

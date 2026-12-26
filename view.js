@@ -1,4 +1,4 @@
-import { GradePass, setLighting, climates } from './lighting.js';
+import { GradePass, setLighting, climates, streetLightField } from './lighting.js';
 import { SoftwareRenderer } from './cpu.js';
 import * as T from 'three';
 import { terrain, texture } from './cityart.js';
@@ -118,6 +118,10 @@ export class View {
   setup(sim) {
     if (this.sun?.shadow?.map) this.sun.shadow.map.dispose();
     this.scene?.environment?.dispose();
+    this.scene?.streetLight?.texture.dispose();
+    this.contactGeometry?.forEach((geometry) => geometry.dispose());
+    this.blob?.map?.dispose();
+    this.blob?.dispose();
     this.scene?.skyPhoto?.dispose();
     if (this.scene) disposeGroup(this.scene);
     const scene = (this.scene = new T.Scene());
@@ -135,17 +139,20 @@ export class View {
     scene.nav = sim.nav;
     scene.cpu = this.r instanceof SoftwareRenderer;
     if (!sim.factory) {
+      scene.streetLight = streetLightField(sim.nav, sim.scene);
       scene.skyPhoto = new T.CanvasTexture(photos.sky.image);
       scene.skyPhoto.colorSpace = T.SRGBColorSpace;
       ground(scene, sim.scene);
     }
     terrain(scene, sim.scene);
     this.setLight(this.light);
+    this.contactGeometry = new Map();
     this.blob = new T.MeshBasicMaterial({
       map: texture(64, 64, (c) => {
         const q = c.createRadialGradient(32, 32, 0, 32, 32, 32);
-        q.addColorStop(0, '#172d43ba');
-        q.addColorStop(0.7, '#152e483b');
+        q.addColorStop(0, '#0c1823d8');
+        q.addColorStop(0.35, '#11223391');
+        q.addColorStop(0.7, '#1626393a');
         q.addColorStop(1, '#16283a00');
         c.fillStyle = q;
         c.fillRect(0, 0, 64, 64);
@@ -197,16 +204,68 @@ export class View {
     g.add(this.parcel);
   }
   contact(g, type, profile) {
-    const b = new T.Mesh(new T.PlaneGeometry(1, 1), this.blob);
-    b.rotation.x = -PI / 2;
-    b.scale.set(
-      type === 'bus' ? 4 : type === 'taxi' ? 3.4 : type === 'rover' ? 1.85 : 1.35,
-      type === 'bus' ? 13 : type === 'taxi' ? 6 : type === 'rover' ? 2.22 : 1.58,
-      1,
-    );
-    if (profile) b.scale.set(profile.radius * 3, profile.radius * 3.2, 1);
-    b.position.y = profile ? 0.036 : 0.052;
-    g.userData.contactSize = [b.scale.x, b.scale.y];
+    // Ground-plane tyre patches use the same track and axle offsets as the
+    // display meshes. Pack them into one draw even for a vehicle with four tyres.
+    const width = profile
+      ? 3 * profile.radius
+      : type === 'bus'
+        ? 4
+        : type === 'taxi'
+          ? 3.4
+          : type === 'rover'
+            ? 1.85
+            : 1.35;
+    const length = profile
+      ? 3.2 * profile.radius
+      : type === 'bus'
+        ? 13
+        : type === 'taxi'
+          ? 6
+          : type === 'rover'
+            ? 2.22
+            : 1.58;
+    const patches = [[0, 0, width, length]];
+    const axle = (track, offsets, w, d) => {
+      for (const x of track ? [-track, track] : [0]) for (const z of offsets) patches.push([x, z, w, d]);
+    };
+    if (type === 'bus') axle(1.154, [-3.229, 3.017], 0.68, 1.04);
+    if (type === 'taxi') axle(0.824, [-1.447, 1.411], 0.55, 0.79);
+    if (type === 'bike') axle(0, [-0.575, 0.575], 0.23, 0.49);
+    if (type === 'leo') axle(0.186, [-0.144, 0.144], 0.18, 0.21);
+    if (type === 'burger' || type === 'waffle') axle(type === 'burger' ? 0.08 : 0.1435, [0], 0.066, 0.098);
+    g.userData.contactPatches = patches;
+    if (this.scene.cpu) return;
+    if (!this.contactGeometry.has(type)) {
+      const geo = new T.BufferGeometry(),
+        vertices = [],
+        uv = [],
+        indices = [];
+      for (const [x, z, w, d] of patches) {
+        const i = vertices.length / 3;
+        vertices.push(
+          x - w / 2,
+          0,
+          z - d / 2,
+          x + w / 2,
+          0,
+          z - d / 2,
+          x - w / 2,
+          0,
+          z + d / 2,
+          x + w / 2,
+          0,
+          z + d / 2,
+        );
+        uv.push(0, 0, 1, 0, 0, 1, 1, 1);
+        indices.push(i, i + 2, i + 1, i + 1, i + 2, i + 3);
+      }
+      geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3));
+      geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+      geo.setIndex(indices);
+      this.contactGeometry.set(type, geo);
+    }
+    const b = new T.Mesh(this.contactGeometry.get(type), this.blob);
+    b.position.y = profile ? 0.032 : 0.052;
     g.add(b);
   }
   screen(x, y, z) {
@@ -288,7 +347,7 @@ export class View {
       0,
       'YXZ',
     );
-    this.avatar.userData.animate(t, sim.speed * Math.sign(sim.v), sim.w);
+    this.avatar.userData.animate(t, sim.speed * Math.sign(sim.v), sim.w, sim.joints?.angles);
     this.avatar.visible = this.mode !== 1;
     this.parcel.visible = !!sim.job?.stage;
     const all = [...sim.people, ...sim.traffic, ...sim.items];

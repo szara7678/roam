@@ -1,6 +1,90 @@
 import * as T from 'three';
 import { photos } from './ground.js';
 
+// A world-locked approximation of sky visibility on the lower storeys.
+// The grid is separate from collision and camera buffers. Red encodes lost
+// sky, green stores streetlamp irradiance, BA store terrain height in 2 cm units.
+// Both renderers bilinearly reconstruct the same channels in world metres.
+export function streetLightField(nav, layout) {
+  const { w, h, k } = nav;
+  const [x0, z0] = layout.bounds;
+  const width = Math.ceil(w / 2),
+    height = Math.ceil(h / 2),
+    size = k * 2;
+  const raw = new Uint8Array(w * h);
+  for (const poly of layout.polygons) {
+    if (poly.kind === 'building') nav.paint(poly.points, raw, Math.min(255, 82 + 8 * poly.top));
+  }
+  const data = new Uint8Array(width * height * 4);
+  const field = new Float32Array(width * height);
+  const swap = new Float32Array(field.length);
+  for (let j = 0; j < height; j++) {
+    for (let i = 0; i < width; i++) {
+      const index = j * width + i,
+        at = index * 4;
+      const z = Math.max(
+        0,
+        Math.min(65535, Math.round((layout.height(x0 + size * i, z0 + size * j) + 128) * 50)),
+      );
+      field[index] = raw[2 * j * w + 2 * i];
+      data[at + 2] = z & 255;
+      data[at + 3] = z >> 8;
+    }
+  }
+  // Two separable moving averages. Keep a sharper band where the wall
+  // meets the pavement, then add the wider penumbra from the surrounding block.
+  function smooth(radius, gain) {
+    const factor = 1 / (2 * radius + 1);
+    for (let j = 0; j < height; j++) {
+      const base = j * width;
+      let sum = 0;
+      for (let i = 0; i < radius; i++) sum += field[base + i];
+      for (let i = 0; i < width; i++) {
+        if (i + radius < width) sum += field[base + i + radius];
+        if (i > radius) sum -= field[base + i - radius - 1];
+        swap[base + i] = sum * factor;
+      }
+    }
+    for (let i = 0; i < width; i++) {
+      let sum = 0;
+      for (let j = 0; j < radius; j++) sum += swap[j * width + i];
+      for (let j = 0; j < height; j++) {
+        if (j + radius < height) sum += swap[(j + radius) * width + i];
+        if (j > radius) sum -= swap[(j - radius - 1) * width + i];
+        const index = j * width + i;
+        field[index] = sum * factor;
+        data[index * 4] = Math.min(255, data[index * 4] + field[index] * gain);
+      }
+    }
+  }
+  smooth(2, 0.63);
+  smooth(9, 0.68);
+  function paint(x, z, radius, strength, channel) {
+    const px = (x - x0) / size,
+      pz = (z - z0) / size,
+      range = radius / size;
+    for (let j = Math.max(0, Math.ceil(pz - range)); j <= Math.min(height - 1, pz + range); j++) {
+      for (let i = Math.max(0, Math.ceil(px - range)); i <= Math.min(width - 1, px + range); i++) {
+        const d = ((i - px) ** 2 + (j - pz) ** 2) / (range * range);
+        if (d >= 1) continue;
+        const at = 4 * (j * width + i) + channel;
+        const intensity = (strength * (1 - d) ** 2) / (1 + 1.8 * d);
+        data[at] = Math.min(255, data[at] + intensity * (1 - data[at] / 255));
+      }
+    }
+  }
+  for (const [x, z, r] of layout.trees) paint(x, z, 5.25 * r, 183, 0);
+  for (const o of layout.boxes)
+    if (o.kind === 'lamp') {
+      const side = o.side ?? (o.x > 0 ? -1 : 1);
+      paint(o.x + side * 0.888 * Math.cos(o.yaw), o.z - side * 0.888 * Math.sin(o.yaw), o.h * 1.43, 255, 1);
+    }
+  const texture = new T.DataTexture(data, width, height);
+  texture.magFilter = texture.minFilter = T.LinearFilter;
+  texture.needsUpdate = true;
+  return { texture, origin: new T.Vector2(x0, z0), size };
+}
+
 export const climates = [
   {
     id: 'day',
@@ -8,12 +92,12 @@ export const climates = [
     texture: 'sky',
     haze: 0xc2d8eb,
     fog: 0.0028,
-    sun: 0xffebd8,
-    sky: 0xbaceff,
-    bounce: 0xe0c7ae,
-    hemi: 1.42,
-    key: 4.2,
-    env: 0.21,
+    sun: 0xffecd4,
+    sky: 0xc2d8ff,
+    bounce: 0xe7cfb5,
+    hemi: 1.27,
+    key: 4.14,
+    env: 0.32,
     dir: [35, 76, 53],
   },
   {
@@ -23,11 +107,11 @@ export const climates = [
     haze: 0xedad9a,
     fog: 0.0025,
     sun: 0xffbb7d,
-    sky: 0xc1c2f1,
-    bounce: 0xd6a593,
-    hemi: 1.15,
+    sky: 0xb3c3f4,
+    bounce: 0xe3af89,
+    hemi: 1.31,
     key: 5.84,
-    env: 0.28,
+    env: 0.32,
     dir: [-80, 36, -106],
   },
   {
@@ -39,9 +123,9 @@ export const climates = [
     sun: 0xe4f3ff,
     sky: 0xe3f1ff,
     bounce: 0xbcc9da,
-    hemi: 2.48,
+    hemi: 2.15,
     key: 0.52,
-    env: 0.49,
+    env: 0.58,
     dir: [35, 76, 53],
   },
 ];
@@ -85,8 +169,8 @@ export function setLighting(view, index) {
     }
   });
 }
-// Logarithmic camera-space Z. Paired inverse-depth samples suppress the
-// spurious darkening normally seen on slanted paving and large flat walls.
+// Logarithmic camera-space Z. Reconstruct a local surface and probe for
+// ambient occluders on two rings. Radii are bounded in both metres and pixels.
 export class GradePass {
   constructor(renderer) {
     this.gl = renderer;
@@ -99,6 +183,8 @@ export class GradePass {
     this.stage = new T.Scene();
     this.uniforms = {
       raw: { value: this.target.texture },
+      lightField: { value: null },
+      fieldRect: { value: new T.Vector4() },
       zBuffer: { value: this.target.depthTexture },
       pixel: { value: new T.Vector2() },
       eyeToWorld: { value: new T.Matrix3() },
@@ -116,16 +202,37 @@ export class GradePass {
       vertexShader: `varying vec2 vP;
       void main(){vP=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `
-      uniform sampler2D raw,zBuffer;
+      uniform sampler2D raw,zBuffer,lightField;
+      uniform vec4 fieldRect;
       uniform vec2 pixel, frustum;
       uniform mat3 eyeToWorld;
       uniform vec3 eyePosition,sunVector;
       uniform float logFar,mode,plinth;
       varying vec2 vP;
       float invZ(vec2 p){return 1./max(.06,exp2(logFar*texture2D(zBuffer,p).r)-1.);}
-      float crevice(float z,float size,vec2 delta){
-        vec2 a=(vec2(invZ(vP+delta),invZ(vP-delta))-z)*size;
-        return smoothstep(.07,.65,a.x+a.y)*(1.-smoothstep(.88,2.2,max(a.x,a.y)));
+      float neighbour(vec2 offset,float d,vec3 normalEye,vec3 baseRay,float radius){
+        vec2 uv=vP+offset*pixel;
+        float nextZ=1./invZ(uv);
+        vec3 v=(nextZ-d)*baseRay+vec3(2.*offset*pixel*frustum*nextZ,0.);
+        float d2=dot(v,v);
+        float proj=(dot(v,normalEye)-.001)*inversesqrt(d2+.00002);
+        return max(0.,proj-.055)*max(0.,1.-d2/(radius*radius));
+      }
+      float ambient(float d,vec3 n,vec3 ray){
+        float radius=min(2.85,.38+.129*d);
+        float r=clamp(.115*radius/(d*pixel.y*frustum.y),2.,24.);
+        float l=max(1.,floor(r*.27+.5)),t=max(1.,floor(r*.64+.5));
+        float sum=0.;
+        for(int i=0;i<2;i++){
+          float s=i==0?1.:-1.;
+          sum+=neighbour(vec2(s*l,0.),d,n,ray,radius*.447)
+              +neighbour(vec2(0.,s*l),d,n,ray,radius*.447)
+              +neighbour(vec2(s*t,s*t),d,n,ray,radius)
+              +neighbour(vec2(s*t,-s*t),d,n,ray,radius);
+          if(pixel.y<.0014)sum+=neighbour(vec2(s*r,0.),d,n,ray,radius)
+              +neighbour(vec2(0.,s*r),d,n,ray,radius);
+        }
+        return min(.59,sum*(pixel.y<.0014?.149:.216))*(1.-smoothstep(36.,52.,d));
       }
       float hash21(vec2 p){
         vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
@@ -179,15 +286,26 @@ export class GradePass {
         float z=invZ(vP),d=1./z;
         vec3 ray=eyeToWorld*vec3((vP*2.-1.)*frustum,-1.);
         vec3 surface=ray*d;
-        vec3 normal=normalize(cross(dFdx(surface),dFdy(surface)));
+        vec3 N=cross(dFdx(surface),dFdy(surface));
+        vec3 normal=N*inversesqrt(max(1.e-15,dot(N,N)));
         vec3 c=texture2D(raw,vP).rgb;
-        vec2 off=pixel*clamp(235./d,2.,7.);
+        vec3 world=surface+eyePosition;
+        if(d<150.&&fieldRect.z>0.){
+          vec4 field=texture2D(lightField,(world.xz-fieldRect.xy)*fieldRect.zw);
+          float h=world.y-(dot(field.ba,vec2(5.1,1305.6))-128.);
+          float blend=1.-smoothstep(108.,150.,d);
+          float lost=field.r*(1.-smoothstep(.15,6.3,h))*blend;
+          c*=1.-lost*vec3(.36,.335,.305);
+          if(mode==1.){
+            float lamp=field.g*(1.-smoothstep(2.,6.3,h))*blend;
+            c+=lamp*(c*vec3(.94,.55,.27)+vec3(.038,.021,.009));
+            if(abs(h-6.295)<.19)c+=vec3(2.,1.39,.65)*smoothstep(.89,.99,field.g)*max(0.,-normal.y);
+          }
+        }
         if(d<58.){
-          float s=d*d/clamp(d*.028,.075,.97);
-          float ao=crevice(z,s,vec2(off.x,0.))+crevice(z,s,vec2(0.,off.y))+
-              crevice(z,s,off*.71)+crevice(z,s,vec2(off.x,-off.y)*.71);
-          ao+=.53*(crevice(z,s*.34,vec2(off.x*3.,0.))+crevice(z,s*.34,vec2(0.,off.y*3.)));
-          c*=1.-.143*ao*(1.-smoothstep(35.,58.,d));
+          vec3 n=normal*eyeToWorld;
+          float ao=ambient(d,n,vec3((vP*2.-1.)*frustum,-1.));
+          c*=1.-ao*vec3(1.,.96,.91);
           if(mode==2.&&normal.y>.956&&surface.y<-.14)
              c=slick(c,ray,d,normal,surface+eyePosition);
         }
@@ -223,15 +341,15 @@ export class GradePass {
               +2.13*smoothstep(3.6,4.32,rel.y)*smoothstep(-2.6,.68,rel.z);
             c*=1.+vec3(2.2,1.43,.63)*power;
           }
-          c*=vec3(1.038,.961,.917);
+          c*=vec3(1.032,.984,.956);
         }else if(mode==2.)c*=vec3(.94,.98,1.031);
         float luminance=dot(c,vec3(.2126,.7152,.0722));
         c=mix(c,vec3(luminance),.073+.103*smoothstep(.62,1.4,luminance));
         vec2 square=vP-.5;
-        c*=1.077-.375*dot(square,square);
+        c*=1.108-.34*dot(square,square);
         c=max(vec3(0.),c-.004);
-        c=pow(c,vec3(1.043,1.026,1.008))+vec3(.002,.004,.006);
-        c=mix(c,vec3(1.)-.29*exp((.71-c)/.29),step(.71,c));
+        c=pow(c,vec3(1.051,1.032,1.025))+vec3(.0015,.003,.0045);
+        c=mix(c,vec3(1.)-.365*exp((.635-c)/.365),step(.635,c));
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
       }
@@ -257,6 +375,17 @@ export class GradePass {
     this.uniforms.logFar.value = Math.log2(cam.far + 1);
     this.uniforms.mode.value = scene.weather || 0;
     this.uniforms.plinth.value = scene.plinthY ?? -10000;
+    const field = scene.streetLight;
+    this.uniforms.lightField.value = field?.texture ?? null;
+    if (field) {
+      const { origin, size, texture } = field;
+      this.uniforms.fieldRect.value.set(
+        origin.x - size * 0.5,
+        origin.y - size * 0.5,
+        1 / (size * texture.image.width),
+        1 / (size * texture.image.height),
+      );
+    } else this.uniforms.fieldRect.value.set(0, 0, 0, 0);
     gl.setRenderTarget(t);
     try {
       gl.render(scene, cam);

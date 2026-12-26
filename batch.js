@@ -283,13 +283,15 @@ function instances(o, src, spatial) {
   return chunks;
 }
 
-// Models use exactly one rigid influence per vertex. Skeleton matrices already
-// contain the actor's world transform because its bind pose is at the origin.
+// Actors use one rigid influence or two normalized influences at flexible seams.
+// The bind pose is at the origin, so the skeleton includes its world transform.
+// Leave wheels and other rigid parts on the single matrix fast path.
 function skin(mesh, s) {
   const skeleton = mesh.skeleton;
   skeleton.update();
   const b = skeleton.boneMatrices,
-    joints = mesh.geometry.attributes.skinIndex.array;
+    joints = mesh.geometry.attributes.skinIndex.array,
+    weights = mesh.geometry.attributes.skinWeight.array;
   let output = poseCache.get(mesh);
   if (!output || output.length !== s.p.length) poseCache.set(mesh, (output = new Float32Array(s.p.length)));
   const p = s.p;
@@ -301,6 +303,13 @@ function skin(mesh, s) {
     output[i] = b[j] * x + b[j + 4] * y + b[j + 8] * z + b[j + 12];
     output[i + 1] = b[j + 1] * x + b[j + 5] * y + b[j + 9] * z + b[j + 13];
     output[i + 2] = b[j + 2] * x + b[j + 6] * y + b[j + 10] * z + b[j + 14];
+    const fraction = weights[k + 1];
+    if (fraction > 0) {
+      const q = joints[k + 1] * 16;
+      output[i] += fraction * (b[q] * x + b[q + 4] * y + b[q + 8] * z + b[q + 12] - output[i]);
+      output[i + 1] += fraction * (b[q + 1] * x + b[q + 5] * y + b[q + 9] * z + b[q + 13] - output[i + 1]);
+      output[i + 2] += fraction * (b[q + 2] * x + b[q + 6] * y + b[q + 10] * z + b[q + 14] - output[i + 2]);
+    }
   }
   return output;
 }
@@ -312,7 +321,9 @@ export function batch(scene, render, camera = null) {
   if (camera) {
     camera.updateMatrixWorld();
     eye.setFromMatrixPosition(camera.matrixWorld);
-    frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    frustum.setFromProjectionMatrix(
+      clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+    );
   }
   scene.traverseVisible((o) => {
     if (!o.isMesh || o.isLine || !o.geometry?.attributes?.position) return;

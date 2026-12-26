@@ -284,6 +284,9 @@ def convert(source, destination, scene=None, cx=None, cz=None, verify=False):
             check_bag(stage, store, counts, checksums)
         extra = {'metadata': metadata, 'centre': {'cx': cx, 'cz': cz},
                  'ground_labels': LABELS, 'messages': counts}
+        if counts[base.JOINT_TOPIC]:
+            extra['joints'] = {'source': 'display-kinematics', 'unit': 'rad',
+                               'velocity': False, 'effort': False}
         (stage / 'roam_sensors.json').write_text(
             json.dumps(extra, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         if destination.exists() or destination.is_symlink():
@@ -309,7 +312,7 @@ def main():
     except (BadZipFile, KeyError, TypeError, ValueError, OSError, RuntimeError, OverflowError) as exc:
         sys.exit(str(exc))
     print(f"{counts['/odom']} poses, {counts[INFO]} camera sets, {counts[CLOUD]} clouds, "
-          f"{sum(counts.values())} messages -> {args.destination}" +
+          f"{counts[base.JOINT_TOPIC]} joint states, {sum(counts.values())} messages -> {args.destination}" +
           (' (readback verified)' if args.verify else ''))
 
 

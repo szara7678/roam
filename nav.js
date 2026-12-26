@@ -57,7 +57,14 @@ export function drive(model, pos, target, scan, max) {
     Math.min(1, right / 5),
   ];
   const [v, w] = model ? infer(model, x) : [clamp(1 - Math.abs(diff), 0, 1), clamp(diff * 1.6, -1, 1)];
-  return { v: Math.min(v * max, d * 1.65, Math.max(0, f - 0.91) * 1.75), w: w * 2.3, x };
+  return {
+    v: Math.min(v * max, d * 1.65, Math.max(0, f - 0.91) * 1.75),
+    w: w * 2.3,
+    x,
+    intent: [v, w],
+    inputSI: [diff, d, f, left, right],
+    requested: v * max,
+  };
 }
 // Scanline-fill simple polygons and dilate cells by the control footprint.
 function fill(p, set, w, h, pad = 0, value = 1) {
@@ -171,7 +178,8 @@ export class Planner {
     for (const f of scene.polygons) if (f.kind === 'building') this.paint(f.points);
     for (const b of scene.boxes) if (b.y - b.h / 2 < 1.8) this.paint(corners(b));
     const { w, h, raw } = this;
-    for (let i = 0; i < w * h; i++) if (i < w || i >= w * (h - 1) || i % w === 0 || i % w === w - 1) raw[i] = 1;
+    for (let i = 0; i < w * h; i++)
+      if (i < w || i >= w * (h - 1) || i % w === 0 || i % w === w - 1) raw[i] = 1;
     this.base = raw.slice();
     let reach = scene.name === 'factory' ? 4 : 2;
     for (let i = 0; i < w * h; i++)

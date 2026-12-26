@@ -1,0 +1,8 @@
+mujoco==3.3.7
+trimesh==5.2.6
+pycollada==0.9.3
+numpy==2.3.5
+scipy>=1.15,<2
+fast-simplification==0.2.0
+xacro==2.2.0
+PyYAML>=6.0

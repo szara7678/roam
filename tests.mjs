@@ -38,3 +38,4 @@ sim.world.free();
 await import('./export-support/test.mjs');
 await import('./software/test.mjs');
 await import('./fleet-test.mjs');
+await import('./rig-test.mjs');
