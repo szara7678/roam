@@ -6,6 +6,8 @@ import { terrain as originalTerrain, texture } from './terrain.js';
 import { westTower, theatre, graniteTower } from './plaza.js';
 import { landmarks } from './landmarks.js';
 import { categories, shopBuilder, upperFloor } from './street-retail.js';
+import { photos } from './ground.js';
+import { foliage, glazingPlate } from './street-materials.js';
 import { rng } from './layout.js';
 
 export { texture };
@@ -567,6 +569,7 @@ function wallTexture(style) {
             fill('#161d2558', x, 0 + y, 64, 1.45);
           }
       }
+      if (photos.district) glazingPlate(c, photos.district.image, style);
       patina(c, rasterW, rasterH, r, curtain ? 4 : 8, true);
     },
     true,
@@ -860,6 +863,10 @@ function leafCard(kind = 0) {
     loose = kind === 2;
   const r = rng(416692 + 1309 * kind);
   const t = texture(512, 512, (c) => {
+    if (!grass && photos.crown) {
+      foliage(c, photos.crown.image, [0, 2, 1, 0, 3][kind]);
+      return;
+    }
     const palette = shrub
       ? ['#172620', '#1e3522', '#2d4525', '#425932', '#5d7d41', '#7a9451', '#9eaf60', '#b4c879', '#dbe899']
       : ['#132826', '#1e382a', '#314d30', '#476436', '#628342', '#87a54e', '#aec368', '#c4d47c', '#dde69b'];
@@ -1000,7 +1007,7 @@ function furniture(scene, height) {
 
   // One texture per leaf shape, shared across all 3D clusters and the shadow
   // pass. A dim, texture-matched emissive term models transmitted skylight.
-  const leaves = ['trees', 'flowers', 'spray', 'sedge'].map((key, i) => {
+  const leaves = ['trees', 'flowers', 'spray', 'sedge', 'ginkgo'].map((key, i) => {
     const map = prepared(key, () => leafCard(i));
     const material = new T.MeshLambertMaterial({
       map,
@@ -1014,6 +1021,13 @@ function furniture(scene, height) {
     material.alphaToCoverage = true;
     return material;
   });
+  // All four colour/matte pairs now live in the shared prepared textures.
+  // The staging canvas never needs a second copy or a GPU allocation.
+  if (photos.crown) {
+    photos.crown.image.width = 1;
+    photos.crown.dispose();
+    delete photos.crown;
+  }
   const posters = [0, 1].map(
     (i) =>
       new T.MeshBasicMaterial({ map: prepared('poster' + i, () => bannerTexture(i)), side: T.DoubleSide }),
@@ -1031,6 +1045,7 @@ function furniture(scene, height) {
     reflectedStreet,
     patina,
     cpu: scene.cpu,
+    shrub: leaves[1],
   });
   let semantic = 'fixture';
   const select = (tag) => {
@@ -1293,12 +1308,14 @@ function furniture(scene, height) {
       offset = r() * TAU,
       type = floor(r() * 4);
     const tone = [0xa89b87, 0x847464, 0x9d9180, 0x8d8073][type];
-    const tint = [0xfff9db, 0xe5fbea, 0xf4f2cb, 0xffe2a6][type];
+    const avenue = x < -9 && Math.abs(z) < 274 && x > -41;
+    const ginkgo = avenue && (type === 3 || type === 2);
+    const tint = ginkgo ? 0xffecb9 : [0xf1f3df, 0xc4edcd, 0xe2f1c0, 0xfce2ac][type];
     const tall = type === 3 || type === 1;
-    const spread = s * (tall ? 0.86 : 1.08) * (0.88 + r() * 0.32);
-    const h = s * (tall ? 1.16 : 0.98);
+    const spread = s * (avenue ? 1.37 : 1.12) * (tall ? 0.91 : 1.08) * (0.88 + r() * 0.32);
+    const h = s * (tall ? 1.27 : 1.09) * (avenue ? 1.21 : 1);
     const radius = s * (0.283 + r() * 0.131);
-    const shoulder = y + (2.14 + r() * 0.69) * s;
+    const shoulder = y + (2.31 + r() * 0.69) * s;
     const tx = x + s * cos(offset) * 0.17,
       tz = z + s * sin(offset) * 0.17;
     const dx = rndShift(r, 0.86 * s),
@@ -1369,7 +1386,7 @@ function furniture(scene, height) {
         const lateral = j === 2;
         item(
           near ? spray : board,
-          leaves[lateral ? 2 : 0],
+          leaves[ginkgo ? 4 : lateral ? 2 : 0],
           (lateral ? cx : bx) + rndShift(r, 0.36 * s),
           (lateral ? cy : by) + (j === 0 ? 0.71 : 0.36) * s,
           (lateral ? cz : bz) + rndShift(r, 0.36 * s),
@@ -1389,7 +1406,7 @@ function furniture(scene, height) {
       const rad = spread * (high ? 0.56 : 1.05);
       item(
         near ? spray : board,
-        leaves[i % 4 === 0 ? 2 : 0],
+        leaves[ginkgo ? 4 : i % 4 === 0 ? 2 : 0],
         tx + dx + rad * sin(a),
         top + h * ((high ? 1.68 : 0.56) + r() * 0.58),
         tz + dz + rad * cos(a),

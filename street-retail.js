@@ -28,16 +28,22 @@ function interior(plate, reflectedStreet) {
     // Sky and distant façades are baked into the glazing as a low-frequency
     // reflection. WebGL also gives the unit a view-dependent specular lobe.
     const st = reflectedStreet(512, 157, plate, true);
-    c.globalAlpha = plate === 5 ? 0.2 : 0.145;
+    c.save();
+    c.globalCompositeOperation = 'screen';
+    c.globalAlpha = plate === 5 ? 0.16 : 0.23;
     c.drawImage(st, 0, 0, w, h);
-    c.globalAlpha = 1;
+    // Cooler reflections from the glass offices across the street.
+    c.globalAlpha = 0.16;
+    if (photos.district)
+      c.drawImage(photos.district.image, 635, 47 + plate * 13, 598, 399, 0, 0, w, h * 0.79);
+    c.restore();
     for (const [x, y, a, b, col] of [
       [0, 0, 0, h, 'rgba(7,19,28,.55)'],
       [0, 0, w, 0, 'rgba(8,17,21,.62)'],
     ]) {
       const g = c.createLinearGradient(x, y, a, b);
       g.addColorStop(0, col);
-      g.addColorStop(0.13, '#14212a18');
+      g.addColorStop(0.13, '#14212a10');
       g.addColorStop(0.68, '#648e9811');
       g.addColorStop(0.89, '#13283423');
       g.addColorStop(1, col);
@@ -100,6 +106,37 @@ function fascia(i, patina) {
   });
 }
 
+function menuPhoto(i) {
+  const [, en, bg, fg, ko, plate] = categories[i];
+  return texture(204, 288, (c, w, h) => {
+    const atlas = photos.streetShops.image,
+      sw = atlas.width * 0.5,
+      sh = atlas.height / 3;
+    c.fillStyle = '#efe9db';
+    c.fillRect(0, 0, w, h);
+    c.drawImage(
+      atlas,
+      sw * ((plate % 2) + 0.33),
+      sh * (Math.floor(plate / 2) + 0.31),
+      sw * 0.44,
+      sh * 0.65,
+      9,
+      10,
+      w - 18,
+      174,
+    );
+    c.textAlign = 'center';
+    c.fillStyle = '#342c24';
+    c.font = 'bold 25px "Noto Sans CJK KR",sans-serif';
+    c.fillText(ko, w * 0.5, 218, 175);
+    c.fillStyle = bg;
+    c.fillRect(9, 231, w - 18, 47);
+    c.fillStyle = fg;
+    c.font = 'bold 15px sans-serif';
+    c.fillText(en.split('').join(' '), w * 0.5, 260, 163);
+  });
+}
+
 function decal(i) {
   const [, en, bg, fg] = categories[i];
   return texture(136, 192, (c, w, h) => {
@@ -132,6 +169,7 @@ export function shopBuilder({
   reflectedStreet,
   patina,
   cpu,
+  shrub,
 }) {
   const materials = new Map();
   function get(key, paint, glazed = false) {
@@ -267,6 +305,47 @@ export function shopBuilder({
       }
     }
     if (!detail) return;
+    // Foreground frames and potted plants create near-window parallax.
+    // Their setback is within the existing recess, clear of the pavement.
+    const pane = (0.5 * clear - rightStart) / count;
+    const last = clear * 0.5 - 0.5 * pane;
+    const adW = Math.min(0.58, 0.52 * pane);
+    const poster = get('display' + i, () => menuPhoto(i));
+    const adY = 1.44 + 0.18 * (i % 3);
+    bay(last, adY, -0.061, adW + 0.046, adW * 1.41 + 0.046, 0.029, 0x403d38, wood);
+    graphic(poster, last, adY, -0.045, adW, adW * 1.41);
+    for (const side of [-1, 1])
+      bay(last + side * adW * 0.31, (adY + cross) * 0.5, -0.073, 0.009, cross - adY, 0.009, 0x8f877a);
+    for (let n = 0; n < Math.min(count - 1, 3); n++) {
+      const u = rightStart + pane * (n + 0.43);
+      const py = kick + 0.35;
+      item(
+        pole,
+        metal,
+        x + nz * u - nx * 0.12,
+        y + py,
+        z - nx * u - nz * 0.12,
+        0.31,
+        0.36,
+        0.31,
+        n % 2 ? 0xb07f5b : 0x97867b,
+        yaw,
+      );
+      for (const offset of [-0.87, 0.02, 0.84])
+        item(
+          board,
+          shrub,
+          x + nz * u - nx * 0.11,
+          y + py + 0.43,
+          z - nx * u - nz * 0.11,
+          0.69,
+          0.68,
+          1,
+          n % 2 ? 0xc3d5aa : 0xe6edd6,
+          yaw + offset,
+          -0.41,
+        );
+    }
     const signX = doorX - doorW * 0.286,
       signY = Math.min(1.666, cross * 0.775);
     graphic(

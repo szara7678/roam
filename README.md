@@ -1,18 +1,29 @@
-# ROAM · v0.6
+# ROAM · v0.7
 
 A browser simulator and Python training environment for robot navigation using public maps. The first region is Seoul. Collect synchronized observations, replay a controller, inspect a reconstructed indoor scene, or export a local world for Gazebo and Isaac Sim. All examples use synthetic sensors.
 
-![Gwanghwamun streets and updated robots](docs/v06.jpg)
+![G1 and AntBot in Seoul, synthetic streets and the Sapporo scan](docs/v07.jpg)
 
-## New in v0.6
+## New in v0.7
+
+ROAM takes its name from the verb *roam*. The simulator can explore different regions. Seoul is the first physics map.
+
+- **테스트**에서 기본 경로 추종, ROAM-BC, ROAM-Demo를 나란히 평가합니다. [세 번의 시범과 72회 주행 결과](reports/v07.md)에 시범 명령, 원자료, 학습과 재현 방법을 담았습니다. **기록**에서 직접 수동 주행을 기록하고 브라우저에서 내 정책을 학습하거나 저장할 수 있습니다.
+- [Unitree G1 29축과 ROBOTIS AI AntBot](robot_lab/large/README.md)의 제조사 공개 URDF 형상을 포함합니다. 기체는 여섯 종이며 주행에는 단순한 충돌체와 센서를 사용합니다.
+- **광화문광장**에서 서울의 [재질 개선](docs/street07.md)과 별개로 **실사 거리**를 열 수 있습니다. 삿포로 스스키노 교차로의 가우시안 375,000개를 직접 렌더링하고 기기의 표준 .splat 파일도 열 수 있습니다. 가우시안 뷰어는 시각화 전용입니다.
+
+[Sapporo Susukino – October 14th, 2025](https://superspl.at/scene/43789941) by horiaki · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · cropped, subsampled and color-converted for ROAM. [Source and conversion notes](splats/NOTES.md)
+
+
+## Earlier changes in v0.6
 
 - Inspect four models converted from published robot descriptions. Three URDFs and the ToddlerBot 2XC MJCF supply mesh geometry and joint frames. See [model preparation and limits](robot_lab/README.md) and [ROS 2 export](ros2/README.md).
 - **광화문광장 → 거리 둘러보기**에서 서점 모퉁이와 빵집, 꽃집, 골목 카페로 이동하세요. 보행자의 옷과 관절 모션, 차량, 접촉 음영과 가로등을 개선했습니다. 상점과 내부 이미지는 가상입니다.
-- **테스트 → ROAM-BC는 어떻게 운전하나요?**에서 다음 경유지와 합성 라이다가 속도 명령에 어떻게 반영되는지 확인하세요. [학습 방법과 48회 주행 결과](reports/v06.md)에 교사 규칙과 기본 경로 추종의 차이, 실험 조건과 수치를 공개합니다.
+- **테스트 → 학습 정책의 판단 과정**에서 다음 경유지와 합성 라이다가 속도 명령에 어떻게 반영되는지 확인하세요. [학습 방법과 48회 주행 결과](reports/v06.md)에 교사 규칙과 기본 경로 추종의 차이, 실험 조건과 수치를 공개합니다.
 
 ## Robot selection
 
-Select **로봇 선택** for Leo Rover 1.7, TurtleBot3 Burger, TurtleBot3 Waffle Pi or ToddlerBot 2.0. Each profile sets a speed envelope, footprint, camera and virtual scan origin. Use 1×, 4× or 8× to change simulation time. The old `rover` and `humanoid` identifiers remain available for reproducible scripts.
+Select **로봇 선택** for Leo Rover 1.7, TurtleBot3 Burger, TurtleBot3 Waffle Pi, ToddlerBot 2.0, Unitree G1 or ROBOTIS AI AntBot. Each profile sets a speed envelope, footprint, camera and virtual scan origin. Use 1×, 4× or 8× to change simulation time. The old `rover` and `humanoid` identifiers remain available for reproducible scripts.
 
 **광화문광장 → 거리 둘러보기**에서 아홉 장면을 바로 열 수 있습니다. 광화문 일대의 건물, 동상과 전광판을 새로 그렸습니다. 같은 장소에서 옷차림과 보행 동작, 차량 실루엣, 햇빛과 노면 반사를 비교하세요. [로봇별 공개 사양과 시험 결과](reports/v05.md)에 주행 조건과 사진 출처를 정리했습니다.
 
@@ -32,7 +43,7 @@ npm run build
 npm test
 ```
 
-Open **dist/index.html** to drive, or **dist/lab.html** to inspect sensor recordings and rotate the point clouds. The static build works offline after installation. Use Node 24. Python 3.12 is optional.
+Open **dist/index.html** to drive, **dist/splat.html** to navigate the scan, or **dist/lab.html** to inspect sensor recordings and rotate the point clouds. The static build works offline after installation. Use Node 24. Python 3.12 is optional.
 
 | Experiment | Begin here |
 |---|---|

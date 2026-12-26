@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  />
+  <title>ROAM · 실사 거리</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+      background: #10191d;
+      color: #f1f4f4;
+    }
+    body,
+    button {
+      font-family: Inter, Pretendard, system-ui, sans-serif;
+    }
+    main {
+      max-width: 1340px;
+      margin: auto;
+      padding: 16px 3% 30px;
+    }
+    header,
+    .tools,
+    .buttons,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      margin-bottom: 16px;
+    }
+    b {
+      letter-spacing: 0.05em;
+      color: #96f4d6;
+    }
+    h1 {
+      font-size: clamp(1.35rem, 3.5vw, 2rem);
+      letter-spacing: -0.045em;
+      margin: 0.12em 0;
+    }
+    p,
+    footer {
+      margin: 0.45rem 0;
+      color: #b7c8ce;
+      font-size: 0.94rem;
+    }
+    button,
+    .load,
+    a {
+      color: #edf2f1;
+      background: #203039;
+      border-radius: 8px;
+      border: 1px solid #33444e;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      text-align: center;
+    }
+    :focus-visible,
+    a:hover,
+    button:hover,
+    .load:hover {
+      border-color: #9cebd3;
+      outline: 0;
+    }
+    button[aria-pressed='true'],
+    #play {
+      color: #0a2e2b;
+      background: #8ce8cb;
+      border-color: transparent;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    figure {
+      margin: 0;
+      background: #0a0f14;
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 16/9;
+      border-radius: 10px;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+      display: block;
+    }
+    canvas:active {
+      cursor: grabbing;
+    }
+    .hud {
+      pointer-events: none;
+      position: absolute;
+      left: 0;
+      top: 0;
+      padding: 16px 20px 68px;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(#081125aa, transparent);
+      text-shadow: 0 1px 4px #080c14;
+    }
+    #state {
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .tag {
+      font-weight: 600;
+    }
+    .tag:before {
+      content: '';
+      display: inline-block;
+      background: #99ffcf;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 10px;
+      vertical-align: 2px;
+    }
+    .tools {
+      padding: 16px 0;
+      flex-wrap: nowrap;
+    }
+    input[type='range'] {
+      accent-color: #8ce8cb;
+      min-width: 55px;
+      width: 100%;
+      flex: 1;
+      cursor: pointer;
+    }
+    output {
+      width: 55px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .buttons {
+      justify-content: flex-start;
+      gap: 7px;
+    }
+    footer {
+      justify-content: flex-start;
+      margin-top: 20px;
+      border-top: 1px solid #34464c;
+      padding-top: 14px;
+    }
+    footer a {
+      color: #92dbca;
+      background: none;
+      border: none;
+      padding: 0;
+      font-weight: 500;
+    }
+    #file {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+    .load:focus-within {
+      outline: 1px solid #fff;
+    }
+    @media (max-width: 750px) {
+      header {
+        gap: 5px;
+      }
+      header p {
+        font-size: 0.9rem;
+      }
+      .tools {
+        padding: 0.7rem 0;
+        gap: 0.46rem;
+      }
+      .buttons {
+        width: 100%;
+      }
+      button,
+      .load,
+      a {
+        padding: 0.58rem 0.75rem;
+        font-size: 0.88rem;
+      }
+      main {
+        padding-top: 10px;
+      }
+      .hud {
+        padding: 8px 12px 32px;
+        font-size: 0.9rem;
+      }
+      .hud #state {
+        font-size: 0.78rem;
+      }
+      footer {
+        gap: 6px;
+      }
+      figure {
+        margin-inline: -3.2%;
+        border-radius: 0;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div>
+        <b>ROAM &nbsp; / &nbsp; 3DGS</b>
+        <h1 id="title">삿포로 · 스스키노 교차로</h1>
+        <p id="subtitle">실제 촬영 자료로 만든 3D 장면입니다. 카메라를 움직여 시차를 확인하세요.</p>
+      </div>
+      <div class="buttons">
+        <a href="./index.html">시뮬레이터</a
+        ><label class="load">.splat 열기<input id="file" type="file" accept=".splat" /></label>
+      </div>
+    </header>
+    <figure>
+      <canvas width="960" height="540" id="image" aria-label="스스키노 교차로의 가우시안 스플래팅"></canvas>
+      <div class="hud">
+        <span id="mode" class="tag">3D Gaussian Splatting</span
+        ><span id="state" role="status">불러오는 중</span>
+      </div>
+    </figure>
+    <div class="tools">
+      <button id="play" disabled>재생</button
+      ><input id="time" type="range" value="0" max="1000" aria-label="경로 진행률" /><output id="percent"
+        >0%</output
+      ><button id="reset">처음</button>
+    </div>
+    <div class="buttons">
+      <button id="splats" aria-pressed="true">가우시안</button
+      ><button id="points" aria-pressed="false">중심점</button
+      ><button id="aa" aria-pressed="true">가장자리 보정</button><button id="back">한 걸음 뒤로</button
+      ><button id="next">한 걸음 앞으로</button>
+    </div>
+    <p id="help">
+      드래그로 시선을 돌리고 W · S 또는 슬라이더로 이동하세요. 같은 데이터의 중심점과 가우시안 표현을 비교할
+      수 있습니다.
+    </p>
+    <p>
+      이 화면은 시각화 전용입니다. 가려진 곳에 빈틈이 있을 수 있으며 충돌, 거리 센서와 학습에는 연결되지
+      않습니다.
+    </p>
+    <footer>
+      <span>© horiaki · 2025</span
+      ><a href="https://superspl.at/scene/43789941" target="_blank" rel="noopener">Sapporo Susukino</a
+      ><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a
+      ><span>· 시야 일부 추출, 색상 및 형식 변환</span>
+    </footer>
+  </main>
+  <script id="scan" type="application/octet-stream">
+    /*BYTES*/
+  </script>
+  <script>
+    /*APP*/
+  </script>
+</html>

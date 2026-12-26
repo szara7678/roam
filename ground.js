@@ -10,12 +10,15 @@ import stone from './assets/stone.jpg';
 import asphalt from './assets/road.jpg';
 import grass from './assets/grass.jpg';
 import path from './assets/path.jpg';
+import { streetSurfaces } from './street-materials.js';
+import crown from './assets/crown.jpg';
+import district from './assets/district.jpg';
 import streetShops from './assets/street-shops.jpg';
 
 export const photos = {};
 export async function preload() {
   await Promise.all(
-    Object.entries({ sky, sunset, cloudy, stone, asphalt, grass, path, streetShops }).map(
+    Object.entries({ sky, sunset, cloudy, stone, asphalt, grass, path, streetShops, crown, district }).map(
       ([key, src]) =>
         new Promise((resolve, reject) => {
           const img = new Image();
@@ -68,22 +71,24 @@ function exposePanoramas() {
           b = day[k + 2];
         const cloud = clamp(1 - (b - r) * 0.014);
         if (mode === 0) {
-          p[i] = r * (0.836 + 0.153 * cloud);
-          p[i + 1] = g * (1.06 - 0.064 * cloud) + 3;
-          p[i + 2] = b + 14;
+          // Blue atmospheric gradient with thinning cloud cover towards the horizon.
+          const clarity = 0.56 + 0.18 * high;
+          p[i] = (1 - clarity) * r + clarity * (170 - 151 * zenith) + 17 * cloud;
+          p[i + 1] = (1 - clarity) * g + clarity * (207 - 100 * zenith) + 12 * cloud;
+          p[i + 2] = (1 - clarity) * b + clarity * (237 - 47 * zenith) + 9 * cloud;
         } else if (mode === 1) {
           const facing = azimuth[x] * cos;
           const aureole = clamp((facing - 0.58) * 2.38);
           const arc = clamp(1 - Math.abs(sin - 0.145) * 3.2);
-          const bronzed = cloud * fade * (0.8 + 0.2 * high);
+          const bronzed = cloud * fade * (0.76 + 0.24 * high);
           const backlit = (r + g + b) / 765;
           const amber = aureole * arc;
           // Pink horizon, cool upper sky, brighter cloud edges toward the sun.
           const intensity = bronzed * (backlit - 0.58) * 118;
-          p[i] = p[i] * 0.17 + 0.83 * (249 - 213 * zenith + 92 * amber) + intensity + 35 * bronzed;
-          p[i + 1] = p[i + 1] * 0.19 + 0.81 * (191 - 117 * zenith + 58 * amber) + intensity + 3 * bronzed;
+          p[i] = p[i] * 0.17 + 0.83 * (247 - 222 * zenith + 92 * amber) + intensity + 35 * bronzed;
+          p[i + 1] = p[i + 1] * 0.19 + 0.81 * (206 - 118 * zenith + 48 * amber) + intensity + 3 * bronzed;
           p[i + 2] =
-            p[i + 2] * 0.23 + 0.77 * (176 - 22 * zenith - 37 * amber) + intensity * 0.75 - 25 * bronzed;
+            p[i + 2] * 0.23 + 0.77 * (195 - 24 * zenith - 38 * amber) + intensity * 0.75 - 25 * bronzed;
         } else {
           const lift = (g - 171) * 0.48 * fade;
           const gray = p[i] * 0.23 + 159 - 48 * zenith + lift;
@@ -161,6 +166,7 @@ function terrainMaterial(tex, cpu, water) {
     photos.stone,
     photos.path,
     photos.granite,
+    photos.plazaStone,
     photos.traffic,
     photos.paint,
     photos.grate,
@@ -210,6 +216,7 @@ function terrainMaterial(tex, cpu, water) {
 }
 export function ground(scene, l) {
   bakeStreetMaterials(photos);
+  streetSurfaces(photos);
   // Datum for the evening wash lights recessed in the statue plinth.
   scene.plinthY = l.central ? l.height(3, -48) : -10000;
   const cut = (p, emit) => cutFace(p, emit, l.mesh.step || 10);
@@ -220,12 +227,12 @@ export function ground(scene, l) {
     color = new T.Color();
   const layers = {
     base: ['granite', 7.5, '#d2d6d7'],
-    plaza: ['granite', 8.4, '#e8eae9'],
-    park: ['grass', 8, '#bad980'],
+    plaza: ['plazaStone', 11.2, '#e3e6e7'],
+    park: ['grass', 8, '#8da87b'],
     water: [null, 1, '#478398'],
-    footway: ['path', 2.5, '#fffefd'],
+    footway: ['path', 2.9, '#edece7'],
     bike: ['asphalt', 4, '#ffffff'],
-    road: ['traffic', 6, '#fffeff'],
+    road: ['traffic', 6, '#edeff2'],
     line: ['paint', 3, '#f6f6eb'],
     crossing: ['paint', 3.2, '#ffffff'],
     warning: ['tactile', 0.3, '#ffffff'],
@@ -278,7 +285,11 @@ export function ground(scene, l) {
         v.push(x, l.height(x, z) + y, z);
         if (coords) u.push(...coords(x, z));
         else u.push(x / repeat, -z / repeat);
-        co.push(color.r, color.g, color.b);
+        const weather =
+          id === 'plaza' || id === 'base' || id === 'road'
+            ? 0.96 + 0.058 * Math.cos(x * 0.31 + z * 0.54) + 0.048 * Math.sin(z * 0.91 - x * 0.16)
+            : 1;
+        co.push(color.r * weather, color.g * weather, color.b * weather);
       }
       for (let i = 2; i < p.length; i++) index.push(first, first + i, first + i - 1);
       if (v.length >= 170000) flush();
@@ -327,6 +338,10 @@ export function ground(scene, l) {
         ((((x - r.x) * c - (z - r.z) * s) / r.w + 0.5) * lanes) / 2,
         -(x * s + z * c) / 8.9,
       ];
+    }
+    if (l.central && f.kind === 'plaza') {
+      // Follow the long edge of the square, rather than magnetic north.
+      coords = (x, z) => [(x - 0.016 * z) / 11.2, -(z + 0.016 * x) / 11.2];
     }
     const put = (q) => {
       // Dedicated cycle tracks use pigmented asphalt. A small visual offset
@@ -462,8 +477,23 @@ export function ground(scene, l) {
   }
   const curbs = l.boxes.filter((o) => o.kind === 'curb');
   if (curbs.length) {
-    const mat = new T.MeshStandardMaterial({ roughness: 0.78, map: photos.stone });
-    const mesh = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), mat, curbs.length);
+    const mat = new T.MeshStandardMaterial({ roughness: 0.78, map: photos.stone, vertexColors: true });
+    // The stone plate covers several paving slabs. A kerb exposes one
+    // narrow course along Z, with a darker lower edge at the asphalt.
+    const block = new T.BoxGeometry(1, 1, 1);
+    const { position, normal, uv } = block.attributes;
+    const tint = [];
+    for (let i = 0; i < position.count; i++) {
+      const top = Math.abs(normal.getY(i)) > 0.5;
+      const side = Math.abs(normal.getX(i)) > 0.5;
+      const u = (top ? position.getX(i) : position.getY(i)) + 0.5;
+      const v = (side || top ? position.getZ(i) : position.getX(i)) + 0.5;
+      uv.setXY(i, 0.025 + u * 0.128, 0.014 + v * (top || side ? 0.78 : 0.137));
+      const light = position.getY(i) < 0 ? 0.39 : top ? 1.05 : 0.94;
+      tint.push(light, light, light);
+    }
+    block.setAttribute('color', new T.Float32BufferAttribute(tint, 3));
+    const mesh = new T.InstancedMesh(block, mat, curbs.length);
     const v = new T.Object3D();
     curbs.forEach((q, i) => {
       v.position.set(q.x, l.height(q.x, q.z) + q.y, q.z);

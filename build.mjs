@@ -15,7 +15,9 @@ let shell = fs
   .replace(
     '</body>',
     () =>
-      '<script id="licenses" type="text/plain">' + fs.readFileSync('NOTICES.txt', 'utf8') + '</script></body>',
+      '<script id="licenses" type="text/plain">' +
+      fs.readFileSync('NOTICES.txt', 'utf8') +
+      '</script></body>',
   )
   .replace('/*STYLE*/', () => fs.readFileSync('style.css', 'utf8') + fs.readFileSync('citymap.css', 'utf8'))
   .replace('/*APP*/', () => code.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'));
@@ -26,7 +28,8 @@ let parts = '';
 for (let i = 0; i < count; i++) {
   const b = map.subarray(i * 4000000, (i + 1) * 4000000);
   if (!process.argv.includes('--split'))
-    parts += '<script type="application/octet-stream" id="bin' + i + '">' + b.toString('base64') + '</script>';
+    parts +=
+      '<script type="application/octet-stream" id="bin' + i + '">' + b.toString('base64') + '</script>';
   else fs.writeFileSync(out + '/seoul' + i + '.bin', b);
 }
 shell = shell
@@ -45,3 +48,19 @@ if (fs.existsSync('examples/clouds/warehouse.ply')) {
     out + '/lab.html',
   ]);
 }
+
+// Separate scan viewer. Map and robot sessions never instantiate this renderer.
+const player = await build({
+  entryPoints: ['splats/player.js'],
+  bundle: true,
+  loader: { '.wasm': 'binary' },
+  write: false,
+  minify: true,
+  target: 'es2022',
+});
+const scan = 'splats/sapporo.splat';
+const page = fs
+  .readFileSync('splats/splat.html', 'utf8')
+  .replace('/*BYTES*/', () => (fs.existsSync(scan) ? fs.readFileSync(scan).toString('base64') : ''))
+  .replace('/*APP*/', () => player.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'));
+fs.writeFileSync(out + '/splat.html', page);

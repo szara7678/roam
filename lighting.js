@@ -73,7 +73,21 @@ export function streetLightField(nav, layout) {
       }
     }
   }
-  for (const [x, z, r] of layout.trees) paint(x, z, 5.25 * r, 183, 0);
+  // Around each crown, lost skylight has a broad falloff while contact
+  // at the root is narrow. The aligned shop and plaza conditions use the
+  // same metric field in the pinhole sensor and display renderer.
+  for (const [x, z, r] of layout.trees) {
+    const boulevard = layout.central && x < -9 && x > -41 && Math.abs(z) < 274;
+    paint(x, z, (boulevard ? 8.8 : 6.7) * r, 202, 0);
+    paint(x, z, 1.65 * r, 188, 0);
+  }
+  for (const o of layout.boxes) {
+    if (o.kind === 'planter' || o.kind === 'bench') {
+      const step = Math.max(0.6, Math.min(1.75, o.w));
+      for (let d = step * 0.5 - o.d * 0.5; d < o.d * 0.5; d += step)
+        paint(o.x + d * Math.sin(o.yaw), o.z + d * Math.cos(o.yaw), o.w * 0.91 + 0.63, 129, 0);
+    }
+  }
   for (const o of layout.boxes)
     if (o.kind === 'lamp') {
       const side = o.side ?? (o.x > 0 ? -1 : 1);
@@ -90,13 +104,13 @@ export const climates = [
     id: 'day',
     label: '맑은 낮',
     texture: 'sky',
-    haze: 0xc2d8eb,
-    fog: 0.0028,
+    haze: 0xb8d1e7,
+    fog: 0.00234,
     sun: 0xffecd4,
-    sky: 0xc2d8ff,
+    sky: 0xc8e0ff,
     bounce: 0xe7cfb5,
-    hemi: 1.27,
-    key: 4.14,
+    hemi: 1.15,
+    key: 4.34,
     env: 0.32,
     dir: [35, 76, 53],
   },

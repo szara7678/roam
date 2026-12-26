@@ -300,7 +300,7 @@ export class View {
     const { x, y, z, yaw } = sim.pos,
       cam = this.cam,
       profile = sim.profile,
-      low = sim.type === 'rover' || (profile && sim.type !== 'toddler'),
+      low = sim.type === 'rover' || (profile && !['toddler', 'g1'].includes(sim.type)),
       a = yaw + this.orbit,
       dx = sin(a),
       dz = cos(a);
@@ -340,7 +340,7 @@ export class View {
     const { pos: p, t } = sim;
     this.avatar.position.set(p.x, p.y + (sim.factory ? 0 : 0.024), p.z);
     this.avatar.rotation.set(
-      (sim.profile && sim.type !== 'toddler') || ['bike', 'rover'].includes(sim.type)
+      (sim.profile && !['toddler', 'g1'].includes(sim.type)) || ['bike', 'rover'].includes(sim.type)
         ? Math.atan(sim.scene.grade(p.x, p.z, p.yaw))
         : 0,
       p.yaw,

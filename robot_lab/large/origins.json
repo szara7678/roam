@@ -1,0 +1,341 @@
+{
+  "g1": {
+    "pelvis": [
+      0.0,
+      0.0,
+      0.792273
+    ],
+    "left_hip_pitch_link": [
+      0.0,
+      0.064452,
+      0.689573
+    ],
+    "left_hip_roll_link": [
+      0.0,
+      0.116452,
+      0.659108
+    ],
+    "left_hip_yaw_link": [
+      0.046217663,
+      0.116452,
+      0.541231997
+    ],
+    "left_knee_link": [
+      -2.326e-06,
+      0.1186009,
+      0.352977248
+    ],
+    "left_ankle_pitch_link": [
+      -2.326e-06,
+      0.118506455,
+      0.052967248
+    ],
+    "left_ankle_roll_link": [
+      -2.326e-06,
+      0.118506455,
+      0.035409248
+    ],
+    "right_hip_pitch_link": [
+      0.0,
+      -0.064452,
+      0.689573
+    ],
+    "right_hip_roll_link": [
+      0.0,
+      -0.116452,
+      0.659108
+    ],
+    "right_hip_yaw_link": [
+      0.046217663,
+      -0.116452,
+      0.541231997
+    ],
+    "right_knee_link": [
+      -2.326e-06,
+      -0.1186009,
+      0.352977248
+    ],
+    "right_ankle_pitch_link": [
+      -2.326e-06,
+      -0.118506455,
+      0.052967248
+    ],
+    "right_ankle_roll_link": [
+      -2.326e-06,
+      -0.118506455,
+      0.035409248
+    ],
+    "waist_yaw_link": [
+      0.0,
+      0.0,
+      0.792273
+    ],
+    "waist_roll_link": [
+      -0.0039635,
+      0.0,
+      0.836273
+    ],
+    "torso_link": [
+      -0.0039635,
+      0.0,
+      0.836273
+    ],
+    "logo_link": [
+      0.0,
+      0.0,
+      0.792273
+    ],
+    "head_link": [
+      0.0,
+      0.0,
+      0.792273
+    ],
+    "imu_in_torso": [
+      -0.0435535,
+      -0.00224,
+      0.984193
+    ],
+    "d435_link": [
+      0.05366,
+      0.01753,
+      1.266143
+    ],
+    "mid360_link": [
+      -0.00368,
+      3e-05,
+      1.264707
+    ],
+    "left_shoulder_pitch_link": [
+      -7.2e-06,
+      0.10022,
+      1.084053
+    ],
+    "left_shoulder_roll_link": [
+      3.74e-07,
+      0.140560446,
+      1.081234321
+    ],
+    "left_shoulder_yaw_link": [
+      -1.701e-06,
+      0.158912518,
+      0.97948768
+    ],
+    "left_elbow_link": [
+      0.015778722,
+      0.168393383,
+      0.899529298
+    ],
+    "left_wrist_roll_link": [
+      0.026621431,
+      0.182034283,
+      0.800534724
+    ],
+    "left_wrist_pitch_link": [
+      0.034459798,
+      0.186412361,
+      0.763610579
+    ],
+    "left_wrist_yaw_link": [
+      0.043948347,
+      0.191712141,
+      0.718912931
+    ],
+    "left_rubber_hand": [
+      0.05250926,
+      0.19947258,
+      0.678941237
+    ],
+    "right_shoulder_pitch_link": [
+      -7.2e-06,
+      -0.10021,
+      1.084053
+    ],
+    "right_shoulder_roll_link": [
+      3.74e-07,
+      -0.140550446,
+      1.081234321
+    ],
+    "right_shoulder_yaw_link": [
+      -1.701e-06,
+      -0.158902518,
+      0.97948768
+    ],
+    "right_elbow_link": [
+      0.015778722,
+      -0.168383383,
+      0.899529298
+    ],
+    "right_wrist_roll_link": [
+      0.026621431,
+      -0.182024283,
+      0.800534724
+    ],
+    "right_wrist_pitch_link": [
+      0.034459798,
+      -0.186402361,
+      0.763610579
+    ],
+    "right_wrist_yaw_link": [
+      0.043948347,
+      -0.191702141,
+      0.718912931
+    ],
+    "right_rubber_hand": [
+      0.05250926,
+      -0.19946258,
+      0.678941237
+    ],
+    "imu_in_pelvis": [
+      0.04525,
+      0.0,
+      0.708883
+    ]
+  },
+  "antbot": {
+    "base_link": [
+      0.0,
+      0.0,
+      -0.017
+    ],
+    "front_left_steering_link": [
+      0.265,
+      0.2005,
+      0.103
+    ],
+    "front_left_wheel_link": [
+      0.265,
+      0.256,
+      0.103
+    ],
+    "front_right_steering_link": [
+      0.265,
+      -0.2005,
+      0.103
+    ],
+    "front_right_wheel_link": [
+      0.265,
+      -0.256,
+      0.103
+    ],
+    "rear_left_steering_link": [
+      -0.265,
+      0.2005,
+      0.103
+    ],
+    "rear_left_wheel_link": [
+      -0.265,
+      0.256,
+      0.103
+    ],
+    "rear_right_steering_link": [
+      -0.265,
+      -0.2005,
+      0.103
+    ],
+    "rear_right_wheel_link": [
+      -0.265,
+      -0.256,
+      0.103
+    ],
+    "camera_stereo_front_depth_link": [
+      0.348162,
+      0.0475,
+      0.509484
+    ],
+    "camera_stereo_front_depth_optical_link": [
+      0.348162,
+      0.0475,
+      0.509484
+    ],
+    "camera_stereo_front_rgb_link": [
+      0.348162,
+      -0.0765,
+      0.509484
+    ],
+    "camera_stereo_front_rgb_optical_link": [
+      0.348162,
+      -0.0765,
+      0.509484
+    ],
+    "camera_mono_left_link": [
+      0.26,
+      0.25477,
+      0.5705
+    ],
+    "camera_mono_left_optical_link": [
+      0.26,
+      0.25477,
+      0.5705
+    ],
+    "camera_mono_front_link": [
+      0.35807,
+      0.0,
+      0.5705
+    ],
+    "camera_mono_front_optical_link": [
+      0.35807,
+      0.0,
+      0.5705
+    ],
+    "camera_mono_right_link": [
+      0.26,
+      -0.25477,
+      0.5705
+    ],
+    "camera_mono_right_optical_link": [
+      0.26,
+      -0.25477,
+      0.5705
+    ],
+    "camera_mono_back_link": [
+      -0.37669,
+      0.0,
+      0.282
+    ],
+    "camera_mono_back_optical_link": [
+      -0.37669,
+      0.0,
+      0.282
+    ],
+    "imu_link": [
+      0.24,
+      0.00675,
+      0.3732
+    ],
+    "gnss_link": [
+      0.2026,
+      -0.128,
+      0.643
+    ],
+    "magnetometer_link": [
+      0.24,
+      -0.00425,
+      0.3732
+    ],
+    "lidar_2d_front_link": [
+      0.325,
+      0.0,
+      0.238
+    ],
+    "lidar_2d_back_link": [
+      -0.325,
+      0.0,
+      0.238
+    ],
+    "lidar_3d_link": [
+      0.225332,
+      0.0,
+      0.707904
+    ],
+    "lidar_3d_imu_link": [
+      0.227489505,
+      -0.02045,
+      0.681152944
+    ],
+    "robot_charging_coil_link": [
+      -0.299119,
+      0.0,
+      0.153631
+    ]
+  }
+}

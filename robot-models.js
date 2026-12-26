@@ -11,7 +11,42 @@ import { descriptions, makeJoints } from './joints.js';
 const greys = [0x292f39, 0xa0aab2, 0x327368, 0x24435a, 0x646e7a, 0x222830, 0x151a1e].map(
   (x) => new T.Color(x),
 );
+// Millimetre coordinates are local to each original mesh. The chassis,
+// cameras, trim and safety flag share one STL in the AntBot description.
+const shell = new T.Color(0xe4eaed),
+  glass = new T.Color(0x152330),
+  rubber = new T.Color(0x20242a),
+  metal = new T.Color(0x717d87),
+  runningLight = new T.Color(0xaff0fb),
+  reflector = new T.Color(0xcb513b),
+  flag = new T.Color(0xf35826);
 function surface(name, x, y, z, raw) {
+  if (name === 'base_link') {
+    if (z > 1070) return flag;
+    if (z > 664) return metal;
+    if (z > 616) return x > 170 && z > 635 ? glass : greys[1];
+    if (z < 85) return rubber;
+    if (z < 229) {
+      if (x < -330 && z > 194) return reflector;
+      if (x > 336 && z > 195) return runningLight;
+      return greys[0];
+    }
+    if (z > 437 && z < 517 && (x > 317 || Math.abs(y) > 251)) return glass;
+    if (z > 528 && z < 545) return greys[4];
+    return shell;
+  }
+  if (name === 'wheel_link_r') {
+    const d = Math.hypot(x, z);
+    return d > 76 ? rubber : d > 68 || d < 35 ? greys[4] : greys[0];
+  }
+  if (name === 'head_link') {
+    if (z < 316) return rubber;
+    if (x > 6 && z > 336 && z < 480) return glass;
+    return raw;
+  }
+  if (name === 'logo_link') return greys[1];
+  if (name.endsWith('_rubber_hand') || name.endsWith('_ankle_roll_link')) return rubber;
+  if (name.endsWith('_ankle_pitch_link') || /^waist_.*_rev_1_0$/.test(name)) return metal;
   if (name === 'burger_base' || name === 'waffle_pi_base') {
     const levels = name === 'burger_base' ? [0, 37.5, 85, 132.5] : [0, 37.5, 82.5];
     if (levels.some((a) => z > a - 0.45 && z < a + 9.45)) return greys[0];
@@ -27,9 +62,9 @@ function surface(name, x, y, z, raw) {
   return raw;
 }
 function geometry(parts, tint, name) {
-  const meshes = parts.map(([n, rgba, encoded]) => {
+  const meshes = parts.map(([n, rgba, encoded, unit = 0.00001]) => {
     const u = unzlibSync(Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0)));
-    const pos = Float32Array.from(new Int16Array(u.buffer, u.byteOffset, n * 3), (v) => v * 0.00001);
+    const pos = Float32Array.from(new Int16Array(u.buffer, u.byteOffset, n * 3), (v) => v * unit);
     const index = new Uint16Array(u.buffer, u.byteOffset + n * 6, u.length / 2 - n * 3);
     const g = new T.BufferGeometry();
     g.setIndex(new T.BufferAttribute(index, 1));

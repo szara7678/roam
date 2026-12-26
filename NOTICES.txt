@@ -697,3 +697,56 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+ROAM v0.7 robot visual assets. Source snapshots and changes in robot_lab/large/.
+
+Unitree G1, mode 11 (29 DOF) · URDF and STL
+https://github.com/unitreerobotics/unitree_ros/tree/be7cab11443e37044c0b548a1073b0012f411133/robots/g1_description
+Adapted by ROAM. Decimated and quantized display geometry, revised display pose and colours.
+
+BSD 3-Clause License
+
+Copyright (c) 2016-2022 HangZhou YuShu TECHNOLOGY CO.,LTD. ("Unitree Robotics")
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+ROBOTIS AI AntBot · Xacro and STL
+https://github.com/ROBOTIS-move/antbot/tree/ad2d4949a03fe54510f1a3da1f9756e2a6a34fec/antbot_description
+Copyright 2026 ROBOTIS AI CO., LTD.
+Apache License 2.0 (full text above).
+Adapted by ROAM. Expanded Xacro, grounded wheel frame, decimated and quantized geometry, revised colours.
+
+ROAM v0.7
+The district and foliage atlases in assets/district.jpg and assets/crown.jpg are
+synthetic visual materials. They are not photographs or survey data.
+The included 3D Gaussian scene remains licensed separately under CC BY 4.0.
+Sapporo Susukino - October 14th, 2025 by horiaki.
+Source https://superspl.at/scene/43789941
+License https://creativecommons.org/licenses/by/4.0/
+Modified for ROAM by cropping, reducing the number of Gaussians, evaluating
+directional colors at one viewpoint and converting coordinates and attributes.
+See splats/NOTES.md. The sample is independent of the Seoul simulation.

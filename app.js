@@ -1,3 +1,8 @@
+import demo from './policy/demo.json' with { type: 'json' };
+import { fit, examples } from './policy/fit.js';
+let myDemo = null;
+const splatLink =
+  '<a class="labLink" href="./splat.html" target="_blank" rel="noopener">실사 거리 · 삿포로 3D Gaussian Splatting ↗</a>';
 import { descriptions } from './joints.js';
 import { fleet } from './fleet.js';
 import { attach, calibration, classes, preview } from './sensors.js';
@@ -452,7 +457,15 @@ const title = {
   result: '테스트 결과',
 };
 const policyName = () =>
-  sim.policy === base ? '학습 정책 · ROAM-BC' : sim.policy ? '가져온 정책' : '기본 경로 추종';
+  sim.policy === base
+    ? '학습 정책 · ROAM-BC'
+    : sim.policy === demo
+      ? '시범 주행 · ROAM-Demo'
+      : sim.policy && sim.policy === myDemo
+        ? '내 시범 정책'
+        : sim.policy
+          ? '가져온 정책'
+          : '기본 경로 추종';
 function panel(t) {
   document.body.classList.toggle('editing', !!t);
   if (t !== tab) {
@@ -482,7 +495,7 @@ function panel(t) {
         '" aria-pressed="' +
         active +
         '">' +
-        icon(active ? 'check' : id === 'toddler' ? 'bot' : 'rover') +
+        icon(active ? 'check' : ['toddler', 'g1'].includes(id) ? 'bot' : 'rover') +
         '<span><b>' +
         o.name +
         '</b><small>' +
@@ -525,6 +538,7 @@ function panel(t) {
   } else if (t === 'places') {
     s +=
       btn('city', '서울 전역에서 선택', 'map', 'primary wide') +
+      splatLink +
       '<p>25개 구의 역이나 지도를 눌러 이동하세요. 선택한 곳 주변 1 × 1.24 km를 불러옵니다.</p>' +
       cols(btn('dong', '세종대로 횡단', 'walk'), btn('namsan', '남산 오르막', 'route')) +
       (view
@@ -592,18 +606,30 @@ function panel(t) {
       btn('compare', '동일 조건에서 정책 비교', 'activity') +
       '<h3>이동 제어</h3>' +
       cols(
-        btn('bc', '학습 정책', '', sim.policy === base ? 'active' : ''),
+        btn('bc', 'ROAM-BC', '', sim.policy === base ? 'active' : ''),
         btn('simple', '경로 추종', '', sim.policy === null ? 'active' : ''),
       ) +
+      btn('demo', '시범 주행 · ROAM-Demo', 'route', 'wide ' + (sim.policy === demo ? 'active' : '')) +
+      '<small>Leo Rover로 광장과 실내에서 직접 조작한 1,305개 시범을 학습했습니다. 로봇 6종에 같은 가중치를 사용합니다.</small>' +
+      (myDemo
+        ? btn(
+            'mine',
+            '내 시범 정책 · ' + myDemo.samples + '개',
+            'route',
+            'wide ' + (sim.policy === myDemo ? 'active' : ''),
+          )
+        : '') +
+      btn('showData', '시범 기록과 학습', 'record') +
+      btn('demoExport', '시범 정책 저장', 'download') +
       btn(
         'policy',
         '정책 JSON 불러오기',
         'up',
-        'wide ' + (sim.policy && sim.policy !== base ? 'active' : ''),
+        'wide ' + (sim.policy && ![base, demo, myDemo].includes(sim.policy) ? 'active' : ''),
       ) +
       '<small id="policyInfo"></small>' +
-      btn('whybc', 'ROAM-BC는 어떻게 운전하나요?', 'help') +
-      btn('weights', '기본 정책 내려받기', 'download') +
+      btn('whybc', '학습 정책의 판단 과정', 'help') +
+      btn('weights', 'ROAM-BC 저장', 'download') +
       '<hr>' +
       opt('laser', 'LiDAR 광선 표시', laser) +
       opt('grid', '1 m 격자 표시', grid) +
@@ -661,6 +687,10 @@ function panel(t) {
       record ? 'stop' : 'record',
       'primary wide',
     );
+    s +=
+      '<h3>내 주행으로 학습</h3><small>수동으로 전진과 좌우 회전을 20초 이상 시범 보인 뒤 기록을 중지하세요. 이동 궤적에서 다음 목표를 추정해 브라우저 안에서 학습합니다. 자동 주행·후진·접촉 프레임과 영상은 학습에서 제외합니다.</small>';
+    if (!record && logs.length) s += btn('fitMine', '현재 기록으로 학습', 'activity', 'primary wide');
+    if (myDemo) s += btn('myExport', '내 정책 JSON 저장', 'download');
     if (logs.length || record)
       s += btn('log', '주행 기록 JSONL', 'download') + btn('dataset', '데이터 세트 ZIP', 'file');
     s +=
@@ -704,25 +734,27 @@ function panel(t) {
   }
   if (t === 'whybc') {
     s +=
-      '<p>BC는 행동 복제입니다. 길을 따라가고 장애물 앞에서 감속하는 규칙을 작은 신경망이 따라 배웠습니다.</p>' +
-      '<small>가상 관측 25,000개로 학습하고 3,000개로 검증했습니다. 카메라 영상은 입력에 포함되지 않습니다.</small>' +
-      '<h3>다음 경유지와 라이다 · 10 Hz</h3><div id="intentReadout"></div>' +
+      '<p>행동 복제는 관측에 맞춰 시범의 속도와 회전을 모방합니다. ROAM-BC는 규칙으로 생성한 25,000개를, ROAM-Demo는 수동 조작 1,305개를 학습했습니다.</p>' +
+      '<small>선택한 정책이 사용됩니다. 경로 추종을 선택한 경우 시범 정책으로 바뀝니다. 카메라 영상은 입력에 포함되지 않습니다.</small>' +
+      '<h3>' +
+      policyName() +
+      ' · 10 Hz</h3><div id="intentReadout"></div>' +
       '<small>길 찾기는 지도에서 따로 수행합니다. 신경망이 제안한 속도는 경유지 거리와 장애물까지의 여유에 따라 더 낮아질 수 있습니다.</small>' +
       btn(
         'bcTrace',
-        sim.job && sim.policy === base ? '주행 화면으로 돌아가기' : 'ROAM-BC 예시 주행 시작',
+        sim.job && sim.policy ? '주행 화면으로 돌아가기' : '선택한 정책으로 예시 주행',
         'route',
         'wide primary',
       ) +
-      btn('compare', '같은 조건에서 두 방식 비교', 'activity') +
+      btn('compare', '같은 조건에서 세 방식 비교', 'activity') +
       btn('lab', '주행 테스트로 돌아가기', 'right');
   }
   if (t === 'compare') {
     s +=
-      '<p>같은 출발점과 보행자 초기 상태에서 경로 추종과 학습 정책을 비교합니다. 외부 정책을 선택하지 않으면 ROAM-BC를 사용합니다. 편집한 물체는 포함하지 않습니다.</p>';
+      '<p>경로 추종, ROAM-BC, ROAM-Demo를 같은 초기 상태에서 비교합니다. 내 정책이나 가져온 정책은 선택하면 함께 실행합니다. 직접 배치한 물체는 제외합니다.</p>';
     if (testing) s += '<strong id="benchTime">비교 시작 중…</strong><p>창을 닫으면 계산이 중단됩니다.</p>';
     else if (scores) {
-      const [a, b] = scores;
+      const [a] = scores;
       s += '<h3>' + a.course + ' · ' + names[a.mode] + '</h3><small id="comparisonName"></small>';
       const fields = [
         ['도착', (v) => (v.status === 'success' ? '성공' : v.status === 'timeout' ? '시간 초과' : '막힘')],
@@ -733,11 +765,16 @@ function panel(t) {
         ['재탐색', (v) => v.reroutes + '회'],
       ];
       s +=
-        '<table><thead><tr><th>항목</th><th>경로 추종</th><th>학습 정책</th></tr></thead><tbody>' +
+        '<div style="overflow-x:auto"><table><thead><tr><th>항목</th><th>기본</th><th>BC</th><th>Demo</th>' +
+        (scores.length > 3 ? '<th>추가</th>' : '') +
+        '</tr></thead><tbody>' +
         fields
-          .map(([k, f]) => '<tr><td>' + k + '</td><td>' + f(a) + '</td><td>' + f(b) + '</td></tr>')
+          .map(
+            ([k, f]) =>
+              '<tr><td>' + k + '</td>' + scores.map((o) => '<td>' + f(o) + '</td>').join('') + '</tr>',
+          )
           .join('') +
-        '</tbody></table>' +
+        '</tbody></table></div>' +
         btn('scores', '비교 결과 저장', 'download', 'wide primary');
     }
     s += '<h3>시험 코스</h3>';
@@ -766,7 +803,7 @@ function panel(t) {
   if (t === 'data' && view) updateFeed();
   if ($('comparisonName'))
     $('comparisonName').textContent =
-      '정책 ' + scores[1].policy + ' · 보행자 ' + scores[0].crowd + '명 · 시드 890';
+      scores.map((o) => o.policy).join(' / ') + ' · 보행자 ' + scores[0].crowd + '명 · 시드 890';
   if ($('policyInfo'))
     $('policyInfo').textContent =
       '선택한 방식 · ' +
@@ -909,14 +946,14 @@ function action(k) {
     if (testing) return;
     testing = true;
     const index = +k.slice(4),
-      policy = sim.policy || base,
+      controllers = [...new Set([null, base, demo, sim.policy || null])],
       type = sim.type;
     panel('compare');
     scores = null;
     setTimeout(async () => {
       try {
         const results = [];
-        for (const controller of [null, policy]) {
+        for (const controller of controllers) {
           const steps = caseSteps(index, controller, 890, type);
           try {
             while (tab === 'compare') {
@@ -927,10 +964,11 @@ function action(k) {
               }
               if ($('benchTime'))
                 $('benchTime').textContent =
-                  results.length +
-                  1 +
-                  '/2 · ' +
-                  (controller ? '학습 정책' : '경로 추종') +
+                  String(results.length + 1) +
+                  '/' +
+                  controllers.length +
+                  ' · ' +
+                  (controller?.name || '경로 추종') +
                   ' · ' +
                   step.value.toFixed(1) +
                   '초';
@@ -993,12 +1031,12 @@ function action(k) {
       panel('whybc');
       break;
     case 'bcTrace':
-      if (sim.job && sim.policy === base) {
+      if (sim.job && sim.policy) {
         panel('');
         return;
       }
       sim.stop();
-      sim.policy = base;
+      sim.policy ||= demo;
       action('example');
       panel('whybc');
       break;
@@ -1086,10 +1124,33 @@ function action(k) {
       go(o.goal, o.task === 'delivery');
       break;
     }
+    case 'showData':
+      panel('data');
+      break;
+    case 'fitMine':
+      if (record || !logs.length) break;
+      try {
+        const fitted = fit(examples(logs), 'ROAM-MyDrive');
+        sim.stop();
+        sim.policy = myDemo = fitted;
+        panel('lab');
+        msg('시범 ' + myDemo.samples + '개로 학습을 마쳤습니다.');
+      } catch (e) {
+        msg(e.message);
+      }
+      break;
+    case 'demoExport':
+      save('ROAM-Demo.json', JSON.stringify(demo), 'application/json');
+      break;
+    case 'myExport':
+      if (myDemo) save('ROAM-MyDrive.json', JSON.stringify(myDemo), 'application/json');
+      break;
+    case 'demo':
+    case 'mine':
     case 'simple':
     case 'bc':
       sim.stop();
-      sim.policy = k === 'simple' ? null : base;
+      sim.policy = k === 'simple' ? null : k === 'demo' ? demo : k === 'mine' ? myDemo : base;
       panel('lab');
       break;
     case 'weights':
@@ -1171,9 +1232,9 @@ function refresh() {
   const explain = $('intentReadout');
   if (explain) {
     const a = sim.auto;
-    if (!sim.job || !a.inputSI || sim.policy !== base) {
+    if (!sim.job || !a.inputSI || !sim.policy) {
       explain.textContent =
-        sim.job && sim.policy !== base
+        sim.job && !sim.policy
           ? '다른 제어기가 선택되어 있습니다.'
           : '예시 주행을 시작하면 여기에 판단 근거가 표시됩니다.';
     } else {

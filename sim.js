@@ -20,6 +20,7 @@ const dt = 1 / 60;
 export class Sim {
   constructor(name, seed = 890, center = null) {
     this.scene = layout(name, center);
+    this.plazaCrossing = this.scene.crossings?.find((c) => c.source === 'osm-extended');
     this.H = this.scene.height;
     this.ascent = 0;
     this.descent = 0;
@@ -468,18 +469,38 @@ export class Sim {
       o.z += dz * dt;
       o.body.setNextKinematicTranslation({ x: o.x, y: this.H(o.x, o.z) + 0.87, z: o.z });
     }
+    const c = this.plazaCrossing;
+    const crossing =
+      c && Math.abs(this.pos.z - c.z) < c.w / 2 + this.radius && Math.abs(this.pos.x - c.x) < c.d / 2 + 5
+        ? c
+        : null;
+    const vx = -Math.sin(this.pos.yaw) * this.v;
     for (const o of this.traffic) {
       let zz = o.z + dt * o.direction * o.speed,
         wrap = Math.abs(zz) > 252;
       if (wrap) zz = -Math.sign(zz) * 251.95;
-      const x = (o.direction === 1 ? 18.6 : 30.2) + o.lane * 3.25 + zz * 0.018;
+      let x = (o.direction === 1 ? 18.6 : 30.2) + o.lane * 3.25 + zz * 0.018;
+      // Stop upstream of the marked plaza crosswalk. A vehicle that has
+      // already entered it must clear it rather than park across the path.
+      const dx = x - this.pos.x;
+      const approach = dx * vx > 0 ? Math.abs(vx) * 2.3 : 0;
+      const gap = crossing ? (crossing.z - o.z) * o.direction - o.d / 2 : Infinity;
+      const yieldBeforeEntry =
+        crossing &&
+        gap >= crossing.w / 2 &&
+        gap - dt * o.speed <= crossing.w / 2 + 0.7 &&
+        Math.abs(dx) < o.w / 2 + this.radius + 0.6 + approach;
       if (
         !wrap &&
-        Math.abs(this.pos.x - x) < o.w / 2 + 1 &&
-        (this.pos.z - o.z) * o.direction > 0 &&
-        Math.abs(this.pos.z - o.z) < o.d / 2 + 2
-      )
+        (yieldBeforeEntry ||
+          (!crossing &&
+            Math.abs(dx) < o.w / 2 + 1 &&
+            (this.pos.z - o.z) * o.direction > 0 &&
+            Math.abs(this.pos.z - o.z) < o.d / 2 + 2))
+      ) {
         zz = o.z;
+        x = o.x;
+      }
       o.z = zz;
       o.x = x;
       const u = { x, y: this.H(x, zz) + o.h / 2, z: zz };

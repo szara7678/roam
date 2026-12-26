@@ -7,13 +7,13 @@ from pathlib import Path
 import numpy as np
 from sklearn.neural_network import MLPRegressor
 
-MAX_SPEED = {"rover": 4.8, "humanoid": 2.5, "walk": 2.7, "bike": 8.7}
+MAX_SPEED = {"leo": .4, "burger": .22, "waffle": .26, "toddler": .25, "g1": 1.1, "antbot": 2.0, "rover": 4.8, "humanoid": 2.5, "walk": 2.7, "bike": 8.7}
 
 
 def examples(source):
     frames = [json.loads(line) for line in source.read_text(encoding="utf8").splitlines() if line.strip()]
     for i, f in enumerate(frames):
-        if "scan" not in f or "action" not in f or len(f["scan"]) != 120:
+        if f.get("collision") or f.get("type") not in MAX_SPEED or "scan" not in f or "action" not in f or len(f["scan"]) != 120:
             continue
         v, w = f["action"]
         if v < 0 or not all(math.isfinite(a) for a in [v, w, *f["scan"]]):
@@ -21,10 +21,15 @@ def examples(source):
         # For manual runs, use a future position along the driver's trace as a local target.
         x = f.get("obs")
         if not x:
-            window = frames[i+1:i+26]
+            window = frames[i+1:i+241]
             if not window:
                 continue
+            previous, d = f, 0
             for g in window:
+                if g["type"] != f["type"] or g["scene"] != f["scene"] or not 0 < g["t"]-previous["t"] <= .25:
+                    d = 0
+                    break
+                previous = g
                 dx, dz = f["x"]-g["x"], f["z"]-g["z"]
                 d = math.hypot(dx, dz)
                 if d >= 4.5:
