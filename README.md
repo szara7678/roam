@@ -1,8 +1,12 @@
-# ROAM · v0.8
+# ROAM · v0.9
 
 A browser simulator and Python training environment for robot navigation using public maps. The first region is Seoul. Collect synchronized observations, replay a controller, inspect a reconstructed indoor scene, or export a local world for Gazebo and Isaac Sim. All examples use synthetic sensors.
 
 ![G1 and AntBot in Seoul, synthetic streets and the Sapporo scan](docs/v07.jpg)
+
+## v0.9 · AntBot
+
+**테스트 → AntBot으로 주행 시험**에서 0, 10, 20 kg과 젖은 노면, 센서 잡음을 선택하세요. **기록**에서 RGB·깊이·분할과 IMU, 바퀴별 엔코더, GNSS, LiDAR를 묶어 저장합니다. [적재와 경사별 제동 실험, 센서와 가정](docs/ant09.md) · `node ant-test.mjs`
 
 ## v0.8 · 광화문광장
 

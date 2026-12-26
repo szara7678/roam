@@ -8,11 +8,12 @@ export const courses = [
   { map: 'factory', label: '실습장 배송', goal: [5, -16], delivery: true, n: 4 },
   { map: 'factory', label: '방호벽 추가', goal: [0, -16], barrier: true, n: 0 },
 ];
-export function* caseSteps(index, model = base, seed = 890, type = 'rover', log = null) {
+export function* caseSteps(index, model = base, seed = 890, type = 'rover', log = null, antConfig = null) {
   const c = courses[index],
     s = new Sim(c.map, seed);
   try {
     if (type !== s.type) s.spawn(type);
+    if (s.ant && antConfig) s.configureAnt({...antConfig, wet:!s.factory && antConfig.wet});
     s.policy = model ? checkPolicy(model) : null;
     s.crowd(c.n);
     const [x, z] = c.goal;
@@ -25,7 +26,7 @@ export function* caseSteps(index, model = base, seed = 890, type = 'rover', log 
       if (log && s.frame % 6 === 0) log.push(s.sample());
     }
     if (s.job) s.report('timeout');
-    return { course: c.label, seed, crowd: c.n, ...s.result };
+    return { course: c.label, seed, crowd: c.n, ...(s.ant ? {conditions:{...s.antConfig}} : {}), ...s.result };
   } finally {
     s.world.free();
   }

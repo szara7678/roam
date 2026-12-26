@@ -1217,3 +1217,10 @@ body.editing #tele {
     padding: 0 5px;
   }
 }
+
+/* AntBot instrumentation */
+.antTag { display:inline-flex; padding:6px 10px; background:#68f3d219; color:#83efda; font:600 11px monospace; letter-spacing:.12em; border-radius:5px }
+.loadButtons { display:grid; grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px }
+#antReadout { font-variant-numeric:tabular-nums;overflow:auto;margin:8px 0 12px }
+#antReadout table { width:100%;font-size:11px }
+#antReadout th, #antReadout td {padding:7px 4px}

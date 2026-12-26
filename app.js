@@ -233,6 +233,7 @@ function setup(i, center = null, auto = false, lookout = null) {
       next.world.free();
       throw Error('지도 경계에 장애물이 있습니다. 다른 방향으로 이동해 주세요.');
     }
+    if(before) next.configureAnt({...before.antConfig,wet:!next.factory && view?.light===2});
     next.note = note;
     next.policy = policy;
     if (center) next.crowd(sim?.people.length ?? 14);
@@ -277,6 +278,7 @@ function setup(i, center = null, auto = false, lookout = null) {
         const [, , , , mode, light, tilt, orbit] = lookout;
         view.mode = mode;
         view.setLight(light);
+        sim.configureAnt({ wet: light===2 });
         view.elev = tilt;
         view.orbit = orbit;
         $('light').innerHTML = icon(climates[light].id);
@@ -448,6 +450,7 @@ const title = {
   nav: '목적지 지정',
   place: '환경 편집',
   lab: '주행 테스트',
+  ant: 'AntBot · 주행 계측',
   whybc: 'ROAM-BC · 판단 과정',
   crop: '3D 지도 추출',
   light: '빛과 날씨',
@@ -595,7 +598,19 @@ function panel(t) {
       btn('clear', '배치한 물체 모두 지우기', 'reset') +
       '<small>상자·안전콘·팔레트는 떨어지고 밀립니다. 방호벽은 바닥에 고정됩니다.</small>';
   }
+  if (t === 'ant' && sim.ant) {
+    const a=sim.ant;
+    s += '<span class="antTag">ANTBOT &nbsp; / &nbsp; 60 Hz</span><h3>적재량</h3><div class="loadButtons">' +
+      [0,10,20].map(n=>btn('payload'+n,n+' kg','',a.payloadKg===n?'active':'')).join('')+'</div>' +
+      '<small>차체 62.1 kg · 중앙에 균일하게 적재한 조건</small>' +
+      (sim.factory ? '<p>실내 건조 노면</p>' : opt('antWet','젖은 노면과 흐린 조명',a.wet))+
+      opt('antNoise','LiDAR · IMU · GNSS 잡음',a.noise) +
+      '<div id="antReadout"></div><small>평면 주행 근사 모델입니다. 마찰과 제동력, 소비 전력은 실험용 가정입니다.</small>' +
+      btn('showData','카메라 및 센서 기록','record','primary wide') + btn('lab','주행 테스트','route');
+  }
   if (t === 'lab') {
+    s += sim.ant ? btn('ant','AntBot 적재량 · 센서 설정','activity','primary wide') :
+      btn('antSwitch','AntBot으로 주행 시험','rover');
     s +=
       '<p>목적지 이동 또는 화물을 픽업한 뒤 배송하는 과정을 시험합니다.</p>' +
       btn('example', goal + '까지 이동', 'nav', 'primary wide') +
@@ -653,7 +668,7 @@ function panel(t) {
           )
           .join('') +
         '</div>';
-      s += '<p>조명과 노면 반사가 달라집니다. 마찰력과 제동 거리는 같습니다.</p>';
+      s += '<p>비 온 뒤에는 AntBot의 노면 마찰계수가 0.74에서 0.21로 바뀝니다. 실험용 추정값입니다.</p>';
       s += opt(
         'grade',
         view.scene.cpu ? '화면 가장자리와 계단 현상 보정' : '접촉 음영 · 노면 반사 · 하이라이트',
@@ -663,6 +678,7 @@ function panel(t) {
     }
   }
   if (t === 'data') {
+    if(sim.ant) s+=btn('ant','AntBot 계측 · 적재량 '+sim.ant.payloadKg+' kg','activity');
     if (view) {
       s +=
         '<div class="channels">' +
@@ -793,7 +809,7 @@ function panel(t) {
       '<p>모바일은 왼쪽 조이스틱으로 이동하고 두 손가락으로 확대합니다. 지면을 한 번 눌러 바로 자동 이동할 수도 있습니다.</p>' +
       btn('restore', '기본 시점 복원', 'focus') +
       btn('lab', '주행 테스트 열기', 'lab') +
-      '<hr><small>ROAM v0.8 · Rapier 3D · 60 Hz<br>서울 OSM 지도와 Copernicus GLO-30 지표면을 사용합니다. 약 25 × 31 m 간격의 자료에서 지면을 추정합니다. 도로와 보도 정보가 연결되는 구간에 가상 경계석과 횡단부를 추가했습니다. 실측 경사로나 교량 높이는 포함되지 않습니다. 보도 폭과 일부 횡단 방향은 추정치입니다. 건물 높이는 태그, 층수 또는 추정값이며 건물 외관과 가로 시설, 인물, 차량은 가상입니다. 실제 안전성 검증용으로 사용할 수 없습니다.</small><p><small>' +
+      '<hr><small>ROAM v0.9 · Rapier 3D · 60 Hz<br>서울 OSM 지도와 Copernicus GLO-30 지표면을 사용합니다. 약 25 × 31 m 간격의 자료에서 지면을 추정합니다. 도로와 보도 정보가 연결되는 구간에 가상 경계석과 횡단부를 추가했습니다. 실측 경사로나 교량 높이는 포함되지 않습니다. 보도 폭과 일부 횡단 방향은 추정치입니다. 건물 높이는 태그, 층수 또는 추정값이며 건물 외관과 가로 시설, 인물, 차량은 가상입니다. 실제 안전성 검증용으로 사용할 수 없습니다.</small><p><small>' +
       demNotice +
       '</small><p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a></p>' +
       btn('osm', '가공 지도 JSON 저장', 'download') +
@@ -926,10 +942,18 @@ function choose(s) {
   setAim(s);
 }
 function action(k) {
+  if(k==='antSwitch') {mode('antbot'); panel('ant');return;}
+  if(k==='ant' && sim.ant){panel('ant');return;}
+  if(k.startsWith('payload') && sim.ant){
+    const kg=Number(k.slice(7));
+    if(sim.job||sim.speed>.035){msg('정지 상태에서 적재량을 바꿔 주세요.');return;}
+    sim.configureAnt({payloadKg:kg});panel('ant');return;
+  }
   if (k.startsWith('robot-') && Object.hasOwn(fleet, k.slice(6))) return mode(k.slice(6));
   if (k.startsWith('climate') && view && !sim.factory) {
     const index = Number(k.slice(7));
     view.setLight(index);
+    sim.configureAnt({wet:index===2});
     $('light').innerHTML = icon(climates[index].id);
     panel('light');
     return;
@@ -947,14 +971,14 @@ function action(k) {
     testing = true;
     const index = +k.slice(4),
       controllers = [...new Set([null, base, demo, sim.policy || null])],
-      type = sim.type;
+      type = sim.type, benchConfig=sim.ant ? {...sim.antConfig} : null;
     panel('compare');
     scores = null;
     setTimeout(async () => {
       try {
         const results = [];
         for (const controller of controllers) {
-          const steps = caseSteps(index, controller, 890, type);
+          const steps = caseSteps(index, controller, 890, type, null, benchConfig);
           try {
             while (tab === 'compare') {
               const step = steps.next();
@@ -1203,6 +1227,13 @@ pnl.onclick = (e) => {
   if (k) action(k);
 };
 pnl.onchange = (e) => {
+  if (e.target.dataset.action==='antNoise') sim.configureAnt({noise:e.target.checked});
+  if (e.target.dataset.action==='antWet') {
+    const wet=e.target.checked;
+    sim.configureAnt({wet});
+    view?.setLight(wet?2:0);
+    $('light').innerHTML=icon(climates[wet?2:0].id);
+  }
   if (e.target.dataset.action === 'laser') laser = e.target.checked;
   if (e.target.dataset.action === 'grade' && view) view.usePost = e.target.checked;
   if (e.target.dataset.action === 'photos') photos = e.target.checked;
@@ -1229,6 +1260,17 @@ function refresh() {
   if (!sim) return;
   const o = sim.pos,
     job = sim.job;
+  if(sim.ant && $('antReadout')){
+    const a=sim.ant, w=a.wheels, fmt=(x,n=2)=>x.toFixed(n);
+    $('antReadout').innerHTML=stats([
+      ['주행 속도',fmt(sim.v)+' m/s'],['총질량',fmt(a.massKg,1)+' kg'],
+      ['마찰계수 μ',fmt(a.mu)],['노면 경사',fmt(a.grade*100,1)+'%'],
+      ['제동거리 추정',fmt(a.brakingM)+' m'],['소비량 추정',fmt(a.energyWh,3)+' Wh'],
+      ['전방 거리',fmt(sim.scan[0])+' m'],['IMU 가속도 X',fmt(a.imu.accelMps2[0])+' m/s²'],
+      ['IMU 각속도 Z',fmt(a.imu.gyroRps[2],3)+' rad/s'],
+    ])+'<table><thead><tr><th>바퀴</th><th>조향각</th><th>회전수</th><th>누적 틱</th></tr></thead><tbody>'+
+    w.map((o,i)=>'<tr><td>'+['앞 왼쪽','앞 오른쪽','뒤 왼쪽','뒤 오른쪽'][i]+'</td><td>'+fmt(o.steerRad*180/Math.PI,1)+'°</td><td>'+fmt(o.omegaRps*30/Math.PI,0)+' rpm</td><td>'+o.ticks+'</td></tr>').join('')+'</tbody></table>';
+  }
   const explain = $('intentReadout');
   if (explain) {
     const a = sim.auto;

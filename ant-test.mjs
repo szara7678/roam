@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import { init, Sim } from './sim.js';
+await init();
+const s = new Sim('factory', 82);
+s.crowd(0);
+const near = (a, b, tolerance) => assert(Math.abs(a - b) < tolerance, a + ' expected ' + b);
+const step = (n, f = 0, w = 0) => {for (let i = 0; i < n; i++) s.step(f, w);};
+const conditions = [
+  [false, 0, 0], [false, 20, 0], [true, 20, 0], [false, 20, 0.08],
+  [false, 20, -0.08], [true, 20, -0.08],
+];
+const trials = conditions.map(([wet, payloadKg, grade]) => {
+  s.configureAnt({ wet, payloadKg, grade, noise: false });
+  s.spawn('antbot', 0, 12, 0);
+  near(s.body.mass(), 62.1 + payloadKg, 0.001);
+  step(60, 1);
+  const first = s.v;
+  step(150, 1);
+  near(s.v, 2, 0.001);
+  const start = s.distance;
+  const expected = s.ant.brakingM;
+  let peakSlip = 0;
+  let n = 0;
+  while (s.v > 0.001 && n++ < 300) {
+    s.step();
+    peakSlip = Math.max(peakSlip, s.ant.slip);
+  }
+  const brakingM = s.distance - start;
+  near(s.v, 0, 0.001);
+  near(brakingM, expected, 0.025);
+  assert(s.ant.energyWh > 0);
+  assert(s.hits === 0);
+  return { wet, payloadKg, grade, v1: first, brakingM, stopS: n/60, peakSlip, Wh: s.ant.energyWh };
+});
+assert(trials[0].v1 > trials[1].v1 && trials[1].v1 > trials[3].v1);
+assert(trials[0].brakingM < trials[1].brakingM && trials[1].brakingM < trials[2].brakingM);
+assert(trials[3].brakingM < trials[1].brakingM && trials[1].brakingM < trials[4].brakingM);
+assert(trials[2].peakSlip > 0 && trials[0].peakSlip === 0);
+console.log(JSON.stringify(trials, (k, v) => typeof v === 'number' ? +v.toFixed(5) : v, 2));
+s.configureAnt({ wet: false, payloadKg: 0, grade: null, noise: false });
+assert.throws(() => s.configureAnt({ payloadKg: 22 }), RangeError);
+assert.throws(() => s.configureAnt({ mu: NaN }), RangeError);
+s.spawn('antbot', 0, 12, 0);
+assert(s.place('barrier', 0, 7));
+step(20);
+const row = s.sample(true);
+near(row.scan[0], 4.7, 0.001);
+near(row.antLidar.frontM[30], 4.375, 0.001);
+assert(row.antLidar.spin.rangesM.flat().length === 480);
+assert(row.antLidar.spin.rangesM.flat().every((r) => r >= 0 && r <= 30));
+near(row.ant.imu.accelMps2[2], 9.81, 0.001);
+assert.deepEqual(row.scan, row.scanTruth);
+s.configureAnt({ noise: true });
+assert.notDeepEqual(s.scan, s.scanTruth);
+assert.deepEqual(s.sample(true), s.sample(true));
+step(30, 0, 1);
+near(s.ant.imu.gyroRps[2], 1.1, 0.006);
+assert(s.ant.wheels[0].ticks * s.ant.wheels[1].ticks < 0);
+assert.equal(row.ant.wheels[0].ticks, 0);
+s.spawn('antbot', 0, 12, 0);
+step(240, 1);
+assert(s.hits === 1 && s.ant.peakImpactMps > 1.5 && s.speed < 0.01);
+console.log('AntBot load, slope, braking, tyre saturation, IMU, encoders, LiDAR, impact passed');
+s.world.free();
+assert.equal(row.antGnss, null);
+const outside = new Sim('seoul', 92);
+outside.spawn('antbot');
+outside.step(0);
+const outdoor = outside.sample(true);
+assert(outdoor.antGnss.lat > 37 && outdoor.antGnss.lat < 38);
+assert(outdoor.antGnss.lon > 126 && outdoor.antGnss.lon < 128);
+assert(Math.abs(outdoor.ant.imu.gyroRps[1]) < 0.005);
+assert.deepEqual(outdoor.antGnss, outside.sample().antGnss);
+assert(outdoor.antLidar.spin.rangesM[0][0] < 2);
+console.log('Outdoor GNSS, slope attitude initialization and ground return passed');
+outside.world.free();

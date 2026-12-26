@@ -1,3 +1,4 @@
+import { makeAnt, configure, antSettings, driveAnt, measureAnt, noisyRange, antLidar, antGnss } from './ant.js';
 import { makeJoints } from './joints.js';
 import { fleet, envelopes } from './fleet.js';
 import R from '@dimforge/rapier3d-compat';
@@ -34,6 +35,8 @@ export class Sim {
     this.people = [];
     this.traffic = [];
     this.rng = rng(seed);
+    this.antSeed = seed;
+    this.antConfig = antSettings();
     this.t = 0;
     this.frame = 0;
     this.distance = 0;
@@ -170,6 +173,7 @@ export class Sim {
     this.stop();
     if (this.body) this.world.removeRigidBody(this.body);
     this.type = type;
+    this.ant = type === 'antbot' ? makeAnt(this.antSeed, this.antConfig) : null;
     this.profile = fleet[type] || null;
     this.joints = makeJoints(type);
     this.laserHeight = this.profile?.laser ?? 0.42;
@@ -194,11 +198,21 @@ export class Sim {
         .setFrictionCombineRule(
           this.profile ? R.CoefficientCombineRule.Min : R.CoefficientCombineRule.Average,
         )
-        .setMass(this.profile?.mass ?? (type === 'rover' ? 48 : 70)),
+        .setMass(this.ant?.massKg ?? this.profile?.mass ?? (type === 'rover' ? 48 : 70)),
       this.body,
     );
     this.world.step();
     this.sense();
+  }
+  configureAnt(options) {
+    this.antConfig = antSettings(this.antConfig, options);
+    if (this.ant) {
+      configure(this.ant, this.antConfig);
+      this.col.setMass(this.ant.massKg);
+      this.body.recomputeMassPropertiesFromColliders();
+      this.sense();
+    }
+    return this.ant;
   }
   scanRay(origin, dir, max = 30) {
     const r = this.world.castRay(
@@ -220,6 +234,10 @@ export class Sim {
         this.scanRay({ x, y: y + this.laserHeight, z }, { x: -Math.sin(a), y: 0, z: -Math.cos(a) }),
       );
     });
+    this.scanTruth = this.scan;
+    if (this.ant?.noise) {
+      this.scan = this.scanTruth.map((r, i) => noisyRange(this.ant, this.frame, i, r));
+    }
     this.near = Math.min(...this.scan);
   }
   free(p) {
@@ -337,6 +355,7 @@ export class Sim {
       delivery,
       stage: 0,
       start: this.t,
+      initialWh: this.ant?.energyWh ?? 0,
       distance: this.distance,
       hits: this.hits,
       closest: 30,
@@ -393,8 +412,13 @@ export class Sim {
       reroutes: j.reroutes,
       goalError: round(len(this.pos, j.stops.at(-1))),
     };
-    this.v = 0;
-    this.w = 0;
+    if (this.ant) {
+      this.result.energyWh = round(this.ant.energyWh - j.initialWh);
+      this.result.stopMps = round(this.speed);
+    } else {
+      this.v = 0;
+      this.w = 0;
+    }
     this.stop();
     this.note(status);
   }
@@ -413,6 +437,10 @@ export class Sim {
     if (this.route.length === 1 && len(this.pos, this.route[0]) < (this.profile ? 0.25 : 0.72)) {
       if (len(this.pos, j.stops[j.stage]) > 1.05) {
         this.report('blocked');
+        return;
+      }
+      if (this.ant && Math.abs(this.v) > 0.05) {
+        this.auto = { v: 0, w: 0 };
         return;
       }
       if (!j.delivery || j.stage) {
@@ -437,6 +465,13 @@ export class Sim {
     const speed = Math.min(robots[this.type][2], this.factory ? 2.9 : 4.4);
     this.auto = drive(this.policy, this.pos, this.route[0], this.scan, speed);
     this.auto.v = Math.min(this.auto.v, brakeLimit(this.scan, this.auto.w, this.radius));
+    if (this.ant) {
+      // Shared policy-independent speed guard. Reserve one control period and
+      // enough free path to stop at the current tyre-limited deceleration.
+      const a = this.ant.decelMps2;
+      const free = Math.max(0, Math.min(this.auto.inputSI[1], this.auto.inputSI[2] - this.radius - 0.18));
+      this.auto.v = Math.min(this.auto.v, Math.sqrt((a * 0.12) ** 2 + 2 * a * free) - a * 0.12);
+    }
     this.obs = this.auto.x;
   }
   step(forward = 0, turn = 0, boost = false) {
@@ -520,16 +555,19 @@ export class Sim {
     }
     this.action = [cmd.v, cmd.w];
     const grade = this.scene.grade(this.pos.x, this.pos.z, this.pos.yaw);
-    const demand =
-      cmd.v /
-      (1 +
-        Math.max(-0.09, grade * Math.sign(cmd.v)) *
-          (this.type === 'bike' ? 4.3 : this.type === 'rover' ? 1.6 : 2.5));
-    if (this.profile) {
-      const { accel, speed } = this.profile;
-      this.v += clamp(clamp(demand, -speed, speed) - this.v, -dt * accel, dt * accel);
-    } else this.v += clamp(demand - this.v, -dt * 7.5, dt * 5.3);
-    this.w += (cmd.w - this.w) * 0.32;
+    if (this.ant) driveAnt(this, cmd, grade, dt);
+    else {
+      const demand =
+        cmd.v /
+        (1 +
+          Math.max(-0.09, grade * Math.sign(cmd.v)) *
+            (this.type === 'bike' ? 4.3 : this.type === 'rover' ? 1.6 : 2.5));
+      if (this.profile) {
+        const { accel, speed } = this.profile;
+        this.v += clamp(clamp(demand, -speed, speed) - this.v, -dt * accel, dt * accel);
+      } else this.v += clamp(demand - this.v, -dt * 7.5, dt * 5.3);
+      this.w += (cmd.w - this.w) * 0.32;
+    }
     this.pos.yaw = angle(this.pos.yaw + this.w * dt);
     const a = this.pos.yaw,
       q = this.body.linvel();
@@ -562,7 +600,8 @@ export class Sim {
     this.speed = delta / dt;
     if (this.joints) {
       const along = -(u.x - this.pos.x) * Math.sin(a) - (u.z - this.pos.z) * Math.cos(a);
-      this.joints.advance(along, this.w * dt, dt);
+      if (this.ant) measureAnt(this, along, hit, dt);
+      else this.joints.advance(along, this.w * dt, dt);
     }
     this.pos = { x: u.x, y: Math.max(this.H(u.x, u.z), u.y - this.height / 2), z: u.z, yaw: a };
     for (const o of this.items) {
@@ -624,7 +663,7 @@ export class Sim {
             cameraMountM: this.profile.cam,
             modelFormat: this.joints.source,
             jointPositionRad: { ...this.joints.angles },
-            jointSource: 'display-kinematics',
+            jointSource: this.ant ? 'antbot-planar-drive' : 'display-kinematics',
           }
         : {}),
       x: round(x),
@@ -652,6 +691,12 @@ export class Sim {
       collision: this.touch,
       hits: this.hits,
       scan: this.scan,
+      ...(this.ant ? {
+        ant: { ...this.ant, wheels: this.ant.wheels.map((wheel) => ({ ...wheel })) },
+        scanTruth: this.scanTruth,
+        antGnss: antGnss(this),
+        ...(withGroundLidar === true ? { antLidar: antLidar(this) } : {}),
+      } : {}),
       ...(withGroundLidar === true ? { groundLidar: this.groundScan() } : {}),
       goal: this.job?.stops[this.job.stage] || null,
     };
