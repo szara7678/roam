@@ -51,7 +51,7 @@ function drawPlaza(c, sheet) {
         row = Math.floor(8 * r()),
         x = i * step,
         y = j * step;
-      const seam = i % 8 === 0 ? 1.25 : 0.68;
+      const seam = i % 8 === 0 ? 1.08 : 0.61;
       c.drawImage(
         sheet,
         xs[col] + 3,
@@ -66,7 +66,7 @@ function drawPlaza(c, sheet) {
       const key = r(),
         tone = r();
       c.fillStyle =
-        key < 0.12 ? '#5f646442' : key > 0.82 ? '#fbf8ec3f' : tone > 0.51 ? '#e5e8da19' : '#9d938d0e';
+        key < 0.09 ? '#aeaca558' : key > 0.89 ? '#e3e4df60' : tone > 0.54 ? '#cccac364' : '#d7d5cd70';
       c.fillRect(x + 1, y + 1, step - 1, step - 1);
       // Sunlit arris and occlusion on the opposite joint.
       c.fillStyle = '#fffaed65';
@@ -77,7 +77,7 @@ function drawPlaza(c, sheet) {
       c.fillRect(x + step - 1, y, 0.84, step);
       if (tone < 0.48) {
         const stain = c.createRadialGradient(x + 5, y + 75, 1, x + 5, y + 75, r() * 30 + 6);
-        stain.addColorStop(0, '#644b3623');
+        stain.addColorStop(0, '#644b3614');
         stain.addColorStop(1, '#604c3600');
         c.fillStyle = stain;
         c.fillRect(x + 1, y + 1, step - 1, step - 1);

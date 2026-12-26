@@ -3,7 +3,7 @@
 import * as T from 'three';
 import earcut from 'earcut';
 import { terrain as originalTerrain, texture } from './terrain.js';
-import { westTower, theatre, graniteTower } from './plaza.js';
+import { westTower, theatre, graniteTower, eastFrontage } from './plaza.js';
 import { landmarks } from './landmarks.js';
 import { categories, shopBuilder, upperFloor } from './street-retail.js';
 import { photos } from './ground.js';
@@ -1809,7 +1809,7 @@ function architecture(scene, l, height, art, photo) {
       : insurance
         ? 0xe4efff
         : tower
-          ? 0x74808d
+          ? 0x4d606e
           : museum
             ? 0xf9fcff
             : style === 1
@@ -1961,13 +1961,13 @@ function architecture(scene, l, height, art, photo) {
         );
         if (opening) box(cx, lobby + 0.024, cz, length + 0.011, 0.223, 0.44, 0x5b6569, yaw);
         if (tower && length > 9) {
-          const n = max(2, round(length / 3.79));
+          const n = max(2, round(length / 4.14));
           for (let a1 = 0; a1 <= n; a1++) {
             const t = a1 / n,
               bx = x + t * (a - x),
               bz = z + t * (d - z);
-            box(bx, (lobby + top) / 2, bz, 0.996, top - lobby, 1.16, 0xb8b3ab, yaw, stone);
-            box(bx, top - 0.921, bz, 1.211, 1.842, 1.332, 0xc4bfb1, yaw);
+            box(bx, (lobby + top) / 2, bz, 1.129, top - lobby, 2.24, 0xd2d0c7, yaw, stone);
+            box(bx, top - 0.921, bz, 1.21, 2.604, 2.475, 0xe6e1d2, yaw);
           }
           box(cx, top - 0.731, cz, length, 0.33, 1.04, 0xc4bfb4, yaw);
         } else if (museum || embassy) {
@@ -2059,6 +2059,7 @@ function architecture(scene, l, height, art, photo) {
       }
     }
     if (plazaOffice) westTower(scene, art, bottom, top, prepared);
+    if (embassy || museum) eastFrontage(scene, art, bottom, top, prepared, museum);
     if (insurance) graniteTower(art, bottom, top);
     const indices = roof(p, top, historic ? 0x424952 : 0xbac0ba);
     if (tall && near && min(hw, hd) > 11) {
@@ -2342,13 +2343,13 @@ function publicArt(scene, height) {
         const oxide = 0.5 + 0.5 * sin(6.82 * y + sin(position.getX(i) * 4.11 + 5 * position.getZ(i)));
         const relief = max(0, 0.53 * X + 0.41 * Y + 0.745 * normal.getZ(i)) ** 14;
         const light =
-          (0.707 + 0.395 * Y + 0.174 * X + 0.076 * oxide + 0.59 * relief) *
+          (0.802 + 0.459 * Y + 0.237 * X + 0.096 * oxide + 0.78 * relief) *
           (0.61 + 0.39 * min(1, max(0, y) * 2.4));
         c.setXYZ(
           i,
           c.getX(i) * light * (1 - 0.102 * oxide),
           c.getY(i) * light * (0.98 + 0.12 * oxide),
-          c.getZ(i) * light * (1.27 + 0.21 * oxide),
+          c.getZ(i) * light * (1.06 + 0.24 * oxide),
         );
       }
       c.needsUpdate = true;
@@ -2360,10 +2361,10 @@ function publicArt(scene, height) {
         const level = position.getY(i);
         const contact = 0.56 + 0.44 * min(1, max(0, level) * 1.45);
         const exposure = (normal.getY(i) < -0.45 ? 0.66 : 1.0) * contact;
-        v.setXYZ(i, v.getX(i) * exposure, v.getY(i) * exposure * 1.035, v.getZ(i) * exposure * 1.148);
+        v.setXYZ(i, v.getX(i) * exposure, v.getY(i) * exposure * 1.08, v.getZ(i) * exposure * 1.25);
       }
       v.needsUpdate = true;
-      mat.color.multiplyScalar(1.236);
+      mat.color.multiplyScalar(1.368);
       mat.roughness = 0.782;
     }
     mat.needsUpdate = true;

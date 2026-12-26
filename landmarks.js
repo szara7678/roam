@@ -207,6 +207,103 @@ function inscription(b, word, origin, scale, c, vertical = false) {
   }
 }
 
+// The three replicas in front of the Sejong statue. The offsets are local
+// approximations for simulation and share positions with the plinth colliders.
+// Reference for appearance: https://mediahub.seoul.go.kr/archives/2007110
+function scienceWalk(root) {
+  const bronze = 0xb58552, gold = 0xe8ba7d, shade = 0x62462f, patina = 0x453933;
+  const turn = (x, y=0, z=0) => new T.Quaternion().setFromEuler(new T.Euler(x,y,z));
+  function base(name,z,w) {
+    const s = batch(root,name+' · 화강암 기단',3,0,z);
+    s.block(0x31302d,0,.058,0,w-.078,.125,w-.078);
+    s.block(0x494744,0,.157,0,w,.113,w);
+    s.block(0x65645f,0,.215,0,w-.029,.018,w-.029);
+    s.block(0x86755e,0,.158,w*.5+.002,.386,.083,.006);
+    for(let j=0;j<3;j++) s.block(0x443629,-.013,.174-j*.019,w*.5+.006,.28-j*.03,.006,.002);
+    return s;
+  }
+  const arm = base('혼천의',-25,1.90);
+  arm.seal();
+  const a = batch(root,'혼천의 · 금동 환과 지평선',3,0,-25,.38);
+  // A horizontal brass drum suspended on four carved supports. Rings are
+  // complete solids, allowing changing parallax through the central opening.
+  const center = 1.024;
+  for (let j=0;j<4;j++) {
+    const q=pi*.25+pi*.5*j, x=sin(q), z=cos(q);
+    const run=[[.224,.592,.047],[.278,.615,.061],[.36,.571,.032],[.584,.623,.051],[.691,.647,.077],[.809,.625,.057],[.881,.60,.061],[.947,.657,.089]];
+    a.lathe(bronze,run.map(([y,r,k])=>[y,k,k,x*r,z*r]),(t,k)=>[.006*sin(3*t+k),0,.007*cos(3*t+k)],12);
+    for(const [y,r] of [[.276,.622],[.668,.653],[.929,.672]]) a.oval(gold,r*x,y,r*z,.154,.073,.153);
+    a.rod(shade,[0,.366,0],[x*.59,.509,z*.59],.026,.013);
+  }
+  a.rod(bronze,[0,.245,0],[0,.39,0],.153,.064,16);
+  a.rod(bronze,[0,.365,0],[0,.998,0],.022);
+  a.oval(0xd2a257,0,center,0,.208,.208,.208);
+  const loop=(r,tube,rx,ry,rz=0,tone=bronze,y=center)=>
+    a.add(tone,new T.TorusGeometry(r,tube,6,48),0,y,0,1,1,1,turn(rx,ry,rz));
+  for(const [r,th,rx,ry] of [[.637,.026,0,0],[.581,.017,0,0],[.628,.022,0,pi/2],[.551,.021,.35,.91],[.511,.013,.35,.91],[.487,.015,-.98,.28],[.47,.012,.85,1.44],[.424,.018,1.12,.31]]) {
+    loop(r,th,rx,ry);
+  }
+  a.rod(gold,[-.314,.585,-.313],[.314,1.462,.313],.019);
+  const band=(r,y,h)=>{
+    a.add(bronze,new T.CylinderGeometry(r,r,h,56,1,true),0,y,0);
+    for(const k of [-1,1])loop(r,.01,pi/2,0,0,k<0?shade:gold,y+k*h*.5);
+  };
+  band(.684,center,.127);
+  for(let j=0;j<96;j++) {
+    const t=2*pi*j/96;
+    a.block(j%4?shade:patina,.686*sin(t),1.072,.686*cos(t),.005,j%4?.021:.047,.006,0,t);
+    if(j%4===0) a.block(gold,.636*sin(t),center+.636*cos(t),.026,.011,.063,0,0,-t);
+  }
+  a.seal();
+  const stone=base('측우기',-31,1.43);
+  stone.block(0xbcb7ad,0,.617,0,.73,.792,.73);
+  stone.block(0xaaa6a0,0,1.02,0,.68,.023,.68);
+  // Inscription on the front face (測雨臺).
+  const mark=(x,y,u,v)=>stone.rod(0x363632,[x,.63+y,.368],[u,.63+v,.368],.008);
+  for(const side of [-1,1]){
+    mark(side*.036,.258,side*.036,.165);
+    mark(side*.076,.057,side*.076,-.073);
+    mark(side*.066,-.139,side*.066,-.174);
+  }
+  for(let i=0;i<4;i++)mark(-.036,.257-i*.031,.036,.257-i*.031);
+  mark(-.077,.265,-.062,.246);mark(-.088,.219,-.071,.207);mark(-.086,.133,-.051,.185);
+  mark(.062,.25,.062,.175);mark(.089,.273,.089,.133);mark(.088,.133,.065,.138);
+  mark(-.026,.153,-.042,.128);mark(.02,.152,.04,.134);
+  mark(-.09,.091,.09,.091);mark(0,.09,0,-.073);mark(-.075,.057,.075,.057);
+  for(const x of [-.052,.028])for(const y of [.018,-.024])mark(x,y,x+.026,y-.013);
+  for(const y of [-.13,-.161,-.19,-.22,-.254,-.278])mark(-.082,y,.082,y);
+  mark(0,-.115,0,-.156); mark(-.083,-.19,-.083,-.214);mark(.083,-.19,.083,-.214);
+  mark(0,-.238,0,-.277);
+  stone.seal();
+  const gauge=batch(root,'측우기 · 금동 원통',3,0,-31,.31);
+  gauge.rod(bronze,[0,1.01,0],[0,1.405,0],.139,.14,26);
+  gauge.rod(0x211917,[0,1.405,0],[0,1.406,0],.126,.126,26);
+  for(const y of [1.041,1.14,1.256,1.388,1.405]) gauge.add(y===1.405?gold:shade,new T.TorusGeometry(.14,.006,5,30),0,y,0,1,1,1,turn(pi/2));
+  gauge.seal();
+  const bowl=base('앙부일구',-35.35,1.43);
+  bowl.seal();
+  const dial=batch(root,'앙부일구 · 금동 해시계',3,0,-35.35,.34);
+  const r=.556, top=.81;
+  for(const k of [-1,1]) for(const h of [-1,1]) {
+    dial.rod(shade,[k*.345,.223,h*.347],[k*.302,.593,h*.301],.046,.069);
+    dial.oval(bronze,k*.345,.252,h*.347,.127,.078,.132);
+  }
+  dial.add(bronze,new T.SphereGeometry(r,42,16,0,pi*2,pi/2,pi/2),0,top,0,1,.901,1);
+  dial.add(shade,new T.SphereGeometry(r-.014,42,16,0,pi*2,pi/2,pi/2),0,top,0,1,.886,1);
+  dial.add(gold,new T.RingGeometry(r-.018,r+.043,48),0,top,0,1,1,1,turn(-pi/2));
+  dial.add(bronze,new T.TorusGeometry(r+.042,.018,6,48),0,top,0,1,1,1,turn(pi/2));
+  for(let j=1;j<=8;j++) {
+    const q=j*pi/18;
+    dial.add(0xbe935e,new T.TorusGeometry((r-.015)*sin(q),.005,4,40),0,top-(r-.015)*.884*cos(q),0,1,1,1,turn(pi/2));
+  }
+  for(let j=0;j<12;j++) {
+    const q=j*pi/12;
+    dial.add(gold,new T.TorusGeometry(r-.017,.004,4,24,pi),0,top,0,1,.885,1,turn(0,q,pi));
+  }
+  dial.rod(gold,[0,.52,.398],[0,.79,0],.056,.004);
+  dial.seal();
+}
+
 function sejong(root) {
   const stone = batch(root, '세종대왕 · 화강암 기단', 3, 0, -48),
     { block: B, rod: R } = stone;
@@ -265,16 +362,16 @@ function sejong(root) {
   B(0xbdb7a9, 0, 3.916, 0, 6.92, 0.49, 5.15);
   B(0x817667, 0, 4.158, 0, 5.54, 0.099, 4.44);
   for (let i = -2; i <= 2; i++) B(0x9e988a, i * 1.3, 3.91, 2.578, 0.013, 0.48, 0.009);
-  inscription(stone, '세종대왕', [0, 2.28, 4.058], 1.137, 0x292524);
+  inscription(stone, '세종대왕', [0, 2.256, 4.04], 0.836, 0x231f1d);
   stone.seal();
 
   const bronze = batch(root, '세종대왕 · 금동 조형물', 3, 4.2, -48, 0.265);
   const { block, rod, oval, lathe } = bronze;
-  const gold = 0xd9a877,
-    shade = 0x996644,
-    bright = 0xf7cf99,
+  const gold = 0xbf8e55,
+    shade = 0x725033,
+    bright = 0xe8c18a,
     dark = 0x633f2c,
-    light = 0xeabf8e;
+    light = 0xd8a468;
   // Throne, carved panels and footrest.
   block(shade, 0, 1.09, -0.72, 4.22, 2.18, 2.06);
   block(dark, 0, 1.054, -0.73, 4.34, 1.72, 2.12);
@@ -783,6 +880,7 @@ export function landmarks() {
   root.name = '광화문광장';
   root.userData.semantic = 'monument';
   sejong(root);
+  scienceWalk(root);
   yi(root);
   gate(root);
   original = root;

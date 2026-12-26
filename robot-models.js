@@ -78,6 +78,18 @@ function geometry(parts, tint, name) {
         i * 3,
       );
     g.setAttribute('color', new T.BufferAttribute(colors, 3));
+    // The shell shares corners with the lamps. Colour a whole face at
+    // its centre so red, glass and rubber don't bleed across the cargo box.
+    if (name === 'base_link') {
+      const skin = g.toNonIndexed(), {position:p,color:c} = skin.attributes;
+      for (let i=0; i<p.count; i+=3) {
+        const mid = (axis) => (p.array[i*3+axis]+p.array[i*3+3+axis]+p.array[i*3+6+axis])*1000/3;
+        const tint = surface(name,mid(0),mid(1),mid(2),color);
+        for(let j=0;j<3;j++) c.setXYZ(i+j,tint.r,tint.g,tint.b);
+      }
+      g.dispose();
+      return skin;
+    }
     return g;
   });
   const merged = meshes.length > 1 ? mergeGeometries(meshes) : meshes[0];
@@ -106,6 +118,28 @@ export function robotModel(id) {
     new T.Matrix4().makeBasis(new T.Vector3(0, 0, -1), new T.Vector3(-1, 0, 0), new T.Vector3(0, 1, 0)),
   );
   root.add(frame);
+  if (id === 'antbot') {
+    // Visual trim on top of the simplified STL, metres in the URDF base frame.
+    const trim = (x,y,z,w,d,h,color) => {
+      const part = new T.BoxGeometry(w,d,h);
+      const c = new T.Color(color), rgb = new Float32Array(part.attributes.position.count * 3);
+      for(let i=0;i<rgb.length;i+=3) c.toArray(rgb,i);
+      part.setAttribute('color',new T.BufferAttribute(rgb,3));
+      const bar = new T.Mesh(part, material);
+      bar.position.set(x,y,z);
+      bar.castShadow=bar.receiveShadow=true;
+      frame.add(bar);
+      loaded.set('trim'+loaded.size,part);
+    };
+    trim(-.383,0,.545,.012,.45,.045,0x252b32);
+    trim(-.383,0,.335,.012,.47,.012,0x51545a);
+    trim(-.385,0,.47,.008,.124,.022,0x39434a);
+    for(const side of [-1,1]){
+      trim(-.39,side*.158,.547,.005,.118,.013,0xd93426);
+      trim(-.391,side*.154,.55,.005,.081,.004,0xff9682);
+      trim(-.386,side*.183,.319,.007,.081,.013,0xb52b21);
+    }
+  }
   for (const link of spec.links) {
     const node = new T.Group();
     node.name = link.name;

@@ -104,14 +104,14 @@ export const climates = [
     id: 'day',
     label: '맑은 낮',
     texture: 'sky',
-    haze: 0xb8d1e7,
-    fog: 0.00234,
-    sun: 0xffecd4,
-    sky: 0xc8e0ff,
+    haze: 0xc9d7e3,
+    fog: 0.00255,
+    sun: 0xffefdb,
+    sky: 0xcbe0ff,
     bounce: 0xe7cfb5,
-    hemi: 1.15,
-    key: 4.34,
-    env: 0.32,
+    hemi: 1.42,
+    key: 3.77,
+    env: 0.37,
     dir: [35, 76, 53],
   },
   {
@@ -125,7 +125,7 @@ export const climates = [
     bounce: 0xe3af89,
     hemi: 1.31,
     key: 5.84,
-    env: 0.32,
+    env: 0.37,
     dir: [-80, 36, -106],
   },
   {
@@ -329,7 +329,18 @@ export class GradePass {
           bloom+=.7*max(vec3(0.),texture2D(raw,vP+4.*o).rgb-.76)
                 +.3*max(vec3(0.),texture2D(raw,vP+13.*o).rgb-.86);
         }
-        c+=.033*bloom;
+        c+=.043*bloom;
+        // Aerial perspective only in the first few blocks. Fade into the existing
+        // heightfield treatment before it starts, preserving the mountain silhouette.
+        if(fieldRect.z>0. && d<550.){
+          float air=(1.-exp(-d*(mode==2.?.0024:.00132)))*(1.-smoothstep(155.,540.,d));
+          c=mix(c,mode==1.?vec3(.89,.54,.43):vec3(.59,.683,.785),air*.74);
+          if(normal.y>.9 && d<38. && mode==0.){
+            float strata=patches(world.xz*vec2(.057,.14));
+            float clouds=smoothstep(.28,.82,strata);
+            c*=mix(.907,1.015,clouds);
+          }
+        }
         float sun=max(0.,dot(sunVector,normalize(ray)));
         // The far DEM geometry has its own atmospheric length scale.
         // Sky has an untouched depth value at the camera far plane.
@@ -360,7 +371,7 @@ export class GradePass {
         float luminance=dot(c,vec3(.2126,.7152,.0722));
         c=mix(c,vec3(luminance),.073+.103*smoothstep(.62,1.4,luminance));
         vec2 square=vP-.5;
-        c*=1.108-.34*dot(square,square);
+        c*=1.095-.32*dot(square,square);
         c=max(vec3(0.),c-.004);
         c=pow(c,vec3(1.051,1.032,1.025))+vec3(.0015,.003,.0045);
         c=mix(c,vec3(1.)-.365*exp((.635-c)/.365),step(.635,c));

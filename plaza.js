@@ -103,7 +103,7 @@ function night(west) {
   });
 }
 
-function ledStrip(scene, points, base, south, prepared) {
+function ledStrip(scene, points, base, south, prepared, height = 17.7) {
   const positions = [],
     indices = [],
     uv = [];
@@ -114,7 +114,7 @@ function ledStrip(scene, points, base, south, prepared) {
     path.push(path[i - 1] + hypot(a - x, b - z));
   }
   points.forEach(([x, z], i) => {
-    positions.push(x, base, z, x, base + 17.7, z);
+    positions.push(x, base, z, x, base + height, z);
     const u = path[i] / path.at(-1);
     uv.push(u, 0, u, 1);
     const j = i * 2;
@@ -482,4 +482,76 @@ function lobbyPlate(south) {
     fill('#171e23', 0, 137, w, 18);
     fill('#ffedbd', 0, 143, w, 2);
   });
+}
+
+// Viewed from the south of Sejong's plinth, the museum and embassy fill the
+// eastern edge of the square. The folded LED surface, deep brise-soleil,
+// and aged cream ribbons are distinct from the nearby glazed KT towers.
+// https://mediahub.seoul.go.kr/archives/2007110 · simplified elevations only.
+export function eastFrontage(scene, art, bottom, top, prepared, museum) {
+  const {box, stone, metal}=art;
+  const H=top-bottom;
+  const xo=museum?69.64:73.27, zo=museum?-193.21:-112.62;
+  const a=museum ? .0126 : .02381, yaw=-PI/2+a;
+  const len=museum?59.7:60.03;
+  function plate(t,y,n,w,h,d,c,mat=metal){
+    box(xo+a*t-n,bottom+y,zo+t+a*n,w,h,d,c,yaw,mat);
+  }
+  if(!museum) {
+    // A dark return under each sill gives these thin slabs real occlusion at
+    // glancing angles. Front lips and concrete joints are separate meshes.
+    const run=H/7;
+    for(let j=1;j<=7;j++) {
+      const y=run*j;
+      plate(30,y-.087,.32,60.26,.177,1.49,0xc9c7b7,stone);
+      plate(30,y-.236,.385,60.245,.137,1.11,0x5c5e56);
+      plate(30,y+.027,.902,60.155,.084,.476,0xefe6ca);
+      plate(30,y-.786,.225,60.1,1.15,.35,0xdddbca,stone);
+      for(let k=0;k<8;k++) {
+        const t=3.73+7.51*k;
+        plate(t,y-.75,.415,7.47,1.079,.038,(k+j)%3?0xe9e1c8:0xded7bf);
+        plate(t,y-1.386,.255,7.468,.166,.59,0xa59d86);
+        // The south return is visible from the crossing.
+        if(k<3) box(78.47+k*7.44,bottom+y-.731,-52.19-k*.158,7.43,1.575,.974,0xe1dbc5,.021,stone);
+      }
+    }
+    for(let j=0;j<=8;j++){
+      const t=j*7.5;
+      plate(t,H*.5,.357,.367,H,.891,0xcac2a5,stone);
+      plate(t-.138,H*.5,.82,.105,H,.067,0xede6d4);
+    }
+    box(97.017,bottom+H*.5,-52.726,.468,H,1.368,0xd1cbb7,.021,stone);
+    for (const n of [1.52,1.614]) plate(30,4.16,n,59.829,.137,.462,0xa49a87);
+    plate(30,4.02,.949,59.892,.137,1.647,0x464e53);
+    return;
+  }
+  // Frosted glass lightbox. Fold the public-art band around the corner,
+  // writing it as one continuous UV surface so it remains legible in motion.
+  const screenBottom=H*.511, screenHeight=H*.309;
+  for(let j=1;j<=4;j++) {
+    const h=H*(.24+.193*(j-1));
+    plate(29.94,h,.76,60.46,.337,2.28,0xa6b3b1);
+    plate(29.94,h+.097,1.862,60.51,.181,.253,0xd4dbd7);
+    plate(29.94,h-.245,1.438,60.48,.148,.93,0x475655);
+  }
+  plate(29.94,H-.514,.899,60.55,1.02,2.741,0xc7ccc7);
+  plate(29.94,H-.097,2.218,60.68,.185,.359,0x677a7f);
+  for(let j=0;j<27;j++){
+    const t=1.11+2.2*j;
+    plate(t,.38*H,.39,2.165,.24*H,.694, j%3===1?0x99abae:0xb0c0c5);
+    plate(t,.888*H,.42,2.171,.141*H,.772,0xc6d0cf);
+    plate(t-1.078,.628*H,.87,.083,.735*H,.363,0x768788);
+  }
+  const path=[[68.20,-190.32],[68.87,-133.05],[69.54,-132.07],[76.58,-131.95],[77.27,-130.83],[93.98,-130.95]];
+  ledStrip(scene,path,bottom+screenBottom,true,prepared,screenHeight);
+  for(let i=1;i<path.length;i++){
+    const [x,z]=path[i-1],[X,Z]=path[i],yaw=-Math.atan2(Z-z,X-x);
+    const length=hypot(X-x,Z-z);
+    for(const d of [-.092,screenHeight+.092]) {
+      box((x+X)/2,bottom+screenBottom+d,(z+Z)/2,length+.12,.184,.41,0x475358,yaw);
+    }
+    // For the camera on the other side of the street, a sub-pixel
+    // louvre grid shimmers. Model only the actual corner extrusions.
+    box(x,bottom+screenBottom+.5*screenHeight,z,.145,screenHeight,.154,0x677870,yaw);
+  }
 }

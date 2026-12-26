@@ -231,6 +231,7 @@ export class View {
     if (type === 'bus') axle(1.154, [-3.229, 3.017], 0.68, 1.04);
     if (type === 'taxi') axle(0.824, [-1.447, 1.411], 0.55, 0.79);
     if (type === 'bike') axle(0, [-0.575, 0.575], 0.23, 0.49);
+    if (type === 'antbot') axle(0.239, [-0.265, 0.265], 0.142, 0.22);
     if (type === 'leo') axle(0.186, [-0.144, 0.144], 0.18, 0.21);
     if (type === 'burger' || type === 'waffle') axle(type === 'burger' ? 0.08 : 0.1435, [0], 0.066, 0.098);
     g.userData.contactPatches = patches;

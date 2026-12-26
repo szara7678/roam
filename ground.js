@@ -72,10 +72,10 @@ function exposePanoramas() {
         const cloud = clamp(1 - (b - r) * 0.014);
         if (mode === 0) {
           // Blue atmospheric gradient with thinning cloud cover towards the horizon.
-          const clarity = 0.56 + 0.18 * high;
-          p[i] = (1 - clarity) * r + clarity * (170 - 151 * zenith) + 17 * cloud;
-          p[i + 1] = (1 - clarity) * g + clarity * (207 - 100 * zenith) + 12 * cloud;
-          p[i + 2] = (1 - clarity) * b + clarity * (237 - 47 * zenith) + 9 * cloud;
+          const clarity = 0.69 + 0.14 * high;
+          p[i] = (1 - clarity) * r + clarity * (213 - 137 * zenith) + 17 * cloud;
+          p[i + 1] = (1 - clarity) * g + clarity * (225 - 92 * zenith) + 12 * cloud;
+          p[i + 2] = (1 - clarity) * b + clarity * (235 - 49 * zenith) + 9 * cloud;
         } else if (mode === 1) {
           const facing = azimuth[x] * cos;
           const aureole = clamp((facing - 0.58) * 2.38);
@@ -227,7 +227,7 @@ export function ground(scene, l) {
     color = new T.Color();
   const layers = {
     base: ['granite', 7.5, '#d2d6d7'],
-    plaza: ['plazaStone', 11.2, '#e3e6e7'],
+    plaza: ['plazaStone', 11.2, '#f5f0e9'],
     park: ['grass', 8, '#8da87b'],
     water: [null, 1, '#478398'],
     footway: ['path', 2.9, '#edece7'],
@@ -287,7 +287,7 @@ export function ground(scene, l) {
         else u.push(x / repeat, -z / repeat);
         const weather =
           id === 'plaza' || id === 'base' || id === 'road'
-            ? 0.96 + 0.058 * Math.cos(x * 0.31 + z * 0.54) + 0.048 * Math.sin(z * 0.91 - x * 0.16)
+            ? 0.974 + 0.025 * Math.cos(x * 0.31 + z * 0.54) + 0.019 * Math.sin(z * 0.91 - x * 0.16)
             : 1;
         co.push(color.r * weather, color.g * weather, color.b * weather);
       }
@@ -341,7 +341,7 @@ export function ground(scene, l) {
     }
     if (l.central && f.kind === 'plaza') {
       // Follow the long edge of the square, rather than magnetic north.
-      coords = (x, z) => [(x - 0.016 * z) / 11.2, -(z + 0.016 * x) / 11.2];
+      coords = (x, z) => [(x - 0.016 * z) / 16.0, -(z + 0.016 * x) / 9.6];
     }
     const put = (q) => {
       // Dedicated cycle tracks use pigmented asphalt. A small visual offset
@@ -517,8 +517,8 @@ export function ground(scene, l) {
   // Keep all high-frequency canopy variation outside the physics tile.
   const N = l.central ? 576 : 196,
     D = l.central ? 112 : 58;
-  const forest = new T.Color(0x365140),
-    stone = new T.Color(0xa29e91);
+  const forest = new T.Color(0x2e4b45),
+    stone = new T.Color(0xb3aba3);
   const haze = new T.Color('#a5bed3'),
     random = (i, j) => {
       const v = Math.sin(i * 791.1 + j * 593.7) * 34913;
@@ -546,12 +546,12 @@ export function ground(scene, l) {
         const dx = (absolute(x + 14, z) - absolute(x - 14, z)) / 28;
         const dz = (absolute(x, z + 15) - absolute(x, z - 15)) / 30;
         const slope = Math.hypot(dx, dz),
-          sun = Math.max(0.26, Math.min(1.35, (0.81 - 0.59 * dx - 0.32 * dz) / Math.hypot(1, slope)));
+          sun = Math.max(0.26, Math.min(1.35, (0.89 - 0.66 * dx - 0.53 * dz) / Math.hypot(1, slope)));
         color
           .copy(forest)
           .lerp(stone, Math.min(0.9, Math.max(0, (slope - 0.65) * 1.38 + (grain - 0.52) * 0.31)));
         color.multiplyScalar((0.79 + 0.41 * grain) * sun);
-        color.lerp(haze, 0.034 + 0.21 * (1 - Math.exp(-r / 5700)));
+        color.lerp(haze, 0.064 + 0.23 * (1 - Math.exp(-r / 6100)));
       } else color.lerp(haze, 0.08 + 0.47 * (1 - Math.exp(-r / 6200)));
       col.push(color.r, color.g, color.b);
       if (i) {

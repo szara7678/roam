@@ -233,6 +233,9 @@ export function layout(name = 'seoul', center = null) {
     segments(a.p, (x, z, d, yaw) => b('wall', '#b6a993', x, z, a.w, a.h, d, yaw));
   if (central) {
     // Monuments and plaza furniture are simplified primitives, separate from OSM footprints.
+    b('plinth', '#3c3b38', 3, -25, 1.9, 1.7, 1.9);
+    b('plinth', '#555555', 3, -31, 1.43, 1.41, 1.43);
+    b('plinth', '#555555', 3, -35.35, 1.43, 0.84, 1.43);
     b('plinth', '#b7a48c', 3, -48, 12, 1.1, 10);
     b('plinth', '#c4af91', 3, -48, 9.6, 3.1, 8, 0, 2.65);
     b('bronze', '#ca9038', 3, -48, 4.5, 6.2, 4, 0, 7.3);
