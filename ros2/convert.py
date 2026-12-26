@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert one ROAM Seoul JSONL recording to a ROS 2 SQLite3 bag, without publishing."""
+"""Convert one ROAM JSONL recording to a ROS 2 SQLite3 bag, without publishing."""
 import argparse
 from contextlib import contextmanager
 from importlib.util import find_spec
@@ -19,6 +19,13 @@ NS = 1_000_000_000
 BEAMS = 120
 MAX_RANGE = 30.0
 LASER_Z = 0.42
+
+
+def mount_height(value):
+    """Height above base_link in simulated metres, never ground elevation."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 < value < 20:
+        raise ValueError('invalid scan height')
+    return float(value)
 
 
 def frames(filename, expected_scene=None):
@@ -47,7 +54,9 @@ def frames(filename, expected_scene=None):
                 if not (0 <= ns < (1 << 31) * NS and ns > last):
                     raise ValueError('timestamps must be nonnegative and strictly increasing')
                 last = ns
-                yield ns, vals[1:], cmd, scan
+                # Older recordings predate per-robot horizontal laser mounts.
+                height = mount_height(row.get('laserHeightM', LASER_Z))
+                yield ns, vals[1:], cmd, scan, height
             except (KeyError, TypeError, ValueError, OverflowError) as exc:
                 raise ValueError(f'{filename}, line {i}: {exc}') from exc
 
@@ -67,7 +76,7 @@ def samples(filename, expected_scene=None):
 
 
 def messages(frame, interval, cx, cz, classes, portable=False):
-    ns, (x, y, z, yaw, v, omega), cmd, scan = frame
+    ns, (x, y, z, yaw, v, omega), cmd, scan, *mount = frame
 
     def make(name, **kwargs):
         return classes[name](**kwargs)
@@ -98,7 +107,7 @@ def messages(frame, interval, cx, cz, classes, portable=False):
     east, north, up = x-cx, cz-z, y
     q = orientation(math.pi/2 + yaw)
     base = transform('odom', 'base_link', vector(east,north,up), q)
-    laser = transform('base_link', 'laser', vector(z=LASER_Z), orientation(0.0))
+    laser = transform('base_link', 'laser', vector(z=mount[0] if mount else LASER_Z), orientation(0.0))
     yield '/tf', make('TFMessage', transforms=[base,laser])
     pose = make('Pose', position=make('Point', x=east,y=north,z=up), orientation=q)
     covariance = array([0.0]*36,'float64')

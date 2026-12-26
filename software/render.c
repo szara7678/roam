@@ -24,7 +24,9 @@ static u32 prior[MAX];
 static unsigned char labels[MAX],savedLabels[MAX];
 static int weather,indoors;
 static u32 graded[MAX];
-static float sx,sz,sn;
+static float sx,sz,sn,plinth;
+static P horizonB,horizonC;
+export(plaza) void plaza(float base){plinth=base;}
 export(labels) unsigned char *classes(){return labels;}
 export(depth) float *depthbuf(){return depth;}
 static float zprior[MAX],sprior[SM*SM];
@@ -50,8 +52,8 @@ export(cast) void cast(){
   #define obscured(n) ((float)(light[k0+(n)]>y+.11f&&sprior[k0+(n)]<=y+.11f))
   float x0=lerp(obscured(0),obscured(1),A-a);
   float x1=lerp(obscured(SM),obscured(SM+1),A-a);
-  float q=lerp(x0,x1,B-b)*(weather==2?.19f:weather==1?.51f:.445f);
-  if(q>0.f){u32 p=screen[k];screen[k]=pack((p&255)*(1-q),((p>>8)&255)*(1-.94f*q),((p>>16)&255)*(1-.81f*q));}
+  float q=lerp(x0,x1,B-b)*(weather==2?.104f:weather==1?.44f:.485f);
+  if(q>0.f){u32 p=screen[k];screen[k]=pack((p&255)*(1-q),((p>>8)&255)*(1-.84f*q),((p>>16)&255)*(1-.58f*q));}
   #undef obscured
  }
 }
@@ -59,8 +61,19 @@ export(frame) u32* frame(){return screen;}
 export(view) float* view(){return m;}
 export(object) float* object(){return model;}
 static inline float grad(float x){x=sat(x);return x*x*(3-2*x);}
+static inline u32 line(u32 a,u32 b,u32 t);
+// atan2(y,x) with a low-order odd polynomial in the smaller/larger ratio.
+// Using the actual ray keeps clouds in place as a tilted camera turns.
+static inline float angle(float y,float x){
+ float a=__builtin_fabsf(x),b=__builtin_fabsf(y);
+ float t=min(a,b)/max(1e-9f,max(a,b)),v=t*t;
+ float q=t*(.999866f+v*(-.3302995f+v*(.180141f+v*(-.085133f+.0208351f*v))));
+ if(b>a)q=1.57079633f-q;
+ if(x<0)q=3.14159265f-q;
+ return y<0?-q:q;
+}
 export(begin) void begin(int w,int h,float f,float x,float y,float z,float pitch,int indoor,int off,u32 *sky,int photo,int mode){
- indoors=indoor;weather=mode;sx=mode==1?2.22f:.815f;sz=mode==1?-2.96f:.55f;sn=1/sq(1+sx*sx+sz*sz);
+ indoors=indoor;weather=mode;sx=mode==1?-2.22f:.4605263f;sz=mode==1?-2.96f:.6973684f;sn=1/sq(1+sx*sx+sz*sz);
  W=w;H=h;fx=fy=f;px=x;py=y;pz=z;ox=x-sx*y-38;oz=z-sz*y-38;
  for(int i=0;i<SM*SM;i++)light[i]=-1e4f;
  for(int j=0;j<H;j++){
@@ -73,12 +86,21 @@ export(begin) void begin(int w,int h,float f,float x,float y,float z,float pitch
    int k=j*W+i;depth[k]=0;labels[k]=0;
    if(photo){
      float t=(i+.5f-W*.5f)/f;
-     float a=t/(1.f+.265f*t*t);
-     float alt=u/sq(1+t*t+u*u);
-     int xx=((int)(1024.f+off+a*325.949f))&2047;
-     int yy=(int)(512.f-325.949f*max(0,alt)*(1.f+.24f*alt*alt));
-     u32 c=sky[2048*yy+xx];float blend=grad((alt-.006f)*(weather==1?14.f:7.35f));
-     screen[k]=pack(lerp((weather==1?255.f:217.f),(c&255),blend),lerp((weather==1?206.f:230.f),((c>>8)&255),blend),lerp((weather==1?159.f:239.f),((c>>16)&255),blend));
+     float v=(H*.5f-j-.5f)/f;
+     float rx=m[0]*t+m[1]*v-m[2],ry=m[4]*t+m[5]*v-m[6],rz=m[8]*t+m[9]*v-m[10];
+     if(ry<=0){
+       screen[k]=weather==1?pack(252,183,151):pack(201,225,241);
+       continue;
+     }
+     float lon=3071.5f+angle(rx,-rz)*325.94932f;
+     float lat=max(0.f,511.5f-angle(ry,sq(rx*rx+rz*rz))*325.94932f);
+     int xx=(int)lon,yy=(int)lat;
+     u32 tx=(lon-xx)*256,ty=(lat-yy)*256;
+     int i0=yy*2048+(xx&2047),i1=yy*2048+((xx+1)&2047);
+     u32 c=line(line(sky[i0],sky[i1],tx),line(sky[i0+2048],sky[i1+2048],tx),ty);
+     float alt=ry/sq(1+t*t+v*v);
+     float blend=grad((alt-.004f)*(weather==1?14.f:9.35f));
+     screen[k]=pack(lerp((weather==1?252.f:201.f),(c&255),blend),lerp((weather==1?183.f:225.f),((c>>8)&255),blend),lerp((weather==1?151.f:241.f),((c>>16)&255),blend));
      continue;
    }
    float l=(sky[(v&261120)+(((int)(i*390.f/f)+off)&1023)]&255)*a*.0031f;
@@ -160,7 +182,7 @@ static inline void shadow(P a,P b,P c,float* uv,u32* tex,int tw,int th,int ia,in
 static float sun(float x,float y,float z){
  float U=(x-y*sx-ox)*(SM/76.f)-.5f,V=(z-y*sz-oz)*(SM/76.f)-.5f;
  int u=(int)U,v=(int)V;
- if(u<=0||v<=0||u>=SM-1||v>=SM-1)return 1;
+ if(u<=0||v<=0||u>=SM-1||v>=SM-1)return 0;
  int i=v*SM+u;
  y+=.11f;
  float a=lerp((float)(light[i]>y),(float)(light[i+1]>y),U-u);
@@ -169,11 +191,14 @@ static float sun(float x,float y,float z){
  if(u>2&&v>2&&u<SM-3&&v<SM-3){
   float blur=(light[i-SM]>y)+(light[i-1]>y)+(light[i+2]>y)+(light[i+SM*2]>y)
     +(light[i-SM+1]>y)+(light[i+SM-1]>y)+(light[i+SM+2]>y)+(light[i+SM*2+1]>y);
-  contact=.58f*contact+.0525f*blur;
+  float penumbra=weather==2?.73f:.135f+.37f*grad((light[i]-y)*.16f);
+  contact=lerp(contact,.125f*blur,penumbra);
  }
- return 1-(weather==2?.19f:weather==1?.51f:.445f)*contact;
+ // Fade directional shadows out over the last metres of the camera tile.
+ int rim=min(min(u,v),min(SM-u,SM-v));
+ return contact*grad(rim*(1.f/48));
 }
-static void raster(S a,S b,S c,float r,float g,float bl,u32* tex,int tw,int th,int flags){
+static void raster(S a,S b,S c,float r,float g,float bl,P blocked,u32* tex,int tw,int th,int flags){
  float dx=b.x-a.x,dy=b.y-a.y,ex=c.x-a.x,ey=c.y-a.y,det=dx*ey-dy*ex;
  if(__builtin_fabsf(det)<.035f)return;
  int x0=max(0,min(a.x,min(b.x,c.x))),x1=min(W-1,max(a.x,max(b.x,c.x)));
@@ -217,15 +242,24 @@ static void raster(S a,S b,S c,float r,float g,float bl,u32* tex,int tw,int th,i
     if((color>>24)<100)continue;
     rr*=((color&255)/255.f);gg*=(((color>>8)&255)/255.f);bb*=(((color>>16)&255)/255.f);
    }
+   // Interpolate the distant mountain tint in perspective. The horizon
+   // is not a receiver of the near field directional shadow tile.
+   if(flags&16) {
+     float b1=u*b.z*dist,c1=v*c.z*dist;
+     rr+=b1*horizonB.x+c1*horizonC.x;
+     gg+=b1*horizonB.y+c1*horizonC.y;
+     bb+=b1*horizonB.z+c1*horizonC.z;
+   }
    depth[k]=iz;labels[k]=(unsigned char)(flags>>8);
    if(dist<68.f&&!(flags&1)){
     float X=(i+.5f-W*.5f)*dist/fx,Y=(H*.5f-j-.5f)*dist/fy;
     float shade=sun(px+m[0]*X+m[1]*Y-m[2]*dist,py+m[4]*X+m[5]*Y-m[6]*dist,pz+m[8]*X+m[9]*Y-m[10]*dist);
-    rr*=shade;gg*=.06f+.94f*shade;bb*=.19f+.81f*shade;
+    rr*=1-blocked.x*shade;gg*=1-blocked.y*shade;bb*=1-blocked.z*shade;
    }
-   float dd=dist*(weather==2?.0052f:weather==1?.0043f:.00327f);
-   float fog=flags&2?0:sat(dd*(dd+.28f)/(1.f+dd*(dd+.28f)));
-   screen[k]=pack(min(255,lerp(rr,weather==1?246.f:205.f,fog)),min(255,lerp(gg,weather==1?211.f:225.f,fog)),min(255,lerp(bb,weather==1?188.f:236.f,fog)));
+   float dd=dist*(weather==2?.0057f:weather==1?.00335f:.00263f);
+   float mist=dist*(weather==2?.00043f:weather==1?.000143f:.000139f);
+   float fog=flags&2?mist/(1+mist):sat(dd*(dd+.21f)/(1.f+dd*(dd+.21f)));
+   screen[k]=pack(min(255,lerp(rr,weather==1?243.f:194.f,fog)),min(255,lerp(gg,weather==1?170.f:216.f,fog)),min(255,lerp(bb,weather==1?142.f:235.f,fog)));
   }
  }
 }
@@ -247,7 +281,8 @@ export(draw) void draw(float *v,float *co,float *uv,u32 *ix,int n,int count,u32*
   S u=project[ia],q=project[ib],s=project[ic];
   if(!clipped&&((u.x<0&&q.x<0&&s.x<0)||(u.x>=W&&q.x>=W&&s.x>=W)||(u.y<0&&q.y<0&&s.y<0)||(u.y>=H&&q.y>=H&&s.y>=H)))continue;
   if(!clipped&&__builtin_fabsf((q.x-u.x)*(s.y-u.y)-(s.x-u.x)*(q.y-u.y))<.19f)continue;
-  float L=1;
+  P scale={1,1,1},blocked={0,0,0};
+  float sheen=0;
   if(!(flags&1)){
    float x=b.x-a.x,y=b.y-a.y,z=b.z-a.z,X=c.x-a.x,Y=c.y-a.y,Z=c.z-a.z;
    float nx=y*Z-z*Y,ny=z*X-x*Z,nz=x*Y-y*X;
@@ -255,12 +290,46 @@ export(draw) void draw(float *v,float *co,float *uv,u32 *ix,int n,int count,u32*
    if((flags&4)&&f<0)continue;
    float inv=f/sq(max(1e-15f,nx*nx+ny*ny+nz*nz));
    float diff=max(0,((nx*sx+ny+nz*sz)*sn)*inv);
-   L=weather==2?.787f+diff*.145f+ny*inv*.084f:
-      weather==1?.70f+diff*.69f+ny*inv*.153f:.681f+diff*.516f+ny*inv*.136f;
+   if(indoors){
+    float L=.681f+diff*.516f+ny*inv*.136f;
+    scale=(P){L,L,L};
+    blocked=(P){.445f,.418f,.361f};
+   }else{
+    // Sky and ground irradiance stay visible in a shadow; only the direct
+    // solar component is attenuated. Store display-space factors per face.
+    float up=.5f+.5f*ny*inv;
+    P env=weather==2?(P){.34f+.35f*up,.35f+.39f*up,.39f+.44f*up}:
+      weather==1?(P){.145f+.177f*up,.114f+.179f*up,.128f+.305f*up}:
+                 (P){.187f+.099f*up,.172f+.211f*up,.158f+.389f*up};
+    P key=weather==2?(P){.19f,.19f,.186f}:
+          weather==1?(P){2.19f,1.11f,.438f}:(P){1.46f,1.21f,1.009f};
+    int tag=flags>>8;
+    if(tag==10)diff=.23f+.69f*diff; // diffuse light through two-sided foliage
+    scale=(P){sq(env.x+key.x*diff),sq(env.y+key.y*diff),sq(env.z+key.z*diff)};
+    blocked=(P){1-sq(env.x)/scale.x,1-sq(env.y)/scale.y,1-sq(env.z)/scale.z};
+    if((tag==14||tag==16||tag==11)&&diff>.025f){
+      // A narrow dielectric highlight on painted metal and street hardware.
+      float vx=px-a.x,vy=py-a.y,vz=pz-a.z;
+      float vi=1/sq(max(.000001f,vx*vx+vy*vy+vz*vz));
+      float hx=vx*vi+sx*sn,hy=vy*vi+sn,hz=vz*vi+sz*sn;
+      float h=sat((nx*hx+ny*hy+nz*hz)*inv/sq(max(.00001f,hx*hx+hy*hy+hz*hz)));
+      float h2=h*h,h4=h2*h2,h8=h4*h4,h16=h8*h8,h32=h16*h16;
+      sheen=(tag==16?44.f:tag==14?34.f:19.f)*h32*diff*(weather==2?.34f:1.f);
+    }
+   }
   }
   int j=ia*3;
-  float r=sq(max(0,co[j]))*255*L,g=sq(max(0,co[j+1]))*255*L,b2=sq(max(0,co[j+2]))*255*L;
-  if(!clipped){raster(u,q,s,r,g,b2,tex,tw,th,flags);continue;}
+  float r=sq(max(0,co[j]))*255*scale.x+sheen,g=sq(max(0,co[j+1]))*255*scale.y+sheen*.9f,b2=sq(max(0,co[j+2]))*255*scale.z+sheen*.78f;
+  if(!clipped){
+   int mask=flags;
+   if((flags&3)==3&&!tex){
+     int j=ib*3,k=ic*3;
+     horizonB=(P){sq(max(0,co[j]))*255-r,sq(max(0,co[j+1]))*255-g,sq(max(0,co[j+2]))*255-b2};
+     horizonC=(P){sq(max(0,co[k]))*255-r,sq(max(0,co[k+1]))*255-g,sq(max(0,co[k+2]))*255-b2};
+     mask|=16;
+   }
+   raster(u,q,s,r,g,b2,blocked,tex,tw,th,mask);continue;
+  }
   V pts[4];int cnt=0;
   for(int k=0;k<3;k++){
    int a=ix[i+k],b=ix[i+(k+1)%3];P t=camera[a],d=camera[b];
@@ -271,7 +340,7 @@ export(draw) void draw(float *v,float *co,float *uv,u32 *ix,int n,int count,u32*
     pts[cnt++]=(V){lerp(t.x,d.x,l),lerp(t.y,d.y,l),.06f,uv?lerp(U,uv[b*2],l):0,uv?lerp(T,uv[b*2+1],l):0};
    }
   }
-  for(int k=2;k<cnt;k++)raster(proj(pts[0]),proj(pts[k-1]),proj(pts[k]),r,g,b2,tex,tw,th,flags);
+  for(int k=2;k<cnt;k++)raster(proj(pts[0]),proj(pts[k-1]),proj(pts[k]),r,g,b2,blocked,tex,tw,th,flags);
  }
 }
 
@@ -293,8 +362,8 @@ static inline float noise(float u,float v){
 }
 static inline P rgb(u32 p){return (P){p&255,p>>8&255,p>>16&255};}
 static inline float soft(float c){
- if(c<207)return c;
- return 207+48*(c-207)/(c-159);
+ if(c<213)return c;
+ return 213+42*(c-213)/(c-171);
 }
 static inline P reflection(int i,int j,float d,float u,float v,float dotY,float wave,int high){
  // Reflect the viewing direction in the plane, project to the top of the image.
@@ -353,36 +422,78 @@ export(finish) void finish(int high,int optics){
    float mu=max(0,(rayX*sx+dotY+rayZ*sz)*sn/sq(1+u*u+v*v));
    float m2=mu*mu,m4=m2*m2,m8=m4*m4;
    if(weather==1){
-    float l=grad((g-52.f)/157.f);
-    float warm=m8*(.15f+.85f*sat(d/75.f));
-    r=r*(.91f+.30f*l)+9.f+warm*54;g=g*(.874f+.118f*l)+2.f+warm*30;b=b*(.967f-.239f*l)+7.f+warm*12;
-    if(tag==9&&b>r+7&&g>64){r+=16;g+=6;}
+    // Soft solar halo, occluded by foreground geometry. A cool sky still
+    // contributes light to surfaces facing away from the setting sun.
+    float m16=m8*m8,m32=m16*m16,m64=m32*m32;
+    float halo=(m8*19+m64*66+m64*m64*m64*107)*sat(d*.0065f);
+    if(tag==0){
+      halo+=grad((mu-.999915f)*17600.f)*202;
+      r+=halo;g+=halo*.7f;b+=halo*.42f;
+    }else{
+      r=r*1.014f+halo+2;g=g*.952f+halo*.59f;b=b*.908f+halo*.36f+3;
+    }
+    if(tag==14){
+      float z=pz+d*rayZ+48.f,x=px+d*rayX-3.f,y=py+d*dotY-plinth;
+      // Warm upward pools on the granite plinth and a dim wider wash
+      // illuminating the bronze. Keep lettering dark through albedo.
+      if(__builtin_fabsf(x)<6&&__builtin_fabsf(z)<5.1f&&y>0&&y<12){
+        float h=max(0,y-.73f),t=x-1.35f*fl(x/1.35f+.5f);
+        float spot=1/(1+14*t*t/(.29f+h)+1.85f*h*h);
+        float wash=grad((z-3.84f)*4)*grad((5.1f-z)*2.6f)*grad((y-.4f)*4);
+        float key=wash*(2.15f*spot+.18f*grad((4.f-y)*.31f))+
+           grad((y-3.6f)*1.4f)*grad((z+2.6f)*.305f)*.83f;
+        r*=1+1.19f*key;g*=1+1.04f*key;b*=1+.60f*key;
+      }
+    }
    } else if(weather==2){
-    r*=.91f;g*=.961f;b=b*1.012f+2;
+    r*=.976f;g*=.991f;b=b*.996f+1;
     if((tag>=1&&tag<=5||tag==8)&&q>.012f&&dotY<-.009f&&1+2.f*dotY*m[6]>.25f){
      float x=px+d*rayX,z=pz+d*rayZ;
      float wave=noise(x*23.f,z*20.f)-.5f;
      float patch=.63f*noise(x*.69f,z*.8f)+.24f*noise(x*2.54f,z*2.78f)+.13f*noise(x*8.25f,z*7.1f);
-     float wet=tag==8?1:grad((patch+wave*.05f-.453f)*6.25f);
+     float wet=tag==8?1:grad((patch+wave*.05f-.416f)*6.8f);
      float f=sat(1.f+dotY/sq(1+u*u+v*v));
-     float strength=(.063f+.218f*f*f*f+.352f*wet*f)*(tag==5||tag==4?.69f:1.f);
+     float strength=(.068f+.35f*f*f*f+.428f*wet*f)*(tag==5||tag==4?.66f:1.f);
      P h=reflection(i,j,d,u,v,dotY,wave*(3.2f-2.3f*wet),high);
-     float wetbase=.83f-.208f*wet;
+     float wetbase=.84f-.159f*wet;
      r=lerp(r*wetbase,h.x*.86f+6,strength);
      g=lerp(g*wetbase,h.y*.92f+7,strength);
      b=lerp(b*wetbase,h.z*.99f+8,strength);
     }
    } else if(!indoors){
-    float haze=m8*sat(d*.012f)*25.f;
-    r=r*1.025f+haze;g=g*1.012f+haze*.92f;b=b*.99f+haze*.78f;
+    float haze=m8*sat(d*.0095f)*24.f;
+    if(tag==0)haze+=grad((mu-.999915f)*17600.f)*96.f;
+    r+=haze;g+=haze*.94f;b+=haze*.78f;
+    // Grazing-angle sky sheen on sunlit aggregate. This is intentionally
+    // restrained on diffuse paint and excluded from side faces.
+    if(tag>=1&&tag<=5&&dotY<-.012f&&d<65){
+      float fringe=sat(1+dotY/sq(1+u*u+v*v));
+      float sheen=fringe*fringe*grad(g/145.f)*(tag==2?21.f:9.f);
+      r+=sheen*.74f;g+=sheen*.84f;b+=sheen;
+    }
    }
    float luma=.22f*r+.65f*g+.13f*b;
    float fill=1-grad(luma/142.f);
-   float mult=edge*(1-ao);
-   float contrast=optics?1.096f:1.028f;
-   float red=(r*contrast-10.f+fill*5)*mult;
-   float green=(g*contrast-10.f+fill*9)*mult;
-   float blue=(b*contrast-9.f+fill*14)*mult+ao*5;
+   // Broad, non-repeating mineral colour variation. The field is anchored
+   // in metres so it stays registered between the eyes and the depth map.
+   float wear=1;
+   if((tag==3||tag==2||tag==1)&&q>.024f&&dotY<-.01f){
+    float x=(px+d*rayX),z=(pz+d*rayZ);
+    float drift=noise(x*.26f,z*.23f);
+    wear+=.094f*(drift-.5f);
+    if(high)wear+=.054f*(noise(x*.93f,z*1.13f)-.5f);
+   }
+   float mult=edge*(1-ao)*wear;
+   if(!indoors){
+    // Chroma compression in the shoulder avoids exaggerated foliage,
+    // skin and road paint when they intersect a hard sun patch.
+    float satc=1.f-(tag==10?.22f:.095f)-.13f*grad((luma-180.f)/71.f);
+    r=lerp(luma,r,satc);g=lerp(luma,g,satc);b=lerp(luma,b,satc);
+   }
+   float contrast=optics?1.102f:1.039f;
+   float red=(r*contrast-11.f+fill*4)*mult;
+   float green=(g*contrast-11.f+fill*8)*mult;
+   float blue=(b*contrast-10.f+fill*12)*mult+ao*5;
    graded[k]=pack(range(soft(red)),range(soft(green)),range(soft(blue)));
   }
  }
@@ -426,6 +537,7 @@ export(contact) void contact(float x,float y,float z,float w,float l,float co,fl
   float dz=pz-z+m[8]*X+m[9]*Y-m[10]*t;
   float u=(dx*co-dz*si)*iw,v=(dx*si+dz*co)*il;
   float shade=grad(1-u*u)*grad(1-v*v);
+  if(w<1.55f)shade*=.43f+.42f*grad(1-u*u*4.3f-v*v*2.f);
   if(shade>0){
     P p=rgb(screen[k]);
     screen[k]=pack(p.x*(1-.53f*shade),p.y*(1-.48f*shade),p.z*(1-.435f*shade));

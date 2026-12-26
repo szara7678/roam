@@ -198,9 +198,7 @@ def extended(archive, row, frame, interval, make, cx, cz, k):
     if has_photo:
         optical = sensor(CAMERA_FRAME, *optical_pose(row))
     if 'groundLidar' in row:
-        height = float(row['groundLidar']['originHeightM'])
-        if not math.isfinite(height):
-            raise ValueError('nonfinite ground laser height')
+        height = base.mount_height(row['groundLidar']['originHeightM'])
         ground = sensor(GROUND_FRAME, [0., 0., height], [0., 0., 0., 1.])
     yield from ordinary.items()
     if 'groundLidar' in row:

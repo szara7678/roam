@@ -4,7 +4,15 @@ from gymnasium.utils.env_checker import check_env
 import numpy as np
 
 from example import rollout
-from roam_env import RoamEnv
+from roam_env import MODES, PROFILE_MODES, RoamEnv
+
+
+PROFILES = {
+    'leo': ('Leo Rover 1.7', .268),
+    'burger': ('TurtleBot3 Burger', .170),
+    'waffle': ('TurtleBot3 Waffle Pi', .122),
+    'toddler': ('ToddlerBot 2.0', .360),
+}
 
 
 def verify_repeatability():
@@ -68,10 +76,25 @@ def verify_endings():
         print('PASS invalid actions, timeout and reset requirement')
 
 
+def verify_profiles():
+    assert set(PROFILES) == set(PROFILE_MODES)
+    assert RoamEnv().max_steps == 400
+    for mode, (name, height) in PROFILES.items():
+        with RoamEnv('factory', mode, max_steps=1) as env:
+            obs, info = env.reset(seed=890)
+            assert info['mode'] == mode and info['robot'] == name
+            assert info['laser_height_m'] == info['ground_laser_height_m'] == height
+            assert env.observation_space.contains(obs)
+            _, _, terminated, truncated, info = env.step([0., 0.])
+            assert not terminated and truncated and info['status'] == 'timeout'
+    print('PASS four robot profiles, sensor mounts and explicit timeout overrides')
+
+
 def verify_goals():
     for scenario in ('seoul', 'factory'):
-        for mode in ('walk', 'bike', 'rover', 'humanoid'):
+        for mode in MODES:
             with RoamEnv(scenario, mode) as env:
+                assert env.max_steps == (2400 if mode in PROFILE_MODES else 400)
                 total, info = rollout(env, seed=890)
                 assert info['is_success'] and info['contacts'] == 0
                 assert info['distance_m'] <= .72 and total > 0
@@ -83,5 +106,6 @@ def verify_goals():
 if __name__ == '__main__':
     verify_repeatability()
     verify_endings()
+    verify_profiles()
     verify_goals()
-    print('PASS 8/8 rollouts')
+    print('PASS 16/16 rollouts')

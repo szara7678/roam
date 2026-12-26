@@ -65,7 +65,9 @@ for (const mode of Object.keys(robots)) {
     try {
       s.crowd(0);
       s.spawn(mode, open ? 7 : 11, open ? -15 : -9, -Math.PI / 2);
-      for (let i = 0; i < (open ? 25 : 4) * 60 && s.pos.x < (open ? 47 : 17); i++) s.step(1);
+      // Give slow platforms time to reach the same crossing or curb at their specified speed.
+      const seconds = Math.max(open ? 25 : 4, Math.ceil((open ? 40 : 6) / robots[mode][2]) + 2);
+      for (let i = 0; i < seconds * 60 && s.pos.x < (open ? 47 : 17); i++) s.step(1);
       console.log(mode, open ? 'crossing' : 'kerb', s.pos.x.toFixed(3), 'm, contacts', s.hits);
       if (open) assert(s.pos.x >= 47 && s.hits === 0 && s.crossed >= 1);
       else assert(s.pos.x > 14 && s.pos.x < 15.2 && s.hits >= 1);

@@ -1,10 +1,16 @@
-# ROAM Seoul · v0.4
+# ROAM · v0.5
 
-A browser simulator and Python training environment for robot navigation on Seoul map data. Collect synchronized observations, replay a controller, inspect a reconstructed indoor scene, or export a local world for Gazebo and Isaac Sim. All examples use synthetic sensors.
+A browser simulator and Python training environment for robot navigation using public maps. The first region is Seoul. Collect synchronized observations, replay a controller, inspect a reconstructed indoor scene, or export a local world for Gazebo and Isaac Sim. All examples use synthetic sensors.
 
-![Street views in clear weather, after rain and at sunset](docs/streets.jpg)
+![Gwanghwamun Square, city traffic, lighting and a rover on wet pavement](docs/v05.jpg)
 
-## Street rendering in v0.4
+## New in v0.5
+
+Select **로봇 선택** for Leo Rover 1.7, TurtleBot3 Burger, TurtleBot3 Waffle Pi or ToddlerBot 2.0. Each profile sets a speed envelope, footprint, camera and virtual scan origin. Use 1×, 4× or 8× to change simulation time. The old `rover` and `humanoid` identifiers remain available for reproducible scripts.
+
+**광화문광장 → 거리 둘러보기**에서 다섯 장면을 바로 열 수 있습니다. 광화문 일대의 건물, 동상과 전광판을 새로 그렸습니다. 같은 장소에서 옷차림과 보행 동작, 차량 실루엣, 햇빛과 노면 반사를 비교하세요. [로봇별 공개 사양과 시험 결과](reports/v05.md)에 주행 조건과 사진 출처를 정리했습니다.
+
+## Street rendering
 
 Use the weather control at the top of the screen to compare daylight, sunset and wet streets. Press **C** for a street-level camera. The simulation still runs at a fixed 60 Hz physics step. Graphics speed depends on the device. WebGL 2 is recommended for movement, especially with wet reflections enabled.
 
@@ -49,9 +55,9 @@ Open **dist/index.html** to drive, or **dist/lab.html** to inspect sensor record
 
 ## 설치 없이 시작하기
 
-배포 ZIP은 압축을 푼 후 ROAM_Seoul.html을 Chrome 또는 Edge에서 여세요. GitHub 소스는 위 빌드 명령을 실행한 뒤 dist/index.html을 여세요. 파일은 외부 네트워크 없이 동작합니다. WebGL 2를 쓸 수 없으면 같은 3D 형상을 CPU에서 그립니다. CPU 모드에서는 이동할 때 해상도를 낮춥니다. 모바일은 가로 화면을 권장합니다.
+배포 ZIP은 압축을 푼 후 ROAM.html을 Chrome 또는 Edge에서 여세요. GitHub 소스는 위 빌드 명령을 실행한 뒤 dist/index.html을 여세요. 파일은 외부 네트워크 없이 동작합니다. WebGL 2를 쓸 수 없으면 같은 3D 형상을 CPU에서 그립니다. CPU 모드에서는 이동할 때 해상도를 낮춥니다. 모바일은 가로 화면을 권장합니다.
 
-1. 로버로 시작합니다. **기록**에서 전방 카메라를 선택하고 **기록 시작**을 누르세요.
+1. 도보로 시작합니다. **로봇 선택**에서 원하는 기체를 고르세요. **기록**에서 전방 카메라를 선택하고 **기록 시작**을 누르세요.
 2. **목적지 → 세종대왕 동상 앞**을 고릅니다. 원하는 지면을 직접 눌러도 됩니다.
 3. **배치 → 방호벽**을 누르고 경로 앞쪽 바닥에 놓으세요. 선택 끝내기를 누르면 다시 이동을 지시할 수 있습니다. 물체는 96개, 움직이는 보행자는 45명까지 가능합니다.
 4. **기록 → 기록 중지 → 데이터 세트 ZIP**을 저장하세요. 모드나 시작 위치를 바꾸면 기록은 멈춥니다. 새로 기록하거나 새로고침하기 전에 저장하세요.
@@ -74,11 +80,11 @@ Open **dist/index.html** to drive, or **dist/lab.html** to inspect sensor record
 - 오른쪽 위 해 모양을 눌러 맑은 낮, 해질녘, 비 온 뒤를 바꿉니다. 반사와 그림자는 시각적인 차이입니다. 노면 마찰은 같습니다.
 - 기록 패널에서 RGB, 깊이, 분할을 전환하세요. 현재 프레임 ZIP으로 한 장씩 내보내거나 주행을 기록할 수 있습니다. 센서 실험실에서 ZIP을 열면 동일 픽셀의 물체와 광학축 거리를 볼 수 있습니다. 실내 점군 두 개는 독립적인 창고 실험이며 직접 열어 본 ZIP의 실시간 복원 결과가 아닙니다.
 - 세 영상은 같은 320×180 전방 카메라의 깊이 버퍼와 삼각형 판정을 공유합니다. 2 Hz로 최대 300세트를 저장합니다. 깊이는 16비트 흑백 PNG이고 단위는 mm입니다. 하늘과 65 m 밖의 값은 0입니다. 분할 PNG에는 RGB 색 대신 8비트 클래스 번호가 있습니다. metadata.json에 내부행렬과 클래스 표, run.jsonl에 자세와 파일명이 들어갑니다. 기록용 카메라는 WebGL 기기에서도 CPU를 사용합니다.
-- 10 Hz 주행 기록의 groundLidar는 지면 방향으로 6° 기울인 보조 스캔입니다. 기존 수평 광선과 같은 높이 42 cm에서 120개를 쏩니다. 최대 거리는 12 m입니다. 신호등, 상점, 장식과 보이지 않는 면은 신뢰할 수 있는 현장 장애물 정보가 아닙니다.
+- 10 Hz 주행 기록의 groundLidar는 지면 방향으로 6° 기울인 보조 스캔입니다. 수평 광선과 같은 높이에서 120개를 쏩니다. 기체마다 다른 높이는 laserHeightM에 미터 단위로 기록합니다. 최대 거리는 12 m입니다. 신호등, 상점, 장식과 보이지 않는 면은 신뢰할 수 있는 현장 장애물 정보가 아닙니다.
 
 ```sh
 python -m pip install -r gym/requirements.txt -r video/requirements.txt rosbags==0.11.11
-python gym/example.py --scenario seoul --mode rover
+python gym/example.py --scenario seoul --mode leo
 python gym/test_env.py
 python ros2/camera_bag.py examples/crossing.zip out/drive_bag --verify
 python indoor/fuse.py examples/warehouse.zip --floor 0 -o out/warehouse
@@ -141,7 +147,7 @@ python3 ros2/convert.py examples/training/course-3.jsonl ../route_bag --scene ..
 - 건물 외장과 간판, 가로수, 점자블록, 신호기, 사람, 버스 등은 합성 요소입니다. 장식은 물리 엔진에 모두 들어가지 않으며 실제 매장이나 신호 상태를 나타내지 않습니다. WebGL 2에서 cityart.js의 자체 GLSL 하늘, 유리 반사와 ground.js의 포장·수면 재질을 사용합니다. CPU는 software/render.c의 삼각형 래스터화, 알파 판정, 파노라마, 안개와 그림자를 사용합니다. 하늘과 지면은 Poly Haven의 CC0 원본에서 가공했습니다.
 - 참고한 공개 구현에는 [Slop New York](https://github.com/mrdoob/slop-newyork/blob/main/index.html)의 TSL 재질 구성과 [Go To Ann Arbor](https://github.com/mrubens/go-to-ann-arbor/blob/main/APP.md)의 건물 내부와 물 표현이 있습니다. ROAM의 모델과 셰이더는 자체 구현입니다.
 
-## 재현한 시험
+## 기존 버전의 재현 시험
 
 reports/drivecheck.md, driving.csv에 같은 수동 입력으로 재생한 116회와 측정 방법을 담았습니다. 광장의 두 구간에서 v0.2와 v0.3은 각각 8회 모두 도착했고 접촉은 없었습니다. 네 모드가 횡단부로 모두 지나가고 옆 경계석에서는 모두 멈추는지도 별도로 확인했습니다. 자치구별 시험은 방향이 자동 선택된 3초간의 출발 동작입니다. 도시 전체 주행의 통과율을 의미하지 않습니다. --cached-v02 옵션은 보존한 v0.2 측정 기록 8회를 사용하고 v0.3를 다시 실행합니다.
 

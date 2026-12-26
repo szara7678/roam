@@ -51,48 +51,75 @@ function patina(c, size, amount, rand, count = 8) {
 }
 
 function granite(c, w, h, photo, r) {
+  // Split-face granite. Randomize the crop and direction, so that seams in
+  // the source sample don't run continuously over the grout on the plaza.
   const rw = 96,
     rh = 64;
-  c.fillStyle = '#635f58';
+  c.fillStyle = '#676666';
   c.fillRect(0, 0, w, h);
   for (let j = 0; j < h / rh; ++j) {
-    const row = j * rh;
+    const y = j * rh;
     const offset = j % 2 ? -0.5 : 0;
     for (let i = 0; i < w / rw; ++i) {
       const x = (i + offset) * rw;
-      const sx = 4 + 154 * Math.floor(r() * 5),
-        sy = 4 + 154 * Math.floor(r() * 5);
-      const tone = r(),
-        slab = r(),
-        dirt = r();
-      function block(a) {
-        c.drawImage(photo, sx, sy, 144, 144, a, row, rw - 1, rh - 1);
-        c.fillStyle = tone < 0.27 ? '#fff6e220' : tone < 0.36 ? '#383e502a' : '#5344320b';
-        c.fillRect(a, row, rw - 1, rh - 1);
-        if (slab < 0.13) {
-          c.fillStyle = '#26364e22';
-          c.fillRect(a, row, rw - 1, rh - 1);
+      const sx = 9 + 154 * Math.floor(r() * 5),
+        sy = 9 + 154 * Math.floor(r() * 5);
+      const shade = r(),
+        tone = r(),
+        rotated = r() < 0.5;
+      const edge = 0.55 + r() * 0.7;
+      // Chipped edge and worn line on the sun-facing bevel, with occasional
+      // fine deposits collected along one end of a joint.
+      const chips = Array.from({ length: 6 }, () => [r() * rw, r() * 1.5, r() * 3 + 0.4, r()]);
+      const block = (a) => {
+        c.save();
+        c.translate(a, y);
+        c.save();
+        if (rotated) {
+          c.translate(rw - edge, rh - edge);
+          c.rotate(Math.PI);
         }
-        c.fillStyle = '#fffee447';
-        c.fillRect(a, row, rw - 1, 1);
-        c.fillRect(a, row, 1, rh - 1);
-        const shade = c.createLinearGradient(a, row, a, row + rh);
-        shade.addColorStop(0, '#ffffff03');
-        shade.addColorStop(0.85, '#44312600');
-        shade.addColorStop(1, dirt < 0.3 ? '#47250142' : '#322d2922');
-        c.fillStyle = shade;
-        c.fillRect(a, row, rw - 1, rh - 1);
-      }
+        c.drawImage(photo, sx, sy, 132, 113, 0, 0, rw - edge, rh - edge);
+        c.restore();
+        c.fillStyle = tone < 0.21 ? '#fbf4e315' : tone < 0.33 ? '#45424b2d' : '#64657409';
+        c.fillRect(0, 0, rw - edge, rh - edge);
+        if (shade < 0.13) {
+          c.fillStyle = '#2b374328';
+          c.fillRect(0, 0, rw - edge, rh - edge);
+        }
+        c.fillStyle = '#fffee339';
+        c.fillRect(0, 0, rw - edge, 1);
+        c.fillRect(0, 0, 1, rh - edge);
+        const mist = c.createLinearGradient(0, 0, 0, rh);
+        mist.addColorStop(0, '#2c241b09');
+        mist.addColorStop(0.09, '#2c241b00');
+        mist.addColorStop(0.89, '#2c241b00');
+        mist.addColorStop(1, shade < 0.24 ? '#372d2149' : '#312d2728');
+        c.fillStyle = mist;
+        c.fillRect(0, 0, rw - edge, rh - edge);
+        for (const [p, d, t, l] of chips) {
+          c.fillStyle = l < 0.58 ? '#4a453e52' : '#fff7df6f';
+          c.fillRect(p, l < 0.58 ? rh - d - 1 : 0, t, d);
+        }
+        c.restore();
+      };
       block(x);
       if (x < 0) block(x + w);
     }
   }
-  patina(c, w, 18, r, 8);
-  patina(c, w, 10, r, 32);
-  // Occasional grit and embedded aggregate.
-  for (let i = 0; i < 1550; i++) {
-    c.fillStyle = i % 3 ? '#584c3d2b' : '#8b79672f';
-    c.fillRect(r() * w, r() * h, 1 + r() * 2, 0.6 + r() * 1.1);
+  patina(c, w, 19, r, 5);
+  patina(c, w, 13, r, 16);
+  patina(c, w, 9, r, 53);
+  // Mineral spots, occasional embedded gravel, and fine mica flecks.
+  for (let i = 0; i < 5500; i++) {
+    const x = r() * w,
+      y = r() * h;
+    c.fillStyle = i % 3 ? '#38373553' : '#fef6dd67';
+    c.fillRect(x, y, 0.45 + r() * 1.7, 0.5 + r());
+    if (i % 17 === 0) {
+      c.fillStyle = '#43414126';
+      c.fillRect(x - 1, y - 1, 2 + r() * 3, 1 + r() * 2);
+    }
   }
 }
 function asphalt(c, w, h, photo, r, paint = false) {
@@ -117,7 +144,7 @@ function asphalt(c, w, h, photo, r, paint = false) {
         ? base < 46 && r() < 0.54
           ? base + 33
           : 209 + 1.28 * (base - 59) + 22 * grain - 18 * band
-        : 72 + (base - 59) * 1.15 + 14 * grain - 14 * band;
+        : 77 + (base - 59) * 1.18 + 14 * grain - 14 * band;
       pixels[p] = v;
       pixels[p + 1] = v + 1;
       pixels[p + 2] = v + (paint ? 1 : 3);

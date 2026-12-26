@@ -127,6 +127,7 @@ export class SoftwareRenderer {
     const matrix = cam.matrixWorldInverse.elements;
     f.set(matrix, m.view() >> 2);
     const eye = cam.position;
+    m.plaza(scene.plinthY ?? -10000);
     if (!reuse)
       m.begin(
         w,

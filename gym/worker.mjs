@@ -14,7 +14,8 @@ let sim,
 const distance = () => Math.hypot(sim.pos.x - goal[0], sim.pos.z - goal[1]);
 
 function reset({ scenario, mode, seed, crowd, target, offset = 0 }) {
-  if (!Object.hasOwn(courses, scenario) || !Object.hasOwn(robots, mode)) throw Error('Unknown course or mode');
+  if (!Object.hasOwn(courses, scenario) || !Object.hasOwn(robots, mode))
+    throw Error('Unknown course or mode');
   if (
     !Number.isInteger(seed) ||
     seed < 0 ||
@@ -57,6 +58,10 @@ function state(status) {
     ground_lidar: s.groundLidar.rangesM,
   };
   const info = {
+    mode: sim.type,
+    robot: s.robot ?? null,
+    laser_height_m: s.laserHeightM,
+    ground_laser_height_m: s.groundLidar.originHeightM,
     status,
     is_success: status === 'success',
     sim_time_s: s.t,

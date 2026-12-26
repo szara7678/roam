@@ -6,6 +6,9 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from zipfile import ZipFile
+
+import camera_bag
 
 from rosbags.rosbag2 import Reader
 from rosbags.typesys import Stores, get_typestore
@@ -74,11 +77,51 @@ class TestBag(unittest.TestCase):
 
     def test_reject_partial_and_invalid(self):
         for fail in [dict(t=2.0),dict(t=3,scan=[3]*19),dict(t=3,scene='factory'),
-                     dict(t=3,scan=[-1]*120),dict(t=3,yaw=float('nan'))]:
+                     dict(t=3,scan=[-1]*120),dict(t=3,yaw=float('nan')),
+                     dict(t=3,laserHeightM=0),dict(t=3,laserHeightM=True),
+                     dict(t=3,laserHeightM=float('inf')),dict(t=3,laserHeightM=-.05)]:
             self.write_rows(self.frame,dict(self.frame,**fail))
             with self.assertRaises(ValueError):
                 convert(self.source,self.bag,engine=ENGINE,scene=self.scene)
             self.assertFalse(self.bag.exists())
+
+    def test_profile_mounts(self):
+        # No rendering or camera files needed. Exercise both conversion
+        # paths on one synthetic frame per profile and read each TF back.
+        store = get_typestore(Stores.ROS2_HUMBLE)
+        metadata = {'frames': 1, 'photos': 0, 'camera': {
+            'schema': 'roam-camera-1', 'projection': 'pinhole',
+            'width': 320, 'height': 180,
+            'K': [150, 0, 160, 0, 150, 90, 0, 0, 1]}}
+        for mode, height in [('leo', .268), ('burger', .170), ('waffle', .122),
+                             ('toddler', .360), ('split_mounts', .2)]:
+            with self.subTest(mode=mode):
+                ground_z = .27 if mode == 'split_mounts' else height
+                row = dict(self.frame, type=mode, laserHeightM=height, groundLidar={
+                    'originHeightM': ground_z, 'tiltDownDeg': 6, 'maxRangeM': 12,
+                    'rangesM': [ground_z / math.sin(math.radians(6))] * 120,
+                    'labels': ['ground'] * 120})
+                self.write_rows(row)
+                plain = self.base / mode
+                self.assertEqual(convert(self.source, plain, engine=ENGINE), (1, ENGINE))
+                source = self.base / (mode + '.zip')
+                with ZipFile(source, 'w') as archive:
+                    archive.writestr('metadata.json', json.dumps(metadata))
+                    archive.writestr('run.jsonl', self.source.read_bytes())
+                extended = self.base / (mode + '_cloud')
+                counts = camera_bag.convert(source, extended, verify=True)
+                self.assertEqual(counts[camera_bag.CLOUD], 1)
+                for path in [plain, extended]:
+                    with Reader(path) as reader:
+                        messages = {c.topic: store.deserialize_cdr(raw, c.msgtype)
+                                    for c, _, raw in reader.messages()}
+                    tf = {x.child_frame_id: x for x in messages['/tf'].transforms}
+                    self.assertEqual(tf['laser'].header.frame_id, 'base_link')
+                    self.assertEqual(tf['laser'].transform.translation.z, height)
+                    self.assertEqual(messages['/scan'].header.frame_id, 'laser')
+                    if path == extended:
+                        self.assertEqual(tf['ground_lidar'].transform.translation.z, ground_z)
+                        self.assertEqual(messages[camera_bag.CLOUD].header.frame_id, 'ground_lidar')
 
     def test_manual_centre(self):
         self.assertEqual(convert(self.source,self.bag,cx=10,cz=-4,engine=ENGINE),(3,ENGINE))

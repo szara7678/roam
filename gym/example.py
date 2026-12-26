@@ -2,7 +2,7 @@
 import argparse
 import math
 import numpy as np
-from roam_env import RoamEnv
+from roam_env import MODES, RoamEnv
 
 
 def act(obs):
@@ -25,7 +25,7 @@ def rollout(env, seed):
 if __name__ == '__main__':
     args=argparse.ArgumentParser(description=__doc__)
     args.add_argument('--scenario',choices=['seoul','factory'],default='seoul')
-    args.add_argument('--mode',choices=['rover','humanoid','walk','bike'],default='rover')
+    args.add_argument('--mode',choices=MODES,default='rover')
     args.add_argument('--seed',type=int,default=890)
     config=args.parse_args()
     with RoamEnv(scenario=config.scenario,mode=config.mode) as env:

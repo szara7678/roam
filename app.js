@@ -1,3 +1,4 @@
+import { fleet } from './fleet.js';
 import { attach, calibration, classes, preview } from './sensors.js';
 import { climates } from './lighting.js';
 import { preload } from './ground.js';
@@ -5,7 +6,7 @@ import { loadCity, districtMap } from './city.js';
 import { openCity } from './citymap.js';
 
 import { demNotice } from './elevation/attribution.js';
-import { runCase, courses } from './suite.js';
+import { caseSteps, courses } from './suite.js';
 import {
   Sun,
   Sunset,
@@ -118,7 +119,14 @@ const rover =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><rect x="3" y="7" width="18" height="10" rx="3"/><path d="M9 7V4h6v3M3 13H1v6h4v-2m16-4h2v6h-4v-2M7 12h1m8 0h1M10 14h4"/></svg>';
 const icon = (i) => (i === 'rover' ? rover : createElement(icons[i]).outerHTML);
 $$('[data-i]').forEach((e) => (e.outerHTML = icon(e.dataset.i)));
-const names = { walk: '도보', bike: '자전거', rover: '로버', humanoid: '휴머노이드' },
+let timeScale = 1;
+const names = {
+    ...Object.fromEntries(Object.entries(fleet).map(([key, r]) => [key, r.name])),
+    walk: '도보',
+    bike: '자전거',
+    rover: '로버',
+    humanoid: '휴머노이드',
+  },
   goods = { crate: '상자', cone: '안전콘', barrier: '방호벽', pallet: '팔레트', person: '보행자' };
 let sim,
   view,
@@ -188,16 +196,24 @@ function resetRecord() {
 let zone = null,
   swapping = false,
   lastSwap = 0;
-function setup(i, center = null, auto = false) {
+// Use the same local coordinates, heading and lighting as the release drive.
+const lookouts = [
+  ['광장 산책', 7, -10, 0, 0, 0, -0.018, -0.025],
+  ['미디어월', 6, -15, -2.05, 1, 0, -0.255, 0],
+  ['문화회관', -6, -15, 1.57, 1, 0, -0.125, 0],
+  ['노을 속 광장', 0.4, 1, 0, 0, 1, -0.037, 0],
+  ['비 온 뒤 횡단보도', 6, -17, -1.66, 1, 2, -0.073, -0.08],
+];
+function setup(i, center = null, auto = false, lookout = null) {
   const [label, x, z, a] = center
       ? [
           ['직접 지정', '현재 위치'].includes(center.station)
             ? center.n
             : center.station || center.n || '지도 선택',
         ]
-      : spawns[i],
+      : (lookout ?? spawns[i]),
     name = i === 4 ? 'factory' : 'seoul',
-    type = sim?.type || 'rover',
+    type = sim?.type || 'walk',
     policy = sim ? sim.policy : base;
   const before = sim;
   if (center || sim?.scene.center || sim?.scene.name !== name) {
@@ -246,6 +262,14 @@ function setup(i, center = null, auto = false) {
     if (view) {
       view.follow(sim);
       view.reset();
+      if (lookout) {
+        const [, , , , mode, light, tilt, orbit] = lookout;
+        view.mode = mode;
+        view.setLight(light);
+        view.elev = tilt;
+        view.orbit = orbit;
+        $('light').innerHTML = icon(climates[light].id);
+      }
     }
   }
   local = i;
@@ -349,6 +373,11 @@ function mode(type) {
   panel('');
   view?.reset();
   if (big && view) mapMode(false);
+  $('fleet').classList.toggle('on', !!sim.profile);
+  $('robotName').textContent = sim.profile?.short ?? '로봇 선택';
+  $('rate').hidden = !sim.profile;
+  timeScale = 1;
+  $('rate').textContent = '1×';
   msg(names[type] + ' 모드');
   refresh();
 }
@@ -410,7 +439,8 @@ const title = {
   crop: '3D 지도 추출',
   light: '빛과 날씨',
   data: '센서 기록',
-  help: 'ROAM 서울',
+  help: 'ROAM',
+  fleet: '로봇 선택',
   result: '테스트 결과',
 };
 const policyName = () =>
@@ -432,11 +462,52 @@ function panel(t) {
   }
   let s = '<h2>' + title[t] + btn('close', '', 'x', 'close') + '</h2>';
   const goal = sim.factory ? '출고 구역 B' : zone ? '근처의 빈 길' : '세종대왕 동상 앞';
-  if (t === 'places') {
+  if (t === 'fleet') {
+    s += '<small>오픈소스 로봇 · 주행 모델</small>';
+    for (const [id, o] of Object.entries(fleet)) {
+      const active = id === sim.type;
+      s +=
+        '<button class="wide machine ' +
+        (active ? 'active' : '') +
+        '" data-act="robot-' +
+        id +
+        '" aria-pressed="' +
+        active +
+        '">' +
+        icon(active ? 'check' : id === 'toddler' ? 'bot' : 'rover') +
+        '<span><b>' +
+        o.name +
+        '</b><small>' +
+        o.brand +
+        ' · ' +
+        o.kind +
+        '</small></span><span>' +
+        o.speed.toFixed(2) +
+        ' m/s<small>높이 ' +
+        Math.round(o.height * 1000) +
+        ' mm</small></span></button>';
+    }
+    s +=
+      '<p>실제 기종의 높이와 속도 한도를 반영한 간이 모델입니다. 센서와 충돌체는 가상이며 관절 토크나 균형 제어는 모사하지 않습니다.</p>' +
+      '<small>모델 옆 1× 버튼을 누르면 전체 시뮬레이션 시간이 4×, 8×로 바뀝니다. 기록은 시뮬레이션 시간 기준입니다.</small>';
+    if (sim.profile)
+      s +=
+        '<p><a href="' +
+        sim.profile.link +
+        '" target="_blank" rel="noopener">' +
+        sim.profile.name +
+        ' 사양 보기 ↗</a></p>';
+  } else if (t === 'places') {
     s +=
       btn('city', '서울 전역에서 선택', 'map', 'primary wide') +
       '<p>25개 구의 역이나 지도를 눌러 이동하세요. 선택한 곳 주변 1 × 1.24 km를 불러옵니다.</p>' +
       cols(btn('dong', '세종대로 횡단', 'walk'), btn('namsan', '남산 오르막', 'route')) +
+      (view
+        ? '<hr><small>거리 둘러보기 · 현재 이동 모드 유지</small>' +
+          cols(...lookouts.slice(0, 2).map(([label], i) => btn('look' + i, label, 'camera'))) +
+          cols(...lookouts.slice(2, 4).map(([label], i) => btn('look' + (i + 2), label, 'camera'))) +
+          btn('look4', lookouts[4][0], 'camera', 'wide')
+        : '') +
       '<hr><small>서울 · 종로구</small>';
     spawns.forEach(([n], i) => {
       if (i === 4) s += '<hr><small>실내 · 가상 공간</small>';
@@ -497,7 +568,12 @@ function panel(t) {
         btn('bc', '학습 정책', '', sim.policy === base ? 'active' : ''),
         btn('simple', '경로 추종', '', sim.policy === null ? 'active' : ''),
       ) +
-      btn('policy', '정책 JSON 불러오기', 'up', 'wide ' + (sim.policy && sim.policy !== base ? 'active' : '')) +
+      btn(
+        'policy',
+        '정책 JSON 불러오기',
+        'up',
+        'wide ' + (sim.policy && sim.policy !== base ? 'active' : ''),
+      ) +
       '<small id="policyInfo"></small>' +
       btn('weights', '기본 정책 내려받기', 'download') +
       '<hr>' +
@@ -524,7 +600,11 @@ function panel(t) {
           .join('') +
         '</div>';
       s += '<p>조명과 노면 반사가 달라집니다. 마찰력과 제동 거리는 같습니다.</p>';
-      s += opt('grade', view.scene.cpu ? '화면 가장자리와 계단 현상 보정' : '접촉 음영 · 노면 반사 · 하이라이트', view.usePost);
+      s += opt(
+        'grade',
+        view.scene.cpu ? '화면 가장자리와 계단 현상 보정' : '접촉 음영 · 노면 반사 · 하이라이트',
+        view.usePost,
+      );
       s += '<small>전방 센서에는 선택한 환경이 기록됩니다.</small>';
     }
   }
@@ -597,7 +677,7 @@ function panel(t) {
   if (t === 'compare') {
     s +=
       '<p>같은 출발점과 보행자 초기 상태에서 경로 추종과 학습 정책을 비교합니다. 외부 정책을 선택하지 않으면 ROAM-BC를 사용합니다. 편집한 물체는 포함하지 않습니다.</p>';
-    if (testing) s += '<strong>두 주행을 계산하는 중입니다…</strong>';
+    if (testing) s += '<strong id="benchTime">비교 시작 중…</strong><p>창을 닫으면 계산이 중단됩니다.</p>';
     else if (scores) {
       const [a, b] = scores;
       s += '<h3>' + a.course + ' · ' + names[a.mode] + '</h3><small id="comparisonName"></small>';
@@ -625,7 +705,7 @@ function panel(t) {
       '<p>왼쪽 위 장소 이름에서 서울 전역을 선택하세요. 수동으로 멀리 이동하면 이웃 구역을 불러옵니다. 자동 주행과 내보내기는 현재 구역에서 가능합니다. 민트색은 보행로, 흰색은 횡단보도입니다.</p>' +
       stats([
         ['이동 · 회전', 'WASD / 방향키'],
-        ['가속 · 정지', 'Shift / Space'],
+        ['도보·자전거 가속 / 정지', 'Shift / Space'],
         ['카메라 회전 · 줌', '드래그 / 휠'],
         ['시점 · 지도', 'C / M'],
         ['일시정지 · 취소', 'P / Esc'],
@@ -633,12 +713,13 @@ function panel(t) {
       '<p>모바일은 왼쪽 조이스틱으로 이동하고 두 손가락으로 확대합니다. 지면을 한 번 눌러 바로 자동 이동할 수도 있습니다.</p>' +
       btn('restore', '기본 시점 복원', 'focus') +
       btn('lab', '주행 테스트 열기', 'lab') +
-      '<hr><small>ROAM v0.4 · Rapier 3D · 60 Hz<br>서울 OSM 지도와 Copernicus GLO-30 지표면을 사용합니다. 약 25 × 31 m 간격의 자료에서 지면을 추정합니다. 도로와 보도 정보가 연결되는 구간에 가상 경계석과 횡단부를 추가했습니다. 실측 경사로나 교량 높이는 포함되지 않습니다. 보도 폭과 일부 횡단 방향은 추정치입니다. 건물 높이는 태그, 층수 또는 추정값이며 건물 외관과 가로 시설, 인물, 차량은 가상입니다. 실제 안전성 검증용으로 사용할 수 없습니다.</small><p><small>' +
+      '<hr><small>ROAM v0.5 · Rapier 3D · 60 Hz<br>서울 OSM 지도와 Copernicus GLO-30 지표면을 사용합니다. 약 25 × 31 m 간격의 자료에서 지면을 추정합니다. 도로와 보도 정보가 연결되는 구간에 가상 경계석과 횡단부를 추가했습니다. 실측 경사로나 교량 높이는 포함되지 않습니다. 보도 폭과 일부 횡단 방향은 추정치입니다. 건물 높이는 태그, 층수 또는 추정값이며 건물 외관과 가로 시설, 인물, 차량은 가상입니다. 실제 안전성 검증용으로 사용할 수 없습니다.</small><p><small>' +
       demNotice +
       '</small><p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a></p>' +
       btn('osm', '가공 지도 JSON 저장', 'download') +
       btn('notices', '오픈소스 라이선스', 'file');
   pnl.innerHTML = s;
+  $('fleet').setAttribute('aria-expanded', String(t === 'fleet'));
   if (t === 'data' && view) updateFeed();
   if ($('comparisonName'))
     $('comparisonName').textContent =
@@ -703,7 +784,9 @@ function updateFeed(obs) {
     channel === 'semantic'
       ? [...new Set(a.semantic)]
           .sort((a, b) => a - b)
-          .map((i) => '<span><i style="background:' + classes[i].color + '"></i>' + classes[i].name + '</span>')
+          .map(
+            (i) => '<span><i style="background:' + classes[i].color + '"></i>' + classes[i].name + '</span>',
+          )
           .join('')
       : channel === 'depth'
         ? '<span>밝은색이 가까움 · 검은색은 범위 밖</span>'
@@ -734,8 +817,11 @@ function dataSave(zip, single = false) {
     format: 'roam-log-v1',
     frame: 'east x, up y, south z; radians from north, positive CCW',
     origin: rows[0].scene === 'seoul' ? [37.57245, 126.97688] : null,
-    lidar: '120 rays CCW, index 0 forward, 30 m max, height 0.42 m',
-    rgb: '320x180 JPEG, vertical FOV 70 deg, pitch down 0.09 rad relative to grade. Rover forward 0.62m, height 0.76m; other forward 0.31m, height 1.57m',
+    lidar: '120 rays CCW, index 0 forward, 30 m max, height in laserHeightM for each frame',
+    rgb: '320x180 JPEG, vertical FOV 70 deg, pitch down 0.09 rad relative to grade. Virtual robot cameraMountM [forward, up]. See cameraToWorld for pose.',
+    profiles: Object.fromEntries(
+      [...new Set(rows.map((o) => o.type))].filter((k) => fleet[k]).map((k) => [k, fleet[k]]),
+    ),
     camera: calibration,
     groundLidar:
       '120 slant ranges, downward tilt 6 degrees, same order as lidar, max 12 m. Ground, curb and object returns.',
@@ -760,6 +846,7 @@ function choose(s) {
   setAim(s);
 }
 function action(k) {
+  if (k.startsWith('robot-') && Object.hasOwn(fleet, k.slice(6))) return mode(k.slice(6));
   if (k.startsWith('climate') && view && !sim.factory) {
     const index = Number(k.slice(7));
     view.setLight(index);
@@ -782,9 +869,36 @@ function action(k) {
       policy = sim.policy || base,
       type = sim.type;
     panel('compare');
-    setTimeout(() => {
+    scores = null;
+    setTimeout(async () => {
       try {
-        scores = [runCase(index, null, 890, type), runCase(index, policy, 890, type)];
+        const results = [];
+        for (const controller of [null, policy]) {
+          const steps = caseSteps(index, controller, 890, type);
+          try {
+            while (tab === 'compare') {
+              const step = steps.next();
+              if (step.done) {
+                results.push(step.value);
+                break;
+              }
+              if ($('benchTime'))
+                $('benchTime').textContent =
+                  results.length +
+                  1 +
+                  '/2 · ' +
+                  (controller ? '학습 정책' : '경로 추종') +
+                  ' · ' +
+                  step.value.toFixed(1) +
+                  '초';
+              await new Promise((r) => setTimeout(r, 0));
+            }
+            if (tab !== 'compare') return;
+          } finally {
+            steps.return();
+          }
+        }
+        scores = results;
       } catch (e) {
         msg('비교 실패 · ' + e.message);
       } finally {
@@ -795,6 +909,7 @@ function action(k) {
     }, 85);
     return;
   }
+  if (/^look[0-4]$/.test(k) && view) return setup(0, null, false, lookouts[Number(k.at(-1))]);
   if (k.startsWith('spawn')) return setup(+k.slice(5));
   if (k.startsWith('obj-')) {
     selection = k.slice(4);
@@ -968,7 +1083,7 @@ function refresh() {
   if (!sim) return;
   const o = sim.pos,
     job = sim.job;
-  $('speed').textContent = sim.speed.toFixed(1);
+  $('speed').textContent = sim.speed.toFixed(sim.profile ? 2 : 1);
   $('hits').textContent = sim.hits;
   const slope = 100 * sim.scene.grade(o.x, o.z, o.yaw);
   $('profile').hidden = sim.factory;
@@ -1051,7 +1166,8 @@ function refresh() {
 }
 function renderMaps() {
   if (!sim) return;
-  if (big) mapDraw(plan, atlas, sim, focus, wide, tab === 'crop' || aim === 'crop' ? crop : null, true, laser);
+  if (big)
+    mapDraw(plan, atlas, sim, focus, wide, tab === 'crop' || aim === 'crop' ? crop : null, true, laser);
   else mapDraw(mini, atlas, sim, sim.pos, mapRange, tab === 'crop' ? crop : null, false);
 }
 function marker() {
@@ -1066,7 +1182,11 @@ function marker() {
     pin.style.left = pos.x + 'px';
     pin.style.top = pos.y + 'px';
     pin.innerHTML =
-      icon('pin') + (sim.job.delivery && !sim.job.stage ? '픽업' : '목적지') + ' <b>' + d.toFixed(1) + ' m</b>';
+      icon('pin') +
+      (sim.job.delivery && !sim.job.stage ? '픽업' : '목적지') +
+      ' <b>' +
+      d.toFixed(1) +
+      ' m</b>';
   }
 }
 function clearKeys() {
@@ -1104,7 +1224,13 @@ function cycle() {
 $('pause').onclick = () => togglePause();
 $('brake').onclick = stop;
 $('camera').onclick = cycle;
-for (let id of ['places', 'help']) $(id).onclick = () => panel(tab === id ? '' : id);
+$('rate').onclick = () => {
+  if (!sim.profile) return;
+  timeScale = timeScale === 1 ? 4 : timeScale === 4 ? 8 : 1;
+  $('rate').textContent = timeScale + '×';
+  msg('시뮬레이션 시간 ' + timeScale + '배');
+};
+for (let id of ['places', 'help', 'fleet']) $(id).onclick = () => panel(tab === id ? '' : id);
 $$('[data-tab]').forEach(
   (b) =>
     (b.onclick = () => {
@@ -1297,7 +1423,8 @@ for (const cv of [field, plan, mini]) {
       return;
     }
     if (aim === 'place') {
-      if (!sim.place(selection, p.x, p.z)) msg('빈 공간에 놓아 주세요. 물체 96개, 보행자 45명까지 가능합니다.');
+      if (!sim.place(selection, p.x, p.z))
+        msg('빈 공간에 놓아 주세요. 물체 96개, 보행자 45명까지 가능합니다.');
       else msg(goods[selection] + ' 배치 완료');
       return;
     }
@@ -1352,9 +1479,15 @@ function schedule() {
   } else requestAnimationFrame(tick);
 }
 function tick(time) {
-  acc += Math.max(0, Math.min(0.28, (time - (last || time)) / 1000));
+  acc += Math.max(0, Math.min(0.28, (time - (last || time)) / 1000)) * timeScale;
   last = time;
-  if (swapping || tab === 'places' || document.getElementById('city-map')?.open) {
+  if (
+    swapping ||
+    (testing && tab === 'compare') ||
+    tab === 'fleet' ||
+    tab === 'places' ||
+    document.getElementById('city-map')?.open
+  ) {
     acc = 0;
     schedule();
     return;

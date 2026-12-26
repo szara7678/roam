@@ -57,8 +57,10 @@ ros2 bag play run_bag --clock
 | --- | --- | --- |
 | `/tf` | `tf2_msgs/msg/TFMessage` | 매 프레임마다 odom → base_link와 base_link → laser 변환을 한 번에 기록 |
 | `/odom` | `nav_msgs/msg/Odometry` | 시뮬레이션 위치·자세와 전진 속도·회전 각속도 |
-| `/scan` | `sensor_msgs/msg/LaserScan` | 바닥 기준 로봇 원점에서 0.42 m 위, 전방 0°부터 반시계 방향으로 3° 간격, 마지막 357°까지 120개 거리 |
+| `/scan` | `sensor_msgs/msg/LaserScan` | 기체별 높이에서 전방 0°부터 반시계 방향으로 3° 간격, 마지막 357°까지 120개 거리 |
 | `/action` | `geometry_msgs/msg/Twist` | 명령 속도 `linear.x`와 각속도 `angular.z`를 저장합니다. 실기 제어용 `/cmd_vel`과 분리했습니다. |
+
+수평 라이다의 위치는 매 프레임 `laserHeightM`에서 읽어 `base_link → laser`의 z 변위로 기록합니다. 이 값은 로봇 기준 높이로, 지도 고도는 더하지 않습니다. 필드가 없는 이전 기록에는 0.42 m를 사용합니다. 합성 센서 높이는 Leo Rover 1.7이 0.268 m, TurtleBot3 Burger가 0.170 m, Waffle Pi가 0.122 m, ToddlerBot 2.0이 0.360 m입니다. [ZIP 변환기](CAMERA.md)는 하향 센서의 위치도 별도로 기록합니다.
 
 30 m는 반사점 없음으로 처리해 `+inf`로 기록합니다. 모든 광선을 동시에 계산하므로 광선 간 시간 간격은 0입니다. 스캔 주기는 연속 프레임의 실제 기록 시각 차이로 계산합니다. 단일 프레임인 경우 0, 마지막 프레임은 직전 주기를 적용합니다. `t`는 초 단위의 시뮬레이션 시간입니다. 수집된 GPS, 충돌 횟수, 정책 입력 등 보조 정보는 원본 JSONL에 남습니다.
 
@@ -66,7 +68,7 @@ ros2 bag play run_bag --clock
 
 ## 검증 범위와 참고 자료
 
-동봉한 `test_convert.py`가 시각, 좌표, 방향, 레이저, 명령, 잘못된 입력과 파일 보호를 검사합니다. 개발 환경에서 `rosbags` 변환기로 서울과 실습장 시뮬레이션 각각 20프레임을 변환한 후 160개 메시지를 역직렬화하여 기록과 대조했습니다. 이 환경에는 ROS 2가 없어 네이티브 작성기, 실제 ROS 2 플레이어와 RViz의 동작은 확인하지 못했습니다.
+동봉한 `test_convert.py`가 시각, 좌표, 방향, 레이저, 명령, 잘못된 입력과 파일 보호를 검사합니다. 네 기체의 합성 프레임과 두 센서의 높이가 서로 다른 시험 프레임을 JSONL 및 ZIP으로 변환한 뒤 저장된 센서 좌표를 대조합니다. 개발 환경에서 `rosbags` 변환기로 서울과 실습장 시뮬레이션 각각 20프레임을 변환한 후 160개 메시지를 역직렬화하여 기록과 대조했습니다. 이 환경에는 ROS 2가 없어 네이티브 작성기, 실제 ROS 2 플레이어와 RViz의 동작은 확인하지 못했습니다.
 
 - [ROS 2 LaserScan 메시지 정의](https://github.com/ros2/common_interfaces/blob/jazzy/sensor_msgs/msg/LaserScan.msg)
 - [ROS 2 Odometry 메시지 정의](https://github.com/ros2/common_interfaces/blob/jazzy/nav_msgs/msg/Odometry.msg)

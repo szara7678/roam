@@ -6,29 +6,29 @@ export const climates = [
     id: 'day',
     label: '맑은 낮',
     texture: 'sky',
-    haze: 0xcbdfea,
+    haze: 0xc2d8eb,
     fog: 0.0028,
-    sun: 0xffefd4,
-    sky: 0xddecff,
-    bounce: 0xf6d7b8,
-    hemi: 1.45,
-    key: 2.78,
-    env: 0.27,
-    dir: [53, 65, 36],
+    sun: 0xffebd8,
+    sky: 0xbaceff,
+    bounce: 0xe0c7ae,
+    hemi: 1.42,
+    key: 4.2,
+    env: 0.21,
+    dir: [35, 76, 53],
   },
   {
     id: 'sunset',
     label: '해질녘',
     texture: 'sunset',
-    haze: 0xf5d3ba,
+    haze: 0xedad9a,
     fog: 0.0025,
-    sun: 0xffbd80,
-    sky: 0xcacdec,
-    bounce: 0xffbba0,
-    hemi: 1.23,
-    key: 4.1,
-    env: 0.34,
-    dir: [80, 36, -106],
+    sun: 0xffbb7d,
+    sky: 0xc1c2f1,
+    bounce: 0xd6a593,
+    hemi: 1.15,
+    key: 5.84,
+    env: 0.28,
+    dir: [-80, 36, -106],
   },
   {
     id: 'wet',
@@ -37,12 +37,12 @@ export const climates = [
     haze: 0xc3d1df,
     fog: 0.00355,
     sun: 0xe4f3ff,
-    sky: 0xe1f0ff,
+    sky: 0xe3f1ff,
     bounce: 0xbcc9da,
-    hemi: 2.03,
-    key: 0.76,
+    hemi: 2.48,
+    key: 0.52,
     env: 0.49,
-    dir: [53, 65, 36],
+    dir: [35, 76, 53],
   },
 ];
 export function setLighting(view, index) {
@@ -107,6 +107,7 @@ export class GradePass {
       frustum: { value: new T.Vector2() },
       logFar: { value: 0 },
       mode: { value: 0 },
+      plinth: { value: -10000 },
     };
     const shader = new T.ShaderMaterial({
       uniforms: this.uniforms,
@@ -119,7 +120,7 @@ export class GradePass {
       uniform vec2 pixel, frustum;
       uniform mat3 eyeToWorld;
       uniform vec3 eyePosition,sunVector;
-      uniform float logFar,mode;
+      uniform float logFar,mode,plinth;
       varying vec2 vP;
       float invZ(vec2 p){return 1./max(.06,exp2(logFar*texture2D(zBuffer,p).r)-1.);}
       float crevice(float z,float size,vec2 delta){
@@ -148,8 +149,8 @@ export class GradePass {
         float water=.63*patches(surface.xz*vec2(.69,.8))+.24*patches(surface.xz*2.6)
                      +.13*patches(surface.xz*7.7);
         float f=clamp(1.-dot(normal,-normalize(ray)),0.,1.);
-        float wet=smoothstep(.414,.62,water+.048*fine);
-        float amount=.065+.25*f*f*f+wet*.29*f;
+        float wet=smoothstep(.416,.574,water+.048*fine);
+        float amount=.057+.38*f*f*f+wet*.415*f;
         float prev=.012, t=prev;
         for(int k=0;k<16;k++){
           t+=.030+.004*float(k);
@@ -198,15 +199,37 @@ export class GradePass {
         }
         c+=.033*bloom;
         float sun=max(0.,dot(sunVector,normalize(ray)));
-        if(mode!=2.){
-          float scatter=pow(sun,10.)*.105+pow(sun,96.)*.33+pow(sun,500.)*.94;
-          c+=vec3(1.,.79,.55)*scatter*(1.-exp(-d*.029));
+        // The far DEM geometry has its own atmospheric length scale.
+        // Sky has an untouched depth value at the camera far plane.
+        if(d>550.&&d<11490.){
+          float density=mode==2.?.00043:.00014;
+          vec3 haze=mode==1.?vec3(.88,.41,.303):vec3(.54,.69,.832);
+          c=mix(c,haze,smoothstep(550.,690.,d)*d*density/(1.+d*density));
         }
-        if(mode==1.)c*=vec3(1.112,.968,.841);
-        else if(mode==2.)c*=vec3(.906,.976,1.059);
+        if(mode!=2.){
+          float scatter=pow(sun,10.)*.063+pow(sun,96.)*.255+pow(sun,500.)*.93;
+          c+=vec3(1.,.72,.44)*scatter*(1.-exp(-d*.008));
+          if(d>11490.)c+=vec3(1.,.89,.61)*smoothstep(.999915,.99998,sun)*3.3;
+        }
+        if(mode==1.){
+          vec3 rel=surface+eyePosition-vec3(3.,plinth,-48.);
+          if(abs(rel.x)<6.&&abs(rel.z)<5.1&&rel.y>0.&&rel.y<12.){
+            float h=max(0.,rel.y-.73);
+            float t=mod(rel.x+.675,1.35)-.675;
+            float spot=1./(1.+14.*t*t/(.29+h)+1.85*h*h);
+            float wash=smoothstep(3.84,4.09,rel.z)*(1.-smoothstep(4.715,5.1,rel.z))
+                      *smoothstep(.4,.65,rel.y);
+            float power=wash*(3.85*spot+.38*(1.-smoothstep(.78,4.,rel.y)))
+              +2.13*smoothstep(3.6,4.32,rel.y)*smoothstep(-2.6,.68,rel.z);
+            c*=1.+vec3(2.2,1.43,.63)*power;
+          }
+          c*=vec3(1.038,.961,.917);
+        }else if(mode==2.)c*=vec3(.94,.98,1.031);
+        float luminance=dot(c,vec3(.2126,.7152,.0722));
+        c=mix(c,vec3(luminance),.073+.103*smoothstep(.62,1.4,luminance));
         vec2 square=vP-.5;
-        c*=1.066-.40*dot(square,square);
-        c=max(vec3(0.),c-.007);
+        c*=1.077-.375*dot(square,square);
+        c=max(vec3(0.),c-.004);
         c=pow(c,vec3(1.043,1.026,1.008))+vec3(.002,.004,.006);
         c=mix(c,vec3(1.)-.29*exp((.71-c)/.29),step(.71,c));
         gl_FragColor=vec4(c,1.);
@@ -226,10 +249,14 @@ export class GradePass {
     this.uniforms.eyeToWorld.value.setFromMatrix4(cam.matrixWorld);
     this.uniforms.eyePosition.value.copy(cam.position);
     this.uniforms.sunVector.value.fromArray(climates[scene.weather || 0].dir).normalize();
-    this.uniforms.frustum.value.set(1 / cam.projectionMatrix.elements[0], 1 / cam.projectionMatrix.elements[5]);
+    this.uniforms.frustum.value.set(
+      1 / cam.projectionMatrix.elements[0],
+      1 / cam.projectionMatrix.elements[5],
+    );
     this.uniforms.pixel.value.set(1 / w, 1 / h);
     this.uniforms.logFar.value = Math.log2(cam.far + 1);
     this.uniforms.mode.value = scene.weather || 0;
+    this.uniforms.plinth.value = scene.plinthY ?? -10000;
     gl.setRenderTarget(t);
     try {
       gl.render(scene, cam);

@@ -1,11 +1,11 @@
 <!doctype html><html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#101f2b">
-<title>ROAM 서울 v0.4 · 로봇 시뮬레이터</title>
+<title>ROAM v0.5 · 로봇 시뮬레이터</title>
 <style>/*STYLE*/</style></head><body>
 <canvas id="field"></canvas><canvas id="plan" hidden></canvas>
 <header>
  <div class="glass brand"><span class="word"><svg viewBox="0 0 38 32" fill="none"><path d="M2 27 14 5H33L28 14H19L12 27Z" fill="currentColor"/><path d="M18 25 22 18H29L35 27H20Z" fill="currentColor"/></svg>ROAM</span><button id="places" title="서울 전역 · 장소 이동"><i data-i="pin"></i><span id="place">광화문광장</span><i data-i="chevron"></i></button></div>
- <nav class="glass" id="modes"><button data-type="walk"><i data-i="walk"></i>도보</button><button data-type="bike"><i data-i="bike"></i>자전거</button><button data-type="rover" class="on"><i data-i="rover"></i>로버</button><button data-type="humanoid"><i data-i="bot"></i>휴머노이드</button></nav>
+ <nav class="glass" id="modes"><button class="on" data-type="walk" aria-label="도보"><i data-i="walk"></i>도보</button><button data-type="bike" aria-label="자전거"><i data-i="bike"></i>자전거</button><button id="fleet" title="로봇 선택" aria-label="로봇 선택"><i data-i="rover"></i><span id="robotName">로봇 선택</span><i data-i="chevron"></i></button><button id="rate" hidden title="시뮬레이션 배속">1×</button></nav>
  <div class="glass tools"><button id="camera" title="카메라 전환 (C)" aria-label="시점 전환"><i data-i="camera"></i><span>3인칭</span></button><button id="light" data-tab="light" title="빛과 날씨" aria-label="빛과 날씨"><i data-i="day"></i></button><button id="pause" title="일시정지 (P)" aria-label="일시정지"><i data-i="pause"></i></button><button id="help" title="사용 방법" aria-label="사용 방법"><i data-i="help"></i></button></div>
 </header>
 <div id="banner"></div><button id="pin" hidden></button>

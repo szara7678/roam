@@ -265,16 +265,16 @@ function sejong(root) {
   B(0xbdb7a9, 0, 3.916, 0, 6.92, 0.49, 5.15);
   B(0x817667, 0, 4.158, 0, 5.54, 0.099, 4.44);
   for (let i = -2; i <= 2; i++) B(0x9e988a, i * 1.3, 3.91, 2.578, 0.013, 0.48, 0.009);
-  inscription(stone, '세종대왕', [0, 2.28, 4.058], 1.137, 0x2c2d2e);
+  inscription(stone, '세종대왕', [0, 2.28, 4.058], 1.137, 0x292524);
   stone.seal();
 
   const bronze = batch(root, '세종대왕 · 금동 조형물', 3, 4.2, -48, 0.265);
   const { block, rod, oval, lathe } = bronze;
-  const gold = 0xe6a44f,
-    shade = 0xb87735,
-    bright = 0xf9c774,
-    dark = 0x8f542d,
-    light = 0xefb86c;
+  const gold = 0xd9a877,
+    shade = 0x996644,
+    bright = 0xf7cf99,
+    dark = 0x633f2c,
+    light = 0xeabf8e;
   // Throne, carved panels and footrest.
   block(shade, 0, 1.09, -0.72, 4.22, 2.18, 2.06);
   block(dark, 0, 1.054, -0.73, 4.34, 1.72, 2.12);
@@ -302,38 +302,59 @@ function sejong(root) {
     }
     oval(shade, s * 0.91, 0.722, 1.33, 0.731, 0.446, 1.049, -0.09);
   }
-  // Folded robe. The front sags between the raised knees.
+  // The robe is tensioned over two knees. The central drape falls into a
+  // shallow catenary with nested folds, then changes into pleats near the hem.
+  const courses = 27;
+  const skirt = Array.from({ length: courses }, (_, j) => {
+    const q = j / (courses - 1);
+    return [0.703 + q * 1.952, 1.648 - 0.226 * q, 1.157 + 0.052 * q, 0, 0.561 - q * 0.364];
+  });
+  skirt.push(
+    [2.802, 1.226, 1.077, 0, 0.004],
+    [2.821, 1.002, 0.814, 0, -0.211],
+    [2.902, 0.855, 0.63, 0, -0.347],
+  );
+  lathe(
+    gold,
+    skirt,
+    (a, j) => {
+      const q = Math.min(1, j / (courses - 1)),
+        t = sin(a),
+        f = Math.max(0, cos(a)),
+        knee = Math.exp(-((Math.abs(t) - 0.694) ** 2) * 26) * f,
+        sag = Math.exp(-3.86 * t * t) * f,
+        rib = cos(7.4 * a - 0.56 * q) * 0.075 + sin(18 * a + 1.6 * q) * 0.018,
+        scarf = 0.064 * sin(13 * q - 10 * t * t + 0.5 * sin(4 * a)) * sag,
+        hem = (0.081 * sin(14 * a + 0.4) + 0.047 * sin(8 * a + 1.61)) * (1 - q) ** 4;
+      const taper = j >= courses ? [0.71, 0.46, 0.12][j - courses] : 1;
+      return [
+        (rib * (1 - 0.64 * q) + hem) * t,
+        (hem - 0.452 * sag * q ** 1.41 + 0.217 * knee * q ** 2 - 0.036 * cos(5 * a + q * 2.8)) * taper,
+        (0.42 * knee + scarf + 0.51 * rib - 0.256 * sag + 0.035 * cos(19 * a + q) * f) * taper,
+      ];
+    },
+    84,
+  );
   lathe(
     gold,
     [
-      [0.616, 1.591, 1.142, 0, 0.56],
-      [0.776, 1.579, 1.162, 0, 0.535],
-      [1.66, 1.455, 1.159, 0, 0.381],
-      [2.428, 1.393, 1.225, 0, 0.231],
-      [2.638, 1.348, 1.161, 0, 0.072],
-      [2.681, 1.053, 0.971, 0, -0.233],
-      [2.803, 0.889, 0.716, 0, -0.418],
+      [2.501, 0.912, 0.679, 0, -0.37],
+      [2.878, 0.95, 0.679, 0, -0.397],
+      [3.041, 0.984, 0.708, 0, -0.401],
+      [3.314, 1.018, 0.721, 0, -0.409],
+      [3.621, 1.042, 0.73, 0, -0.416],
+      [4.059, 1.037, 0.655, 0, -0.444],
+      [4.284, 0.985, 0.621, 0, -0.433],
+      [4.384, 0.852, 0.565, 0, -0.424],
+      [4.521, 0.39, 0.442, 0, -0.39],
     ],
-    (a, j) => {
-      const front = Math.max(0, cos(a)),
-        wave = 0.09 * cos(9 * a + 0.181 * j) + 0.042 * cos(16 * a + 0.28 * j);
-      const sag = Math.exp(-10 * sin(a) ** 2) * front;
-      return [
-        wave * sin(a),
-        j === 0 ? 0.078 * cos(8 * a) : -sag * [0, 0.073, 0.223, 0.432, 0.314, 0.13, 0][j],
-        wave * cos(a) - sag * 0.17,
-      ];
-    },
-    68,
+    (a, j) => [
+      0,
+      0.031 * cos(9 * a + j * 0.7),
+      (0.034 * sin(8 * a + j) + 0.024 * cos(15 * a + j * 0.6)) * cos(a),
+    ],
+    42,
   );
-  lathe(gold, [
-    [2.501, 0.912, 0.679, 0, -0.37],
-    [2.878, 0.95, 0.679, 0, -0.397],
-    [3.621, 1.042, 0.73, 0, -0.416],
-    [4.059, 1.037, 0.655, 0, -0.444],
-    [4.384, 0.852, 0.565, 0, -0.424],
-    [4.521, 0.39, 0.442, 0, -0.39],
-  ]);
   lathe(shade, [
     [2.735, 0.948, 0.727, 0, -0.388],
     [2.948, 0.945, 0.719, 0, -0.384],
@@ -357,7 +378,37 @@ function sejong(root) {
     oval(gold, s * 0.963, 3.814, -0.373, 0.895, 1.138, 0.954, 0, 0, s * 0.34);
     rod(gold, [s * 0.994, 4, -0.353], elbow, 0.453, 0.568, 16);
     oval(gold, ...elbow, 1.134, 1.094, 1.064);
-    rod(gold, elbow, wrist, 0.575, 0.429, 18);
+    // Elliptical sleeves sag below the forearm. Surface ripples bridge
+    // the lower cuff and the robe instead of terminating in a flat tube.
+    const path = [],
+      faces = [],
+      steps = 16,
+      slices = 23;
+    const dir = new T.Vector3(...wrist).sub(new T.Vector3(...elbow)).normalize();
+    const across = new T.Vector3(1, 0, 0).cross(dir).normalize();
+    const right = new T.Vector3().crossVectors(dir, across);
+    for (let j = 0; j <= steps; j++) {
+      const t = j / steps;
+      const center = new T.Vector3(...elbow).lerp(new T.Vector3(...wrist), t);
+      center.y -= 0.139 * sin(pi * t);
+      for (let k = 0; k < slices; k++) {
+        const a = (k / slices) * 2 * pi;
+        const r =
+          0.547 -
+          0.111 * t +
+          0.119 * sin(pi * t) +
+          sin(pi * t) * (0.074 * cos(3 * a + t * 4) + 0.035 * sin(10 * a + 2 * t));
+        const p = center
+          .clone()
+          .addScaledVector(across, r * cos(a))
+          .addScaledVector(right, r * sin(a));
+        path.push(p.toArray());
+        const A = j * slices + k,
+          B = j * slices + ((k + 1) % slices);
+        if (j > 0) faces.push(A - slices, B - slices, A, A, B - slices, B);
+      }
+    }
+    bronze.patch(gold, path, faces);
     const cuff = [wrist[0], wrist[1] + (s < 0 ? 0.071 : 0), wrist[2] + 0.069];
     rod(light, wrist, cuff, 0.474, 0.457, 18);
     rod(dark, cuff, [cuff[0], cuff[1] + 0.018, cuff[2] + 0.028], 0.374, 0.368, 18);

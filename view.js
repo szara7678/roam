@@ -3,6 +3,7 @@ import { SoftwareRenderer } from './cpu.js';
 import * as T from 'three';
 import { terrain, texture } from './cityart.js';
 import { ground, photos } from './ground.js';
+import { robotModel } from './robot-models.js';
 import { actor } from './models.js';
 import { clamp, len } from './layout.js';
 import { angle } from './nav.js';
@@ -12,7 +13,10 @@ const PI = Math.PI,
 const point = (x, y, z) => new T.Vector3(x, y, z);
 const solid = (c) => new T.MeshBasicMaterial({ color: c, side: T.DoubleSide });
 function part(g, geometry, c, x = 0, y = 0, z = 0, plain = false) {
-  const m = new T.Mesh(geometry, plain ? solid(c) : new T.MeshStandardMaterial({ color: c, roughness: 0.72 }));
+  const m = new T.Mesh(
+    geometry,
+    plain ? solid(c) : new T.MeshStandardMaterial({ color: c, roughness: 0.72 }),
+  );
   m.position.set(x, y, z);
   m.castShadow = m.receiveShadow = !plain;
   g.add(m);
@@ -162,7 +166,8 @@ export class View {
     this.beacon = new T.Group();
     scene.add(this.beacon);
     for (let i of [1, 0.75])
-      part(this.beacon, new T.RingGeometry(i - 0.09, i, 48), '#00d9b5', 0, 0.069, 0, true).rotation.x = -PI / 2;
+      part(this.beacon, new T.RingGeometry(i - 0.09, i, 48), '#00d9b5', 0, 0.069, 0, true).rotation.x =
+        -PI / 2;
     this.pointer = part(this.beacon, new T.ConeGeometry(0.35, 0.64, 6), '#00ebd1', 0, 1.17, 0, true);
     this.pointer.rotation.z = PI;
     this.track = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), solid('#08dbbe'), 1200);
@@ -180,14 +185,18 @@ export class View {
       this.scene.remove(this.avatar);
       this.avatar.userData.dispose?.();
     }
-    const g = (this.avatar = actor(sim.type, 0));
+    const g = (this.avatar = sim.profile ? robotModel(sim.type) : actor(sim.type, 0));
     this.scene.add(g);
-    this.contact(g, sim.type);
+    this.contact(g, sim.type, sim.profile);
     this.parcel = object({ kind: 'crate', w: 0.39, h: 0.33, d: 0.4, color: '#eaa24c' });
     this.parcel.position.set(0, sim.type === 'rover' ? 0.79 : 1.06, sim.type === 'rover' ? 0.31 : 0.41);
+    if (sim.profile) {
+      this.parcel.scale.setScalar(sim.radius * 0.85);
+      this.parcel.position.set(0, sim.height * 0.68, sim.radius * 0.57);
+    }
     g.add(this.parcel);
   }
-  contact(g, type) {
+  contact(g, type, profile) {
     const b = new T.Mesh(new T.PlaneGeometry(1, 1), this.blob);
     b.rotation.x = -PI / 2;
     b.scale.set(
@@ -195,7 +204,8 @@ export class View {
       type === 'bus' ? 13 : type === 'taxi' ? 6 : type === 'rover' ? 2.22 : 1.58,
       1,
     );
-    b.position.y = 0.052;
+    if (profile) b.scale.set(profile.radius * 3, profile.radius * 3.2, 1);
+    b.position.y = profile ? 0.036 : 0.052;
     g.userData.contactSize = [b.scale.x, b.scale.y];
     g.add(b);
   }
@@ -230,7 +240,8 @@ export class View {
   aim(sim) {
     const { x, y, z, yaw } = sim.pos,
       cam = this.cam,
-      low = sim.type === 'rover',
+      profile = sim.profile,
+      low = sim.type === 'rover' || (profile && sim.type !== 'toddler'),
       a = yaw + this.orbit,
       dx = sin(a),
       dz = cos(a);
@@ -238,7 +249,8 @@ export class View {
       c.position.set(x - sin(ang) * b, y + h, z - cos(ang) * b);
       c.rotation.set(-tilt, ang, 0, 'YXZ');
     };
-    place(this.fp, low ? 0.62 : 0.31, low ? 0.76 : 1.57, yaw, 0.09 - Math.atan(sim.scene.grade(x, z, yaw)));
+    const [offset, eye] = profile?.cam ?? (low ? [0.62, 0.76] : [0.31, 1.57]);
+    place(this.fp, offset, eye, yaw, 0.09 - Math.atan(sim.scene.grade(x, z, yaw)));
     if (this.mode === 2) {
       cam.position.set(x, y + this.mapHeight, z + 0.001);
       cam.rotation.set(-PI / 2, 0, 0, 'YXZ');
@@ -247,15 +259,17 @@ export class View {
     if (this.mode === 1) {
       place(
         cam,
-        low ? 0.62 : 0.34,
-        low ? 0.78 : 1.59,
+        profile ? offset : low ? 0.62 : 0.34,
+        profile ? eye : low ? 0.78 : 1.59,
         a,
         0.045 + this.elev - Math.atan(sim.scene.grade(x, z, a)),
       );
       return;
     }
-    const base = low ? 0.54 : 0.96,
-      dist = (low ? 4.95 : 5.5) * this.zoom;
+    const base = profile ? profile.height * 0.54 + 0.025 : low ? 0.54 : 0.96,
+      dist =
+        (profile ? Math.max(1.12, profile.height * 3.52, profile.radius * 5.95) : low ? 4.95 : 5.5) *
+        this.zoom;
     const inclination = clamp((low ? 0.355 : 0.31) + this.elev, 0.09, 1.32);
     const v = point(dx * cos(inclination), sin(inclination), dz * cos(inclination));
     const from = point(x, y + base, z);
@@ -267,7 +281,9 @@ export class View {
     const { pos: p, t } = sim;
     this.avatar.position.set(p.x, p.y + (sim.factory ? 0 : 0.024), p.z);
     this.avatar.rotation.set(
-      ['bike', 'rover'].includes(sim.type) ? Math.atan(sim.scene.grade(p.x, p.z, p.yaw)) : 0,
+      (sim.profile && sim.type !== 'toddler') || ['bike', 'rover'].includes(sim.type)
+        ? Math.atan(sim.scene.grade(p.x, p.z, p.yaw))
+        : 0,
       p.yaw,
       0,
       'YXZ',
@@ -313,8 +329,8 @@ export class View {
       const a = this.lidar.geometry.attributes.position;
       sim.scan.forEach((d, i) => {
         const w = p.yaw + (i * PI) / 60;
-        a.setXYZ(i * 2, p.x, p.y + 0.42, p.z);
-        a.setXYZ(i * 2 + 1, p.x - sin(w) * d, p.y + 0.42, p.z - cos(w) * d);
+        a.setXYZ(i * 2, p.x, p.y + sim.laserHeight, p.z);
+        a.setXYZ(i * 2 + 1, p.x - sin(w) * d, p.y + sim.laserHeight, p.z - cos(w) * d);
       });
       a.needsUpdate = true;
     }

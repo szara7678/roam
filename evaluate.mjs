@@ -1,10 +1,12 @@
-import { init } from './sim.js';
+import { init, robots } from './sim.js';
 import { runCase, courses } from './suite.js';
 import { base, checkPolicy } from './nav.js';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 const [output = 'evaluation', policy, mode = 'rover', rounds = '3'] = process.argv.slice(2);
-if (!['rover', 'walk', 'bike', 'humanoid'].includes(mode) || !Number.isInteger(+rounds) || +rounds < 1)
-  throw Error('Usage: node evaluate.mjs NEW_DIRECTORY [actor.json|-] [rover|walk|bike|humanoid] [rounds]');
+if (!Object.hasOwn(robots, mode) || !Number.isInteger(+rounds) || +rounds < 1)
+  throw Error(
+    'Usage: node evaluate.mjs NEW_DIRECTORY [actor.json|-] [leo|burger|waffle|toddler|walk|bike|rover|humanoid] [rounds]',
+  );
 const candidate = policy && policy !== '-' ? checkPolicy(JSON.parse(readFileSync(policy, 'utf8'))) : base;
 mkdirSync(output);
 await init();

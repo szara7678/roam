@@ -12,6 +12,12 @@ from gymnasium import spaces
 import numpy as np
 
 
+# At 0.22 m/s the 40 m course takes the Burger about three simulated minutes.
+# Preserve the original timeout for legacy modes and explicit caller limits.
+PROFILE_MODES = ('leo', 'burger', 'waffle', 'toddler')
+MODES = PROFILE_MODES + ('rover', 'humanoid', 'walk', 'bike')
+
+
 def _shutdown(proc):
     """An EOF tells the worker to free its world and exit cleanly."""
     try:
@@ -31,12 +37,14 @@ class RoamEnv(gym.Env):
 
     metadata = {'render_modes': []}
 
-    def __init__(self, scenario='seoul', mode='rover', crowd=0, max_steps=400):
+    def __init__(self, scenario='seoul', mode='rover', crowd=0, max_steps=None):
         super().__init__()
         if scenario not in ('seoul', 'factory'):
             raise ValueError('scenario must be seoul or factory')
-        if mode not in ('rover', 'humanoid', 'walk', 'bike'):
+        if mode not in MODES:
             raise ValueError('invalid mode')
+        if max_steps is None:
+            max_steps = 2400 if mode in PROFILE_MODES else 400
         if type(max_steps) is not int or max_steps < 1:
             raise ValueError('max_steps must be a positive integer')
         if type(crowd) is not int or not 0 <= crowd <= 45:

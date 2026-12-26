@@ -3,6 +3,7 @@
 import * as T from 'three';
 import earcut from 'earcut';
 import { terrain as originalTerrain, texture } from './terrain.js';
+import { westTower, theatre, graniteTower } from './plaza.js';
 import { landmarks } from './landmarks.js';
 import { rng } from './layout.js';
 
@@ -409,7 +410,13 @@ function wallTexture(style) {
           fill('#10182369', 0, y, w, 2);
           fill('#ffffefa4', 0, y + 2, w, 1.5);
         }
-        const interior = r() > 0.73;
+        // Blinds and luminaires are coordinated across a tenant's span instead
+        // of sampling a completely different office behind every pane.
+        const interior = r() > 0.8;
+        const blinds = r() < 0.27,
+          drop = 0.19 + 0.68 * r();
+        const warmOffice = r() > 0.78;
+        const glazingTint = r();
         for (let j = 0; j < WIDTH_IN_BAYS; j++) {
           const x = 64 * j,
             wx = x + jamb,
@@ -438,8 +445,8 @@ function wallTexture(style) {
           );
           // The muted interior is behind the glass. Adjacent panels reflect
           // one streetscape, with slight offsets for imperfect mounting.
-          const blind = r() < (style === 4 ? 0.63 : style === 1 ? 0.12 : 0.25);
-          const warm = interior || r() > 0.82;
+          const blind = r() < (style === 4 ? 0.63 : blinds ? 0.74 : style === 1 ? 0.094 : 0.18);
+          const warm = interior || (warmOffice && j < 6) || r() > 0.91;
           const glass = ramp(wx, wy, wx + r() * 6, wy + win, [
             [0, warm ? '#73654b' : '#1c303d'],
             [0.34, warm ? '#c6a576' : low],
@@ -457,7 +464,7 @@ function wallTexture(style) {
             fill(warm ? '#ffe7abbf' : '#becbd186', wx + 0.29 * ww, wy + win * 0.309, ww * 0.43, 1.51);
           }
           if (blind) {
-            const ht = win * (0.16 + 0.82 * r());
+            const ht = win * (blinds ? drop + 0.052 * (r() - 0.5) : 0.16 + 0.82 * r());
             fill(r() > 0.4 ? '#a8bbc2c8' : '#d2cfc7bc', wx + 1, wy, ww - 2, ht);
             for (let k = 1; k < ht; k += 2.8) fill('#1d2f394b', wx + 1, wy + k, ww - 2, 0.76);
             fill('#1e262b81', wx + 1, wy + ht, ww - 2, 1.35);
@@ -465,13 +472,29 @@ function wallTexture(style) {
           const deltaX = max(0, min(w - ww, wx + (r() - 0.5) * 11));
           const deltaY = max(0, min(h - win, wy + (r() - 0.5) * 15));
           c.globalAlpha =
-            (style === 1 ? 0.7 : style === 6 ? 0.55 : 0.47) +
+            (style === 1 ? 0.653 : style === 6 ? 0.51 : 0.44) +
+            0.144 * (glazingTint - 0.5) +
             0.17 * (r() - 0.5) -
             (blind ? 0.12 : warm ? 0.135 : 0);
-          c.drawImage(street, deltaX * projection, deltaY * projection,
-            ww * projection, win * projection, wx, wy, ww, win);
+          c.drawImage(
+            street,
+            deltaX * projection,
+            deltaY * projection,
+            ww * projection,
+            win * projection,
+            wx,
+            wy,
+            ww,
+            win,
+          );
           c.globalAlpha = 1;
           fill(style === 5 ? '#29516a36' : style === 1 ? '#1b76973c' : '#11344c41', wx, wy, ww, win);
+          // The visible transom and reflected light troughs are mostly
+          // continuous, broken at the jambs and occluded by roller blinds.
+          if (curtain && !blind && (warm || interior)) {
+            fill(warm ? '#fffacc9a' : '#dbf4f69f', wx + 3, wy + win * 0.276, ww - 6, 1.91);
+            fill('#ffeacd69', wx + 3, wy + win * 0.324, ww * 0.63, 1);
+          }
           const weathering = ramp(wx, 0, wx + ww, 0, [
             [0, '#0c1b3483'],
             [0.15, '#0c1b3421'],
@@ -999,18 +1022,24 @@ function crossingHead() {
 // Forked sprays of leaves grow from the base of each card. Clumps have a
 // shared light value and a darker base so that the canopy reads at a distance.
 function leafCard(kind = 0) {
-  const shrub = kind === 1, grass = kind === 3, loose = kind === 2;
+  const shrub = kind === 1,
+    grass = kind === 3,
+    loose = kind === 2;
   const r = rng(416692 + 1309 * kind);
   const t = texture(512, 512, (c) => {
     const palette = shrub
-      ? ['#172620','#1e3522','#2d4525','#425932','#5d7d41','#7a9451','#9eaf60','#b4c879','#dbe899']
-      : ['#132826','#1e382a','#314d30','#476436','#628342','#87a54e','#aec368','#c4d47c','#dde69b'];
+      ? ['#172620', '#1e3522', '#2d4525', '#425932', '#5d7d41', '#7a9451', '#9eaf60', '#b4c879', '#dbe899']
+      : ['#132826', '#1e382a', '#314d30', '#476436', '#628342', '#87a54e', '#aec368', '#c4d47c', '#dde69b'];
     if (grass) {
       // Clumps of sedge. Taper and bend each blade toward the tuft perimeter.
       for (let i = 0; i < 260; i++) {
-        const dx = (r() - 0.5) * 450, run = r() * 0.79 + 0.19,
-          x = 256 + dx * run, y = 460 - (1 - abs(dx / 406)) * (115 + 330 * r()),
-          base = 256 + dx * 0.42, cy = y - r() * 60, cx = base + (x - base) * 0.5;
+        const dx = (r() - 0.5) * 450,
+          run = r() * 0.79 + 0.19,
+          x = 256 + dx * run,
+          y = 460 - (1 - abs(dx / 406)) * (115 + 330 * r()),
+          base = 256 + dx * 0.42,
+          cy = y - r() * 60,
+          cx = base + (x - base) * 0.5;
         const gradient = c.createLinearGradient(x, y, base, 485);
         gradient.addColorStop(0, r() < 0.16 ? '#c2aa6d' : palette[4 + floor(4 * r())]);
         gradient.addColorStop(1, palette[floor(r() * 3)]);
@@ -1026,8 +1055,10 @@ function leafCard(kind = 0) {
     const lobes = [];
     c.lineCap = 'round';
     function fork(x, y, a, length, width, level) {
-      const ex = x + sin(a) * length, ey = y - cos(a) * length;
-      const dx = ex - x, dy = ey - y;
+      const ex = x + sin(a) * length,
+        ey = y - cos(a) * length;
+      const dx = ex - x,
+        dy = ey - y;
       c.lineWidth = width;
       c.strokeStyle = level > 1 ? '#463d30' : '#504535';
       c.beginPath();
@@ -1039,12 +1070,14 @@ function leafCard(kind = 0) {
       } else {
         for (let k = -1; k <= 1; k++) {
           const u = k === 0 ? 1 : 0.54 + r() * 0.43;
-          const next = a + k * (0.46 + r() * 0.6) + 0.14 * rnd() / 4;
+          const next = a + k * (0.46 + r() * 0.6) + (0.14 * rnd()) / 4;
           fork(x + dx * u, y + dy * u, next, length * (0.59 + r() * 0.26), width * 0.6, level - 1);
         }
       }
     }
-    function rnd() { return (r() - 0.5) * 12; }
+    function rnd() {
+      return (r() - 0.5) * 12;
+    }
     for (let i = 0; i < 9; i++) {
       const a = ((i + r()) / 9 - 0.5) * 2.85;
       const length = (160 + r() * 41) / (1 + 0.55 * abs(sin(a)));
@@ -1055,16 +1088,21 @@ function leafCard(kind = 0) {
       const base = 0.03 + 3.46 * z + (260 - y) * 0.007 + (x - 256) * 0.0029;
       const count = loose ? 64 : 114;
       for (let n = 0; n < count; n++) {
-        const a = r() * TAU, rad = diameter * Math.sqrt(r()),
-          dx = rad * cos(a), dy = rad * sin(a) * 0.72,
+        const a = r() * TAU,
+          rad = diameter * Math.sqrt(r()),
+          dx = rad * cos(a),
+          dy = rad * sin(a) * 0.72,
           px = x + dx * cos(tilt) - dy * sin(tilt),
           py = y + dx * sin(tilt) + dy * cos(tilt);
         const boundary = hypot((px - 256) / 242, (py - 250) / 238);
         if (boundary > 1 || (boundary > 0.83 && r() < (boundary - 0.83) / 0.17)) continue;
         const luminance = base + 2.76 * r() + (x - px + (y - py) * 1.3) / diameter + n / count;
-        const k = min(8, max(0, floor(luminance))), len = 3.9 + 6 * r(),
-          rot = a + tilt + 0.55 * r(), b = 0.3 + 0.39 * r();
-        const u = len * cos(rot), v = len * sin(rot);
+        const k = min(8, max(0, floor(luminance))),
+          len = 3.9 + 6 * r(),
+          rot = a + tilt + 0.55 * r(),
+          b = 0.3 + 0.39 * r();
+        const u = len * cos(rot),
+          v = len * sin(rot);
         c.fillStyle = palette[k];
         c.beginPath();
         c.moveTo(px - u, py - v);
@@ -1080,11 +1118,12 @@ function leafCard(kind = 0) {
       }
       if (shrub && z > 0.78) {
         for (let j = 0; j < 5; j++) {
-          const xx = x + rnd() * 4, yy = y + rnd() * 4;
+          const xx = x + rnd() * 4,
+            yy = y + rnd() * 4;
           if (hypot(xx - 256, yy - 250) > 217) continue;
           c.fillStyle = r() < 0.46 ? '#f9dfc4' : '#db827b';
           for (let k = 0; k < 5; k++) {
-            const a = k * TAU / 5;
+            const a = (k * TAU) / 5;
             c.beginPath();
             c.ellipse(xx + cos(a) * 3.8, yy + sin(a) * 3.8, 4.3, 2.9, a, 0, TAU);
             c.fill();
@@ -1131,8 +1170,13 @@ function furniture(scene, height) {
   const leaves = ['trees', 'flowers', 'spray', 'sedge'].map((key, i) => {
     const map = prepared(key, () => leafCard(i));
     const material = new T.MeshLambertMaterial({
-      map, alphaTest: 0.38, side: T.DoubleSide, depthWrite: true,
-      emissiveMap: map, emissive: 0xeafbde, emissiveIntensity: 0.21,
+      map,
+      alphaTest: 0.38,
+      side: T.DoubleSide,
+      depthWrite: true,
+      emissiveMap: map,
+      emissive: 0xeafbde,
+      emissiveIntensity: 0.21,
     });
     material.alphaToCoverage = true;
     return material;
@@ -1343,11 +1387,7 @@ function furniture(scene, height) {
   function item(g, m, x, y, z, w, h, d, tint, yaw = 0, rx = 0, rz = 0, quat = null) {
     const tag =
       m.userData.semantic ||
-      (m === bark || leaves.includes(m)
-        ? 'vegetation'
-        : posters.includes(m)
-          ? 'sign'
-          : semantic);
+      (m === bark || leaves.includes(m) ? 'vegetation' : posters.includes(m) ? 'sign' : semantic);
     const key = g.id + '.' + m.id + '.' + tag;
     let batch = buckets.get(key);
     if (!batch) buckets.set(key, (batch = { g, m, data: [], tag }));
@@ -1389,7 +1429,7 @@ function furniture(scene, height) {
         c.fillRect(0, 0, w, h);
         c.fillStyle = '#f9f7ef';
         c.textAlign = 'center';
-        c.font = 'bold 61px sans-serif';
+        c.font = 'bold 61px "Noto Sans CJK KR",sans-serif';
         c.fillText(text, 256, 75, 459);
       });
       signMaterials.set(text, (m = new T.MeshBasicMaterial({ map: t, side: T.DoubleSide })));
@@ -1405,11 +1445,35 @@ function furniture(scene, height) {
       const m = i % 7 < 2 ? leaves[0] : leaves[1];
       for (let k = 0; k < 3; k++) {
         const a = i * 2.097 + (k * PI) / 3;
-        item(board, m, x + u * min(1, w * 0.42), y + 0.22 + random() * 0.09, zz,
-          size, 0.655 * size, 1, k === 2 ? 0xfffbe5 : 0xe4efd8, a, k === 2 ? -0.98 : -0.27, 0.22 * sin(a));
+        item(
+          board,
+          m,
+          x + u * min(1, w * 0.42),
+          y + 0.22 + random() * 0.09,
+          zz,
+          size,
+          0.655 * size,
+          1,
+          k === 2 ? 0xfffbe5 : 0xe4efd8,
+          a,
+          k === 2 ? -0.98 : -0.27,
+          0.22 * sin(a),
+        );
       }
-      item(board, leaves[3], x + 1.29 * u, y + 0.16, zz + 0.19, 0.79, size * 0.39,
-        1, 0xffefcc, 0.67 * i, -0.28, -0.18 * u);
+      item(
+        board,
+        leaves[3],
+        x + 1.29 * u,
+        y + 0.16,
+        zz + 0.19,
+        0.79,
+        size * 0.39,
+        1,
+        0xffefcc,
+        0.67 * i,
+        -0.28,
+        -0.18 * u,
+      );
     }
   }
   const rndShift = (r, spread) => (r() - 0.5) * spread;
@@ -1418,7 +1482,8 @@ function furniture(scene, height) {
   const spray = new T.PlaneGeometry(1, 1, 2, 2);
   const vertices = spray.attributes.position;
   for (let i = 0; i < vertices.count; i++) {
-    const u = vertices.getX(i), v = vertices.getY(i);
+    const u = vertices.getX(i),
+      v = vertices.getY(i);
     vertices.setZ(i, 0.098 - 0.49 * u * u - 0.31 * v * v);
   }
   spray.computeVertexNormals();
@@ -1426,7 +1491,9 @@ function furniture(scene, height) {
     // Stable detail stream per stem. LOD and shadow choices never affect the
     // next tree's placement, and the two renderers share the same canopy.
     const r = rng(Math.imul(round(x * 100), 126733) ^ Math.imul(round(z * 100), 43619));
-    const y = height(x, z), offset = r() * TAU, type = floor(r() * 4);
+    const y = height(x, z),
+      offset = r() * TAU,
+      type = floor(r() * 4);
     const tone = [0xa89b87, 0x847464, 0x9d9180, 0x8d8073][type];
     const tint = [0xfff9db, 0xe5fbea, 0xf4f2cb, 0xffe2a6][type];
     const tall = type === 3 || type === 1;
@@ -1434,36 +1501,62 @@ function furniture(scene, height) {
     const h = s * (tall ? 1.16 : 0.98);
     const radius = s * (0.283 + r() * 0.131);
     const shoulder = y + (2.14 + r() * 0.69) * s;
-    const tx = x + s * cos(offset) * 0.17, tz = z + s * sin(offset) * 0.17;
-    const dx = rndShift(r, 0.86 * s), dz = rndShift(r, 0.86 * s);
+    const tx = x + s * cos(offset) * 0.17,
+      tz = z + s * sin(offset) * 0.17;
+    const dx = rndShift(r, 0.86 * s),
+      dz = rndShift(r, 0.86 * s);
     const top = shoulder + 1.82 * h;
     stem(x, y - 0.19, z, tx, shoulder + 0.08, tz, radius, tone);
     stem(tx, shoulder - 0.13, tz, tx + dx, top, tz + dz, radius * 0.69, tone);
     if (near) {
-      stem(x, y - 0.095, z, x + 0.045 * cos(offset), y + 0.56 * s, z + 0.045 * sin(offset), radius * 1.33, tone);
+      stem(
+        x,
+        y - 0.095,
+        z,
+        x + 0.045 * cos(offset),
+        y + 0.56 * s,
+        z + 0.045 * sin(offset),
+        radius * 1.33,
+        tone,
+      );
       for (let i = 0; i < 4; i++) {
-        const a = offset + i * 1.57 + r() * 0.49, v = (0.22 + r() * 0.19) * s;
-        stem(x + 0.086 * cos(a), y + 0.31 * s, z + 0.086 * sin(a),
-          x + v * cos(a), y - 0.034, z + v * sin(a), radius * 0.46, tone);
+        const a = offset + i * 1.57 + r() * 0.49,
+          v = (0.22 + r() * 0.19) * s;
+        stem(
+          x + 0.086 * cos(a),
+          y + 0.31 * s,
+          z + 0.086 * sin(a),
+          x + v * cos(a),
+          y - 0.034,
+          z + v * sin(a),
+          radius * 0.46,
+          tone,
+        );
       }
     }
     const n = near ? 7 : 4;
     // Follow the trunk upward in a loose spiral. Every bough bends at a
     // different angle, supports a lateral fork and ends in crossed sprays.
     for (let i = 0; i < n; i++) {
-      const level = (i + 0.5 * r()) / n, a = offset + i * 2.40 + rndShift(r, 0.53);
+      const level = (i + 0.5 * r()) / n,
+        a = offset + i * 2.4 + rndShift(r, 0.53);
       const reach = spread * (1.63 + 0.94 * r()) * (1 - 0.44 * level);
-      const q = max(0, level - 0.15), x0 = tx + dx * q, z0 = tz + dz * q,
+      const q = max(0, level - 0.15),
+        x0 = tx + dx * q,
+        z0 = tz + dz * q,
         y0 = shoulder + 1.82 * h * (level - 0.15);
-      const ax = x0 + cos(a) * reach * 0.4, az = z0 + sin(a) * reach * 0.4;
+      const ax = x0 + cos(a) * reach * 0.4,
+        az = z0 + sin(a) * reach * 0.4;
       const ay = y0 + h * (0.32 + 0.72 * r());
       const angle = a + rndShift(r, 0.96);
-      const bx = ax + cos(angle) * reach * 0.6, bz = az + sin(angle) * reach * 0.6;
+      const bx = ax + cos(angle) * reach * 0.6,
+        bz = az + sin(angle) * reach * 0.6;
       const by = ay + h * (0.41 + r() * 0.81);
       const girth = radius * (0.31 + r() * 0.24) * (1 - 0.31 * level);
       stem(x0, y0, z0, ax, ay, az, girth, tone);
       const side = (r() < 0.5 ? 1 : -1) * spread * 0.75;
-      const cx = ax + (bx - ax) * 0.55 + side * sin(a), cz = az + (bz - az) * 0.55 - side * cos(a);
+      const cx = ax + (bx - ax) * 0.55 + side * sin(a),
+        cz = az + (bz - az) * 0.55 - side * cos(a);
       const cy = ay + (by - ay) * 0.72;
       if (near) {
         stem(ax, ay - 0.018, az, bx, by, bz, girth * 0.69, tone);
@@ -1476,34 +1569,69 @@ function furniture(scene, height) {
         const yaw = a + j * 1.23 + 0.37 * r();
         const tilt = j === 1 ? -0.98 : -0.28 + rndShift(r, 0.38);
         const lateral = j === 2;
-        item(near ? spray : board, leaves[lateral ? 2 : 0],
+        item(
+          near ? spray : board,
+          leaves[lateral ? 2 : 0],
           (lateral ? cx : bx) + rndShift(r, 0.36 * s),
           (lateral ? cy : by) + (j === 0 ? 0.71 : 0.36) * s,
           (lateral ? cz : bz) + rndShift(r, 0.36 * s),
-          diameter, diameter * (0.79 + 0.22 * r()), 1, shade, yaw, tilt, rndShift(r, 0.84));
+          diameter,
+          diameter * (0.79 + 0.22 * r()),
+          1,
+          shade,
+          yaw,
+          tilt,
+          rndShift(r, 0.84),
+        );
       }
     }
     for (let i = 0; i < (near ? 9 : 5); i++) {
-      const a = offset + i * 2.39, high = i % 3 === 0;
+      const a = offset + i * 2.39,
+        high = i % 3 === 0;
       const rad = spread * (high ? 0.56 : 1.05);
-      item(near ? spray : board, leaves[i % 4 === 0 ? 2 : 0],
-        tx + dx + rad * sin(a), top + h * ((high ? 1.68 : 0.56) + r() * 0.58),
-        tz + dz + rad * cos(a), spread * (3.7 + r() * 0.57), h * (2.74 + r() * 0.64),
-        1, tint, a, i % 3 === 2 ? -0.95 : -0.42, rndShift(r, 0.92));
+      item(
+        near ? spray : board,
+        leaves[i % 4 === 0 ? 2 : 0],
+        tx + dx + rad * sin(a),
+        top + h * ((high ? 1.68 : 0.56) + r() * 0.58),
+        tz + dz + rad * cos(a),
+        spread * (3.7 + r() * 0.57),
+        h * (2.74 + r() * 0.64),
+        1,
+        tint,
+        a,
+        i % 3 === 2 ? -0.95 : -0.42,
+        rndShift(r, 0.92),
+      );
     }
     // A sparse understory is confined to woodland and avoids surfaced trails.
     if (near && scene.nav && y > 78) {
       for (let k = 0; k < 19; k++) {
-        const a = offset + k * 2.4, v = 0.45 + r() * 4.6;
-        const px = x + v * cos(a), pz = z + v * sin(a);
+        const a = offset + k * 2.4,
+          v = 0.45 + r() * 4.6;
+        const px = x + v * cos(a),
+          pz = z + v * sin(a);
         const code = scene.nav.surfaces[scene.nav.idx({ x: px, z: pz })];
         if (code !== 0 && code !== 1) continue;
-        const shrub = r() < 0.18, size = shrub ? 0.85 + r() * 1.1 : 0.49 + r() * 0.78;
+        const shrub = r() < 0.18,
+          size = shrub ? 0.85 + r() * 1.1 : 0.49 + r() * 0.78;
         const rise = size * (shrub ? 0.81 : 0.52);
         const py = height(px, pz) + rise * 0.34;
         for (let j = 0; j < 3; j++)
-          item(board, leaves[shrub ? 0 : 3], px, py, pz, size, rise, 1,
-            shrub ? 0xddecce : 0xffefbe, a + j * 1.047, -0.28, rndShift(r, 0.29));
+          item(
+            board,
+            leaves[shrub ? 0 : 3],
+            px,
+            py,
+            pz,
+            size,
+            rise,
+            1,
+            shrub ? 0xddecce : 0xffefbe,
+            a + j * 1.047,
+            -0.28,
+            rndShift(r, 0.29),
+          );
       }
     }
   }
@@ -1690,7 +1818,7 @@ function furniture(scene, height) {
 function architecture(scene, l, height, art, photo) {
   const batches = new Map(),
     materials = new Map();
-  const { box, sign, metal, stone } = art,
+  const { box, metal, stone } = art,
     central = l.central !== false;
   function material(id) {
     if (materials.has(id)) return materials.get(id);
@@ -1810,7 +1938,8 @@ function architecture(scene, l, height, art, photo) {
     const apt = /아파트|주공|맨션|빌라|주택/.test(label) || f.type === 'apartments' || f.t === 'apartments';
     const publicBldg = /대사관|정부서울청사|박물관|세종문화회관|도서관/.test(label);
     const tower = central && label.includes('정부서울청사');
-    const plazaOffice = central && label.includes('KT광화문빌딩');
+    const plazaOffice = central && label.includes('KT광화문빌딩 West');
+    const insurance = central && label.includes('교보생명빌딩');
     const museum = central && label.includes('대한민국역사박물관');
     const embassy = central && label.includes('주한미국대사관');
     // Stable per-footprint choices survive tile changes and loading order.
@@ -1819,37 +1948,47 @@ function architecture(scene, l, height, art, photo) {
     const seed = Math.abs(Math.imul(featureHash ^ (featureHash >>> 16), 0x1b873593));
     const choices =
       h < 11 ? [3, 3, 4, 0, 5, 7] : h < 22 ? [0, 3, 6, 7, 8, 2, 5, 4] : [1, 2, 7, 6, 0, 8, 1, 6, 7, 2];
-    const style = historic
-      ? -1
-      : hall
-        ? 5
-        : apt
-          ? 4
-          : tower || plazaOffice
-            ? 1
-            : museum
-              ? 2
-              : publicBldg
-                ? 0
-                : choices[(seed >>> 8) % choices.length];
+    const style = insurance
+      ? 6
+      : embassy
+        ? 8
+        : historic
+          ? -1
+          : hall
+            ? 5
+            : apt
+              ? 4
+              : tower || plazaOffice
+                ? 1
+                : museum
+                  ? 2
+                  : publicBldg
+                    ? 0
+                    : choices[(seed >>> 8) % choices.length];
     const tall = h >= 7.1 && !historic,
-      opening = tall && near && !publicBldg && hw > 7 && hd > 7;
+      opening = tall && near && !plazaOffice && !insurance && !publicBldg && hw > 7 && hd > 7;
     const lobby = min(top, bottom + (opening ? min(h * 0.39, 4.14) : 0));
     const floors = max(1, round((top - lobby) / (apt ? 3.1 : 3.68)));
-    const neutral = [0xf7f7f4, 0xe5eeef, 0xfaf0df, 0xd0d4d6, 0xf4f6f8, 0xebddce, 0xf4f6ed];
+    const neutral = [0xf8f4ed, 0xc7d9e4, 0xf9e6cf, 0xb6bbc0, 0xedf4ff, 0xd3c2a8, 0xe1e5dc];
     const baseColor = historic ? 0xb7482c : h < 4.2 ? 0xbab4a2 : neutral[(seed >>> 12) % neutral.length];
-    const tint = tower
-      ? 0x74808d
-      : museum
-        ? 0xf9fcff
-        : style === 1
-          ? [0xedffff, 0xe4f0fb, 0xfefdfb][seed % 3]
-          : baseColor;
+    const tint = plazaOffice
+      ? 0xf7ffff
+      : insurance
+        ? 0xe4efff
+        : tower
+          ? 0x74808d
+          : museum
+            ? 0xf9fcff
+            : style === 1
+              ? [0xedffff, 0xe4f0fb, 0xfefdfb][seed % 3]
+              : baseColor;
     for (let i = 0; i < p.length; i++) {
       const [x, z] = p[i],
         [a, d] = p[(i + 1) % p.length],
         length = hypot(a - x, d - z);
       if (length < 0.025) continue;
+      // The recessed theatre entrance supplies its own back wall.
+      if (hall && length > 65 && min(x, a) > -54) continue;
       const amount = max(1, round(length / (fronts[style]?.[6] || 2.09))) / WIDTH_IN_BAYS;
       const u = ((seed + 3 * i) % WIDTH_IN_BAYS) / WIDTH_IN_BAYS,
         wallIndex = h < 3.55 ? -1 : style;
@@ -1872,7 +2011,7 @@ function architecture(scene, l, height, art, photo) {
         const outward = ox * (cx - X) + oz * (cz - Z);
         if (outward > 0) {
           const code = Math.abs(Math.imul(round(cx * 11), 7347) ^ Math.imul(round(cz * 7), 18101));
-          const n = max(1, min(plazaOffice ? 10 : 6, round(length / 9.7)));
+          const n = max(1, min(6, round(length / 9.7)));
           const span = (length - 0.376) / n;
           if (length < 54 || n >= 3)
             for (let j = 0; j < n; j++) {
@@ -1899,8 +2038,6 @@ function architecture(scene, l, height, art, photo) {
                   );
                 }
                 box(X + ox * 0.41, lobby - 0.43, Z + oz * 0.41, w, 0.79, 0.56, 0x263337, yaw);
-                if (plazaOffice)
-                  sign(X + ox * 0.701, lobby - 0.432, Z + oz * 0.701, w * 0.62, 0.68, 'WEST LOBBY', yaw);
                 continue;
               }
               const t = (j + 0.5) / n;
@@ -1937,7 +2074,7 @@ function architecture(scene, l, height, art, photo) {
             start,
             start + rows / HEIGHT_IN_FLOORS,
             tint,
-            k ? 1.11 : 0.98,
+            k ? 0.944 + 0.095 * (k / floors) : 0.726,
           );
           k += rows;
         }
@@ -1977,34 +2114,15 @@ function architecture(scene, l, height, art, photo) {
           if (museum && length > 18) {
             box(cx, top - 0.932, cz, length + 0.018, 1.31, 0.41, 0xbcc5ca, yaw);
           }
-        } else if (distance < 193 && !hall && length > 7.1 && style >= 0 && h > 8.5) {
+        } else if (distance < 193 && !insurance && !hall && length > 7.1 && style >= 0 && h > 8.5) {
           const steel = plazaOffice ? 0xb2b6b2 : fronts[style][7];
           if (plazaOffice && length > 16) {
-            const side = signed > 0 ? 1 : -1;
-            const ox = ((d - z) / length) * side,
-              oz = (-(a - x) / length) * side;
-            // A dark reveal, an aluminium lip and a pale floating canopy.
+            // A dark reveal and an aluminium lip behind the two LED walls.
             for (let j = 1; j <= floors; j++) {
               const Y = lobby + ((top - lobby) * j) / floors;
-              box(cx, Y - 0.48, cz, length + 0.04, 0.87, 0.14, 0x334854, yaw);
+              box(cx, Y - 0.369, cz, length + 0.04, 0.708, 0.14, 0x617580, yaw);
               box(cx, Y - 0.066, cz, length + 0.05, 0.135, 0.47, steel, yaw);
               if (j % 3 === 0) box(cx, Y - 0.96, cz, length + 0.12, 0.185, 0.68, 0xdbe0dd, yaw);
-            }
-            box(cx + ox * 0.67, lobby + 0.14, cz + oz * 0.67, length, 0.27, 1.68, 0x2a3134, yaw);
-            box(cx + ox * 1.47, lobby + 0.11, cz + oz * 1.47, length, 0.19, 0.128, 0xcfc9bf, yaw);
-            const n = max(1, round(length / 7));
-            for (let j = 0; j < n; j++) {
-              const t = (j + 0.5) / n;
-              box(
-                x + (a - x) * t + ox * 1.21,
-                lobby - 0.021,
-                z + (d - z) * t + oz * 1.21,
-                1.55,
-                0.036,
-                0.157,
-                0xfff7d6,
-                yaw,
-              );
             }
           }
           const bays = round(amount * WIDTH_IN_BAYS);
@@ -2076,6 +2194,8 @@ function architecture(scene, l, height, art, photo) {
         }
       }
     }
+    if (plazaOffice) westTower(scene, art, bottom, top, prepared);
+    if (insurance) graniteTower(art, bottom, top);
     const indices = roof(p, top, historic ? 0x424952 : 0xbac0ba);
     if (tall && near && min(hw, hd) > 11) {
       let center = null,
@@ -2100,18 +2220,7 @@ function architecture(scene, l, height, art, photo) {
         if (size > 2.4) box(x + size * 0.253, top + 2.68, z, 0.093, 2.17, 0.081, 0x859698);
       }
     }
-    if (hall) {
-      // The colonnade sits just proud of the mapped theatre wall.
-      const y = height(-51, -12);
-      for (let zz = -47; zz < 21; zz += 5.47) {
-        const xx = -50.41 + (zz + 51) * 0.012;
-        box(xx, y + 8.478, zz, 1.27, 16.91, 1.133, 0xe7decc, 0, stone);
-        box(xx, y + 16.287, zz, 1.91, 0.667, 1.94, 0xb6ae9a, 0, stone);
-        box(xx, y + 16.711, zz, 2.23, 0.32, 3.4, 0xcfc3b3, 0, stone);
-      }
-      box(-50.49, y + 17.01, -14.1, 4.56, 1.69, 73.77, 0xe6dece, -0.012, stone);
-      sign(-48.15, y + 17.04, -13.3, 11.41, 1.475, '세종문화회관', PI / 2);
-    }
+    if (hall) theatre(art, height(-51, -14.45), prepared);
   }
   for (const [id, b] of batches) flush(id, b);
 }
@@ -2319,10 +2428,10 @@ function mineralTexture() {
           const u = (TAU * k) / w;
           const streak = sin(u * 7 + sin(v * 3) + sin(4 * u - v * 3)) + sin(v * 5 + u + sin(u * 7 - v));
           const warm = 4.5 * sin(3 * u - v * 4);
-          const value = 212 + 4.25 * streak + 24 * (r() + r() - 1) - (r() > 0.957 ? 28 : 0);
-          p[i] = value + warm + 4;
+          const value = 223 + 6.35 * streak + 24 * (r() + r() - 1) - (r() > 0.957 ? 28 : 0);
+          p[i] = value + warm + 1;
           p[i + 1] = value;
-          p[i + 2] = value - warm - 6;
+          p[i + 2] = value - warm + 5;
           p[i + 3] = 255;
         }
       }
@@ -2367,16 +2476,19 @@ function publicArt(scene, height) {
           Y = normal.getY(i),
           X = normal.getX(i);
         const oxide = 0.5 + 0.5 * sin(6.82 * y + sin(position.getX(i) * 4.11 + 5 * position.getZ(i)));
-        const light = (0.833 + 0.306 * Y + 0.202 * X + 0.059 * oxide) * (0.71 + 0.29 * min(1, max(0, y) * 2.4));
+        const relief = max(0, 0.53 * X + 0.41 * Y + 0.745 * normal.getZ(i)) ** 14;
+        const light =
+          (0.707 + 0.395 * Y + 0.174 * X + 0.076 * oxide + 0.59 * relief) *
+          (0.61 + 0.39 * min(1, max(0, y) * 2.4));
         c.setXYZ(
           i,
           c.getX(i) * light * (1 - 0.102 * oxide),
           c.getY(i) * light * (0.98 + 0.12 * oxide),
-          c.getZ(i) * light * (1.53 + 0.35 * oxide),
+          c.getZ(i) * light * (1.27 + 0.21 * oxide),
         );
       }
       c.needsUpdate = true;
-      mat.metalness = 0.246;
+      mat.metalness = 0.312;
       mat.roughness = 0.408;
     } else {
       const v = g.attributes.color;
@@ -2384,7 +2496,7 @@ function publicArt(scene, height) {
         const level = position.getY(i);
         const contact = 0.56 + 0.44 * min(1, max(0, level) * 1.45);
         const exposure = (normal.getY(i) < -0.45 ? 0.66 : 1.0) * contact;
-        v.setXYZ(i, v.getX(i) * exposure, v.getY(i) * exposure, v.getZ(i) * exposure);
+        v.setXYZ(i, v.getX(i) * exposure, v.getY(i) * exposure * 1.035, v.getZ(i) * exposure * 1.148);
       }
       v.needsUpdate = true;
       mat.color.multiplyScalar(1.236);

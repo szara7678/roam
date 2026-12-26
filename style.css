@@ -995,29 +995,225 @@ body.editing #tele {
 #panel th:last-child {
   color: var(--mint);
 }
-#changeCity{border:1px solid #6ffbe84d;background:#70ffde14;padding:7px 11px;color:var(--mint);font-size:13px}
-#profile{margin-top:10px;border-top:1px solid #ffffff26;padding-top:7px;font-size:12px;line-height:1.7;color:#dfeaf1}
-#surface,#slope{color:var(--mint)}
-#place{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:126px}
-@media(max-width:1100px){#tips span:nth-child(2){display:none}#place{max-width:90px}}
-@media(max-width:880px){#tips{display:none}#profile{font-size:11px}#place{max-width:88px}}
-@media(max-width:730px),(pointer:coarse){#profile .row:last-child{display:none}#profile{margin-top:6px;padding-top:4px}}
-@media(max-height:520px){#profile{margin-top:4px;padding-top:3px}#profile .row:last-child{display:none}}
-#environments button.wide{background-size:cover;background-position:center;display:flex;padding:16px;margin:9px 0;border-radius:12px;color:#fff;text-shadow:0 1px 6px #071526}
-#environments button.wide span{flex:1;text-align:left}
-#environments .sky0{background:linear-gradient(112deg,#193e62,#397ac2 54%,#a0d7f9)}
-#environments .sky1{background:linear-gradient(112deg,#542d40,#d4744d 53%,#ffce7d)}
-#environments .sky2{background:linear-gradient(112deg,#29384a,#536b83 47%,#a0b6c4)}
-#environments button.chosen{box-shadow:0 0 0 2px #6cede0}
-#environments button:hover{filter:brightness(1.15)}
-#light.on{color:#76f5da}
-#feed{width:100%;display:block;aspect-ratio:16/9;border-radius:9px;background:#061224}
-.channels{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:8px 0}
-#sampleInfo{margin:8px 0 10px;line-height:1.65;color:#d8e8ed;font-size:11px}
-#sampleInfo div{color:#7bf9dc;font-size:12px;font-weight:600;margin-top:3px}
-#sampleInfo span{display:inline-flex;gap:4px;align-items:center;margin-right:7px}
-#sampleInfo i{display:inline-block;width:9px;height:9px;border-radius:2px}
-@media(max-width:410px){.tools button,.tools #camera{width:33px;padding:0}.tools button+button:before{display:none}.brand #place{max-width:66px}}
-@media(max-width:348px){.brand .word svg{display:none}.brand #place{max-width:53px}.brand .word{font-size:14px}}
+#changeCity {
+  border: 1px solid #6ffbe84d;
+  background: #70ffde14;
+  padding: 7px 11px;
+  color: var(--mint);
+  font-size: 13px;
+}
+#profile {
+  margin-top: 10px;
+  border-top: 1px solid #ffffff26;
+  padding-top: 7px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #dfeaf1;
+}
+#surface,
+#slope {
+  color: var(--mint);
+}
+#place {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 126px;
+}
+@media (max-width: 1100px) {
+  #tips span:nth-child(2) {
+    display: none;
+  }
+  #place {
+    max-width: 90px;
+  }
+}
+@media (max-width: 880px) {
+  #tips {
+    display: none;
+  }
+  #profile {
+    font-size: 11px;
+  }
+  #place {
+    max-width: 88px;
+  }
+}
+@media (max-width: 730px), (pointer: coarse) {
+  #profile .row:last-child {
+    display: none;
+  }
+  #profile {
+    margin-top: 6px;
+    padding-top: 4px;
+  }
+}
+@media (max-height: 520px) {
+  #profile {
+    margin-top: 4px;
+    padding-top: 3px;
+  }
+  #profile .row:last-child {
+    display: none;
+  }
+}
+#environments button.wide {
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  padding: 16px;
+  margin: 9px 0;
+  border-radius: 12px;
+  color: #fff;
+  text-shadow: 0 1px 6px #071526;
+}
+#environments button.wide span {
+  flex: 1;
+  text-align: left;
+}
+#environments .sky0 {
+  background: linear-gradient(112deg, #193e62, #397ac2 54%, #a0d7f9);
+}
+#environments .sky1 {
+  background: linear-gradient(112deg, #542d40, #d4744d 53%, #ffce7d);
+}
+#environments .sky2 {
+  background: linear-gradient(112deg, #29384a, #536b83 47%, #a0b6c4);
+}
+#environments button.chosen {
+  box-shadow: 0 0 0 2px #6cede0;
+}
+#environments button:hover {
+  filter: brightness(1.15);
+}
+#light.on {
+  color: #76f5da;
+}
+#feed {
+  width: 100%;
+  display: block;
+  aspect-ratio: 16/9;
+  border-radius: 9px;
+  background: #061224;
+}
+.channels {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 5px;
+  margin: 8px 0;
+}
+#sampleInfo {
+  margin: 8px 0 10px;
+  line-height: 1.65;
+  color: #d8e8ed;
+  font-size: 11px;
+}
+#sampleInfo div {
+  color: #7bf9dc;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 3px;
+}
+#sampleInfo span {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  margin-right: 7px;
+}
+#sampleInfo i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+@media (max-width: 410px) {
+  .tools button,
+  .tools #camera {
+    width: 33px;
+    padding: 0;
+  }
+  .tools button + button:before {
+    display: none;
+  }
+  .brand #place {
+    max-width: 66px;
+  }
+}
+@media (max-width: 348px) {
+  .brand .word svg {
+    display: none;
+  }
+  .brand #place {
+    max-width: 53px;
+  }
+  .brand .word {
+    font-size: 14px;
+  }
+}
 
-#panel .labLink{display:block;color:#79e4d5;text-align:center;font-size:13px;margin:9px auto 14px;text-decoration:none}
+#panel .labLink {
+  display: block;
+  color: #79e4d5;
+  text-align: center;
+  font-size: 13px;
+  margin: 9px auto 14px;
+  text-decoration: none;
+}
+#fleet {
+  gap: 6px;
+}
+#fleet svg:last-child {
+  width: 14px;
+}
+#rate[hidden] {
+  display: none;
+}
+#rate {
+  color: #8fefcf;
+  font-size: 13px;
+  font-weight: 750;
+  padding: 0 9px;
+  min-width: 38px;
+}
+#panel button.machine {
+  text-align: left;
+  height: auto;
+  gap: 9px;
+  padding: 12px 9px;
+  line-height: 1.34;
+}
+.machine span:first-of-type {
+  flex: 1;
+}
+#panel .machine small {
+  display: block;
+  font-size: 11px;
+  margin-top: 4px;
+  color: #b8cad2;
+}
+.machine span:last-child {
+  text-align: right;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.machine b {
+  font-size: 13px;
+}
+#panel button.machine.active {
+  color: #75f6d4;
+  background: #24524e;
+  box-shadow: inset 0 0 0 1px #65e4c2;
+}
+@media (max-width: 960px) {
+  #fleet {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  #fleet svg:last-child {
+    display: none;
+  }
+  #rate {
+    flex: 0 0 35px;
+    padding: 0 5px;
+  }
+}

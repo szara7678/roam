@@ -1,4 +1,4 @@
-ROAM Seoul 0.4
+ROAM 0.5
 MIT License
 
 Copyright (c) 2026 ROAM Seoul contributors

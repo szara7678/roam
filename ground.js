@@ -34,7 +34,69 @@ export async function preload() {
         }),
     ),
   );
+  exposePanoramas();
 }
+// Register the panorama with the light vector, then expose the same canvas to
+// the sky dome, window reflections, environment map and CPU pinhole camera.
+// Bake once at startup. Broad clipped patches in the cloudy and sunset source
+// are reconstructed with cloud detail from the clear-sky photograph.
+function exposePanoramas() {
+  const w = 2048,
+    h = 512;
+  const pixels = (t) => t.image.getContext('2d').getImageData(0, 0, w, h);
+  const day = pixels(photos.sky).data;
+  const clamp = (x) => Math.min(1, Math.max(0, x));
+  for (const [mode, t] of [photos.sky, photos.sunset, photos.cloudy].entries()) {
+    const photo = pixels(t),
+      p = photo.data;
+    const angle = mode === 1 ? Math.atan2(-80, 106) : Math.atan2(35, -53);
+    const shift = Math.round(208 - (angle * w) / (2 * Math.PI));
+    const azimuth = Float32Array.from({ length: w }, (_, x) => Math.cos((x / w - 0.5) * 2 * Math.PI - angle));
+    for (let y = 0; y < h; y++) {
+      const alt = (1 - y / h) * Math.PI * 0.5;
+      const sin = Math.sin(alt),
+        cos = Math.cos(alt);
+      const zenith = sin / (sin + 0.27);
+      const fade = clamp((sin - 0.015) * 7);
+      const high = clamp(sin * 3);
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4,
+          k = (y * w + ((x + shift) & 2047)) * 4;
+        const r = day[k],
+          g = day[k + 1],
+          b = day[k + 2];
+        const cloud = clamp(1 - (b - r) * 0.014);
+        if (mode === 0) {
+          p[i] = r * (0.836 + 0.153 * cloud);
+          p[i + 1] = g * (1.06 - 0.064 * cloud) + 3;
+          p[i + 2] = b + 14;
+        } else if (mode === 1) {
+          const facing = azimuth[x] * cos;
+          const aureole = clamp((facing - 0.58) * 2.38);
+          const arc = clamp(1 - Math.abs(sin - 0.145) * 3.2);
+          const bronzed = cloud * fade * (0.8 + 0.2 * high);
+          const backlit = (r + g + b) / 765;
+          const amber = aureole * arc;
+          // Pink horizon, cool upper sky, brighter cloud edges toward the sun.
+          const intensity = bronzed * (backlit - 0.58) * 118;
+          p[i] = p[i] * 0.17 + 0.83 * (249 - 213 * zenith + 92 * amber) + intensity + 35 * bronzed;
+          p[i + 1] = p[i + 1] * 0.19 + 0.81 * (191 - 117 * zenith + 58 * amber) + intensity + 3 * bronzed;
+          p[i + 2] =
+            p[i + 2] * 0.23 + 0.77 * (176 - 22 * zenith - 37 * amber) + intensity * 0.75 - 25 * bronzed;
+        } else {
+          const lift = (g - 171) * 0.48 * fade;
+          const gray = p[i] * 0.23 + 159 - 48 * zenith + lift;
+          p[i] = gray - 9;
+          p[i + 1] = gray + 2;
+          p[i + 2] = gray + 14;
+        }
+      }
+    }
+    t.image.getContext('2d').putImageData(photo, 0, 0);
+    t.needsUpdate = true;
+  }
+}
+
 // Split a convex face wherever the DEM triangle changes. Coordinates stay in the
 // shared metric frame so that adjacent windows also share texture coordinates.
 function split(p, axis, s, emit) {
@@ -125,16 +187,19 @@ function terrainMaterial(tex, cpu, water) {
           '#include <color_fragment>',
           `#include <color_fragment>
     vec2 geXZ = geWorld.xz;
-    float gePatch = sin(geXZ.x*.42+sin(geXZ.y*.54))*sin(geXZ.y*.36+geXZ.x*.2);
+    float gePatch = .45*sin(geXZ.x*.42+sin(geXZ.y*.54))*sin(geXZ.y*.36+geXZ.x*.2);
+    gePatch += .26*sin(geXZ.x*1.71+geXZ.y*.63+2.1*sin(geXZ.y*.46));
+    gePatch += .19*sin(geXZ.y*2.42-geXZ.x*3.15+1.6*sin(geXZ.x*1.86));
+    gePatch += .10*sin(geXZ.x*5.21+geXZ.y*7.86+2.2*cos(geXZ.y*7.98));
     float geDist = distance(cameraPosition,geWorld);
     float geGrain=fract(52.982*fract(dot(floor(geXZ*120.), vec2(.06711,.005838))));
-    diffuseColor.rgb *= .97 + .056*gePatch + .124*(geGrain-.5)*(1.-smoothstep(1.,9.,geDist));
+    diffuseColor.rgb *= .982 + .14*gePatch + .124*(geGrain-.5)*(1.-smoothstep(1.,9.,geDist));
     ${water ? 'float geWave=sin(geXZ.x*5.2+sin(geXZ.y*4.5))*sin(geXZ.y*9.8);diffuseColor.rgb+=vec3(.11,.17,.21)*(geWave+.6);' : ''}`,
         );
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
-      roughnessFactor=mix(roughnessFactor, .135+.35*smoothstep(-.7,.38,gePatch),geRain);
+      roughnessFactor=mix(roughnessFactor-.083*gePatch, .153+.32*smoothstep(-.47,.34,gePatch),geRain);
       diffuseColor.rgb*=1.-.24*geRain;`,
       );
     };
@@ -144,6 +209,8 @@ function terrainMaterial(tex, cpu, water) {
 }
 export function ground(scene, l) {
   bakeStreetMaterials(photos);
+  // Datum for the evening wash lights recessed in the statue plinth.
+  scene.plinthY = l.central ? l.height(3, -48) : -10000;
   const cut = (p, emit) => cutFace(p, emit, l.mesh.step || 10);
   const [x0, z0, x1, z1] = l.bounds,
     cx = (x0 + x1) / 2,
@@ -151,8 +218,8 @@ export function ground(scene, l) {
   const fields = new Map(),
     color = new T.Color();
   const layers = {
-    base: ['granite', 7.5, '#d9d7d2'],
-    plaza: ['granite', 8.4, '#f3f1ed'],
+    base: ['granite', 7.5, '#d2d6d7'],
+    plaza: ['granite', 8.4, '#e8eae9'],
     park: ['grass', 8, '#bad980'],
     water: [null, 1, '#478398'],
     footway: ['path', 2.5, '#fffefd'],
@@ -415,11 +482,21 @@ export function ground(scene, l) {
   const pos = [],
     ind = [],
     col = [];
-  const N = 196,
-    D = 58;
+  // Concentrate azimuth samples on the actual GLO-30 northern ridgeline.
+  // Keep all high-frequency canopy variation outside the physics tile.
+  const N = l.central ? 576 : 196,
+    D = l.central ? 112 : 58;
+  const forest = new T.Color(0x365140),
+    stone = new T.Color(0xa29e91);
+  const haze = new T.Color('#a5bed3'),
+    random = (i, j) => {
+      const v = Math.sin(i * 791.1 + j * 593.7) * 34913;
+      return v - Math.floor(v);
+    };
   for (let i = 0; i <= D; i++)
     for (let j = 0; j < N; j++) {
-      const angle = (2 * Math.PI * j) / N,
+      const u = (2 * Math.PI * j) / N - Math.PI;
+      const angle = l.central ? u - 0.81 * Math.sin(u) - Math.PI / 2 : (2 * Math.PI * j) / N,
         a = Math.cos(angle),
         b = Math.sin(angle);
       const edge = Math.min(496 / Math.abs(a), 616 / Math.abs(b)),
@@ -427,12 +504,24 @@ export function ground(scene, l) {
         x = cx + a * r,
         z = cz + b * r;
       const h = i ? absolute(x, z) : l.height(x, z) - 2;
-      pos.push(x, h, z);
+      const wooded = l.central && h > 96 && i > 0;
+      const grain = random(i, j);
+      pos.push(x, h + (wooded ? (grain - 0.45) * 5 : 0), z);
       const normal = (absolute(x + 20, z + 14) - absolute(x - 20, z - 14)) / 45;
       color
         .set(h > 95 ? '#456353' : '#657c78')
         .multiplyScalar(1.04 - Math.max(-0.45, Math.min(0.42, normal)));
-      color.lerp(new T.Color('#d5e4ed'), 0.28 + 0.7 * (1 - Math.exp(-r / 4350)));
+      if (wooded) {
+        const dx = (absolute(x + 14, z) - absolute(x - 14, z)) / 28;
+        const dz = (absolute(x, z + 15) - absolute(x, z - 15)) / 30;
+        const slope = Math.hypot(dx, dz),
+          sun = Math.max(0.26, Math.min(1.35, (0.81 - 0.59 * dx - 0.32 * dz) / Math.hypot(1, slope)));
+        color
+          .copy(forest)
+          .lerp(stone, Math.min(0.9, Math.max(0, (slope - 0.65) * 1.38 + (grain - 0.52) * 0.31)));
+        color.multiplyScalar((0.79 + 0.41 * grain) * sun);
+        color.lerp(haze, 0.034 + 0.21 * (1 - Math.exp(-r / 5700)));
+      } else color.lerp(haze, 0.08 + 0.47 * (1 - Math.exp(-r / 6200)));
       col.push(color.r, color.g, color.b);
       if (i) {
         const k = i * N + j,

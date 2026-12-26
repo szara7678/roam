@@ -1,3 +1,4 @@
+import { fleet, envelopes } from './fleet.js';
 import R from '@dimforge/rapier3d-compat';
 import earcut from 'earcut';
 import { layout, clamp, len, gps, rng } from './layout.js';
@@ -6,6 +7,7 @@ export async function init() {
   await R.init();
 }
 export const robots = {
+  ...envelopes,
   rover: [0.56, 0.91, 4.8],
   humanoid: [0.36, 1.74, 2.5],
   walk: [0.33, 1.74, 2.7],
@@ -162,9 +164,12 @@ export class Sim {
     );
   }
   spawn(type, x = this.pos.x, z = this.pos.z, yaw = this.pos.yaw) {
+    if (!Object.hasOwn(robots, type)) throw new Error('Unknown agent');
     this.stop();
     if (this.body) this.world.removeRigidBody(this.body);
     this.type = type;
+    this.profile = fleet[type] || null;
+    this.laserHeight = this.profile?.laser ?? 0.42;
     const [r, h] = robots[type];
     this.height = h;
     this.radius = r;
@@ -182,22 +187,35 @@ export class Sim {
     );
     this.col = this.world.createCollider(
       R.ColliderDesc.cylinder(h / 2, r)
-        .setFriction(0.02)
-        .setMass(type === 'rover' ? 48 : 70),
+        .setFriction(this.profile ? 0.002 : 0.02)
+        .setFrictionCombineRule(
+          this.profile ? R.CoefficientCombineRule.Min : R.CoefficientCombineRule.Average,
+        )
+        .setMass(this.profile?.mass ?? (type === 'rover' ? 48 : 70)),
       this.body,
     );
     this.world.step();
     this.sense();
   }
   scanRay(origin, dir, max = 30) {
-    const r = this.world.castRay(new R.Ray(origin, dir), max, true, undefined, undefined, this.col, this.body);
+    const r = this.world.castRay(
+      new R.Ray(origin, dir),
+      max,
+      true,
+      undefined,
+      undefined,
+      this.col,
+      this.body,
+    );
     return r ? r.timeOfImpact : max;
   }
   sense() {
     const { x, y, z, yaw } = this.pos;
     this.scan = Array.from({ length: 120 }, (_, i) => {
       const a = yaw + (Math.PI * i) / 60;
-      return round(this.scanRay({ x, y: y + 0.42, z }, { x: -Math.sin(a), y: 0, z: -Math.cos(a) }));
+      return round(
+        this.scanRay({ x, y: y + this.laserHeight, z }, { x: -Math.sin(a), y: 0, z: -Math.cos(a) }),
+      );
     });
     this.near = Math.min(...this.scan);
   }
@@ -276,7 +294,9 @@ export class Sim {
     }[kind];
     const y = this.H(x, z) + (mass ? 2.5 : h / 2);
     const body = this.world.createRigidBody(
-      (mass ? R.RigidBodyDesc.dynamic() : R.RigidBodyDesc.fixed()).setTranslation(x, y, z).setCcdEnabled(true),
+      (mass ? R.RigidBodyDesc.dynamic() : R.RigidBodyDesc.fixed())
+        .setTranslation(x, y, z)
+        .setCcdEnabled(true),
     );
     this.world.createCollider(
       R.ColliderDesc.cuboid(w / 2, h / 2, d / 2)
@@ -355,6 +375,7 @@ export class Sim {
     this.result = {
       status,
       mode: this.type,
+      robot: this.profile?.name ?? null,
       scene: this.scene.name,
       task: j.delivery ? 'delivery' : 'navigation',
       policy: j.policy,
@@ -376,7 +397,7 @@ export class Sim {
     const j = this.job;
     if (!j) return;
     j.closest = Math.min(this.near, j.closest);
-    if (len(this.pos, j.lastPos) > 0.65) {
+    if (len(this.pos, j.lastPos) > (this.profile ? 0.18 : 0.65)) {
       j.last = this.t;
       j.lastPos = { ...this.pos };
     }
@@ -384,7 +405,7 @@ export class Sim {
       this.report('blocked');
       return;
     }
-    if (this.route.length === 1 && len(this.pos, this.route[0]) < 0.72) {
+    if (this.route.length === 1 && len(this.pos, this.route[0]) < (this.profile ? 0.25 : 0.72)) {
       if (len(this.pos, j.stops[j.stage]) > 1.05) {
         this.report('blocked');
         return;
@@ -401,7 +422,8 @@ export class Sim {
       }
       this.note('picked');
     }
-    while (this.route.length > 1 && len(this.pos, this.route[0]) < 1.08) this.route.shift();
+    while (this.route.length > 1 && len(this.pos, this.route[0]) < (this.profile ? 0.51 : 1.08))
+      this.route.shift();
     if (
       this.t > this.nextPlan &&
       (this.t - j.last > 1.6 || Math.min(...this.scan.slice(0, 6), ...this.scan.slice(-5)) < 2.5)
@@ -466,6 +488,11 @@ export class Sim {
           v: forward * robots[this.type][2] * (boost ? 1.55 : 1),
           w: turn * (this.type === 'bike' ? 1.68 : 2.35),
         };
+    if (this.profile) {
+      const { speed, turn: limit } = this.profile;
+      cmd.v = clamp(cmd.v, -speed, speed);
+      cmd.w = clamp(this.job ? cmd.w : turn * limit, -limit, limit);
+    }
     this.action = [cmd.v, cmd.w];
     const grade = this.scene.grade(this.pos.x, this.pos.z, this.pos.yaw);
     const demand =
@@ -473,7 +500,10 @@ export class Sim {
       (1 +
         Math.max(-0.09, grade * Math.sign(cmd.v)) *
           (this.type === 'bike' ? 4.3 : this.type === 'rover' ? 1.6 : 2.5));
-    this.v += clamp(demand - this.v, -dt * 7.5, dt * 5.3);
+    if (this.profile) {
+      const { accel, speed } = this.profile;
+      this.v += clamp(clamp(demand, -speed, speed) - this.v, -dt * accel, dt * accel);
+    } else this.v += clamp(demand - this.v, -dt * 7.5, dt * 5.3);
     this.w += (cmd.w - this.w) * 0.32;
     this.pos.yaw = angle(this.pos.yaw + this.w * dt);
     const a = this.pos.yaw,
@@ -516,7 +546,7 @@ export class Sim {
   // never the control policy. Ranges are slant distances along unit rays.
   groundScan() {
     const { x, y, z, yaw } = this.pos;
-    const originHeightM = 0.42,
+    const originHeightM = this.laserHeight,
       tiltDownDeg = 6,
       maxRangeM = 12;
     const origin = { x, y: y + originHeightM, z };
@@ -558,6 +588,8 @@ export class Sim {
       policy: this.job?.policy || null,
       scene: this.scene.name,
       type: this.type,
+      laserHeightM: this.laserHeight,
+      ...(this.profile ? { robot: this.profile.name, cameraMountM: this.profile.cam } : {}),
       x: round(x),
       y: round(y),
       z: round(z),

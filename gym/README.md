@@ -11,7 +11,7 @@ npm ci
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r gym/requirements.txt
-python gym/example.py --scenario seoul --mode rover --seed 890
+python gym/example.py --scenario seoul --mode burger --seed 890
 python gym/example.py --scenario factory --mode walk
 python gym/test_env.py
 ```
@@ -26,7 +26,7 @@ Node 실행 파일을 찾지 못하면 환경변수 `ROAM_NODE`에 실행 파일
 from roam_env import RoamEnv
 from example import act
 
-with RoamEnv('factory', mode='rover', crowd=0, max_steps=400) as env:
+with RoamEnv('factory', mode='leo', crowd=0) as env:
     obs, info = env.reset(seed=890, options={
         'goal_xz': [0, -8],
         'yaw_jitter_deg': 25,
@@ -43,7 +43,19 @@ with RoamEnv('factory', mode='rover', crowd=0, max_steps=400) as env:
 | `seoul` | (7, −15) | 동쪽 | (47, −15) 세종대로 건너편 |
 | `factory` | (0, 14) | 북쪽 | (0, −14) 물류 실습장 중앙 통로 |
 
-단위는 m이며 +x는 동쪽, +z는 남쪽입니다. 지도 ZIP의 ENU 좌표와 다릅니다. `mode`는 `walk`, `bike`, `rover`, `humanoid` 중 하나입니다. `crowd`는 보행자 수로 기본값 0, 최댓값 45입니다. 광장의 차량은 기본 설정으로 계속 움직입니다.
+단위는 m이며 +x는 동쪽, +z는 남쪽입니다. 지도 ZIP의 ENU 좌표와 다릅니다. `crowd`는 보행자 수로 기본값 0, 최댓값 45입니다. 광장의 차량은 기본 설정으로 계속 움직입니다.
+
+### 기체와 에피소드 길이
+
+| `mode` | 기체 | 시뮬레이션 최고 속도 | 두 합성 라이다의 높이 | 기본 `max_steps` |
+|---|---|---:|---:|---:|
+| `leo` | Leo Rover 1.7 | 0.40 m/s | 0.268 m | 2400 |
+| `burger` | TurtleBot3 Burger | 0.22 m/s | 0.170 m | 2400 |
+| `waffle` | TurtleBot3 Waffle Pi | 0.26 m/s | 0.122 m | 2400 |
+| `toddler` | ToddlerBot 2.0 | 0.25 m/s | 0.360 m | 2400 |
+| `rover`, `humanoid`, `walk`, `bike` | 기존 모드 | 모드별 상이 | 0.420 m | 400 |
+
+`mode`를 생략하면 기존 `rover`를 사용합니다. 센서 높이는 차량 바닥 원점 기준이며 시뮬레이션을 위한 설정값입니다. 실제 기체의 센서 유무와 위치는 별도로 확인하세요. 새 기체에서는 세종대로 40 m를 주행할 시간을 확보하기 위해 기본 240초를 허용합니다. `max_steps`를 직접 지정하면 해당 값이 우선합니다.
 
 `reset(seed=...)`은 물리 세계를 새로 만들고 Node 프로세스는 재사용합니다. 입력 시드의 하위 32비트를 보행자 시뮬레이션에 사용합니다. 두 가지 선택 사항을 `options`로 지정할 수 있습니다.
 
@@ -61,17 +73,22 @@ with RoamEnv('factory', mode='rover', crowd=0, max_steps=400) as env:
 | `lidar` | 120 | 수평 라이다 거리(m), 최대 30 m |
 | `ground_lidar` | 120 | 6° 하향 라이다 빗거리(m), 최대 12 m |
 
-두 센서는 높이 0.42 m에서 정면을 시작으로 왼쪽으로 3°씩 회전합니다. `info`에는 시뮬레이션 시간, 위치와 방향, 목표, 이동거리, 접촉 횟수, 노면과 `ground_labels`가 있습니다. 라벨은 시뮬레이터의 정답으로 기본 정책 관측에 포함되지 않습니다. [지형과 센서 설명](../elevation/README.md)을 참고하세요.
+두 센서는 정면을 시작으로 왼쪽으로 3°씩 회전합니다. `info['mode']`와 `info['robot']`으로 기체를 구분합니다. 기존 모드의 `robot`은 `None`입니다. `laser_height_m`과 `ground_laser_height_m`은 수평 및 하향 라이다 높이입니다. `info`에는 시뮬레이션 시간, 위치와 방향, 목표, 이동거리, 접촉 횟수, 노면과 `ground_labels`가 있습니다. 라벨은 시뮬레이터의 정답으로 기본 정책 관측에 포함되지 않습니다. [지형과 센서 설명](../elevation/README.md)을 참고하세요.
 
-매 단계 보상은 이전 목표 거리에서 새 목표 거리를 뺀 값에서 0.01과 0.002 × turn²을 차감합니다. 수평거리 0.72 m 이내 도착 시 10점을 더하고, 충돌이나 수면 진입 시 5점을 뺍니다. 같은 물리 단계에서 두 조건을 만족하면 충돌을 우선합니다. 도착과 충돌은 `terminated=True`로 끝납니다. 제한 시간에 이르면 `truncated=True`이며 기본 400회는 40초입니다. `info['status']` 값은 `running`, `success`, `collision`, `timeout` 중 하나입니다.
+매 단계 보상은 이전 목표 거리에서 새 목표 거리를 뺀 값에서 0.01과 0.002 × turn²을 차감합니다. 기존 실험과 비교할 수 있도록 Gym에서는 기체 크기에 관계없이 목표까지 수평거리 0.72 m 이내 도착 시 10점을 더하고, 충돌이나 수면 진입 시 5점을 뺍니다. 같은 물리 단계에서 두 조건을 만족하면 충돌을 우선합니다. 도착과 충돌은 `terminated=True`로 끝납니다. 제한 시간에 이르면 `truncated=True`입니다. `info['status']` 값은 `running`, `success`, `collision`, `timeout` 중 하나입니다.
 
 반복 학습에서는 같은 환경의 `reset()`을 호출합니다. 병렬 실행 시 각 작업 프로세스 안에서 별도 환경을 만들고 종료할 때 `close()`를 호출하거나 `with`를 사용합니다. 프로세스 간에는 표준 입출력으로 줄마다 JSON 한 건씩 교환합니다. 서버나 네트워크 포트가 필요하지 않습니다.
 
 ## 재현 검사
 
-`test_env.py`는 Gymnasium의 `check_env`를 두 장면에 적용합니다. 동일 시드 재현, 보행자 변화, 한 프로세스 재사용, 잘못된 입력 거부, 충돌 종료, 시간 제한과 4개 모드의 목표 도달을 검사합니다. 아래는 기본 목표, 보행자 0명, 시드 890, 예시 제어기로 실행한 시뮬레이션 시간입니다. 학습 정책의 일반화 성능은 별도 평가가 필요합니다.
+`test_env.py`는 Gymnasium의 `check_env`를 두 장면에 적용합니다. 동일 시드 재현, 보행자 변화, 한 프로세스 재사용, 잘못된 입력 거부, 충돌 종료, 기체별 센서 높이, 시간 제한과 8개 모드의 목표 도달을 검사합니다. 아래는 기본 목표, 보행자 0명, 시드 890, 예시 제어기로 실행한 시뮬레이션 시간입니다. 네 로봇 프로필은 두 코스 모두 접촉 없이 목표에 도달했습니다. 학습 정책의 일반화 성능은 별도 평가가 필요합니다.
 
-| 장면 | 도보 | 자전거 | 로버 | 휴머노이드 |
+| 장면 | Leo Rover | Burger | Waffle Pi | ToddlerBot |
+|---|---:|---:|---:|---:|
+| 세종대로 횡단 | 100.017초 | 181.383초 | 153.650초 | 159.750초 |
+| 물류 실습장 | 70.333초 | 127.767초 | 108.133초 | 112.450초 |
+
+| 장면 | 도보 | 자전거 | 기존 로버 | 기존 휴머노이드 |
 |---|---:|---:|---:|---:|
 | 세종대로 횡단 | 14.950초 | 5.233초 | 8.650초 | 16.133초 |
 | 물류 실습장 | 10.767초 | 3.983초 | 6.233초 | 11.600초 |

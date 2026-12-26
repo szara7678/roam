@@ -1,4 +1,4 @@
-# Contributing to ROAM Seoul
+# Contributing to ROAM
 
 Please include a reproducible location or synthetic scene, robot mode, random seed and expected outcome. For graphics, add a before/after pair at matching coordinates and camera angles. For motion, report goal error and contacts alongside completion time. Document the origin and redistribution terms of map data and assets.
 
