@@ -1,0 +1,26 @@
+{
+  "status": "success",
+  "mode": "antbot",
+  "robot": "ROBOTIS AI AntBot",
+  "scene": "seoul",
+  "task": "navigation",
+  "policy": "ROAM-MyDrive",
+  "start": {
+    "x": 7.025681495666504,
+    "y": 30.740313903808595,
+    "z": -15,
+    "yaw": 0
+  },
+  "goal": {
+    "x": 6.966,
+    "z": -34.135
+  },
+  "duration": 24.15,
+  "distance": 18.9302,
+  "collisions": 0,
+  "closestRay": 1.6085,
+  "reroutes": 5,
+  "goalError": 0.2051,
+  "energyWh": 0.3165,
+  "stopMps": 0.0009
+}

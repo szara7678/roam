@@ -1,21 +1,42 @@
-# ROAM · Robot navigation on real maps
+# ROAM · Train a robot on a city map
 
-**[Try the public demo](https://roam-seoul-lab-8621.skzosxm2.chatgpt.site/demo.html)**　 ·　 [Drive in 3D](https://roam-seoul-lab-8621.skzosxm2.chatgpt.site/)　 ·　 [48-second film](https://roam-seoul-lab-8621.skzosxm2.chatgpt.site/film12.html)　 ·　 [한국어](README.ko.md)　 ·　 [日本語](README.ja.md)
+**[Launch the 3D simulator ↗](https://szara7678.github.io/roam/)**　 ·　 [Watch the 59-second walkthrough](https://szara7678.github.io/roam/tour.html)　 ·　 [한국어](README.ko.md)　 ·　 [日本語](README.ja.md)
 
-[![AntBot in a simulated crowd in Seoul. Open the interactive comparison.](docs/roam-demo.gif)](https://roam-seoul-lab-8621.skzosxm2.chatgpt.site/demo.html)
+Where would you send a delivery robot in your neighborhood? Pick a starting point in Seoul, put pedestrians in its path and teach it to drive from your own demonstration. Then set a destination and watch what it does.
 
-ROAM is an open-source simulator for testing mobile robot navigation on city maps. Pick a route, change the crowd, record synchronized sensors and replay a failure with another controller. The first map covers Seoul.
+ROAM is an open-source navigation simulator. The interactive lab runs in your browser with a Korean interface. Use a desktop with WebGL 2, a mouse and a keyboard. The first load includes 3D assets and map data.
 
-## Try two runs in your browser
+[![Actual browser capture of location selection, robot switching, placement, training and a navigation test](docs/live.webp)](https://szara7678.github.io/roam/tour.html)
+
+## Your first drive
+
+| Step | What to do |
+| --- | --- |
+| 01 · Choose a site | Open **서울 전역** and choose a point on the map. Try Gwanghwamun Plaza in Jongno. |
+| 02 · Switch robots | Open **로봇 선택** and choose **ROBOTIS AI AntBot**. Compare the view with a rover or a humanoid. |
+| 03 · Set the scene | Place a pedestrian or a barrier by clicking the ground. Leave room to steer. |
+| 04 · Demonstrate | Start **기록 시작**. Drive with **W A S D** for at least 20 simulated seconds, including gentle turns. Stop with **기록 중지**. |
+| 05 · Train | Click **현재 기록으로 학습**. ROAM fits a small behavioral clone to the recorded commands and selects it for navigation. |
+| 06 · Test | Choose a destination on the ground. Check the outcome, change one obstacle and repeat. |
+
+The clone uses local goal and LiDAR features. Camera frames are optional sensor data. Keep the tab open or export your data before reloading. Robot motion and city geometry are approximations. A simulated arrival does not establish field performance.
+
+### What happened in the video?
+
+In Gwanghwamun Plaza, the 36.6-second keyboard demonstration included one contact. Of 366 frames, 257 were usable for training. After a reset, the learned policy drove 18.93 m in 24.15 simulated seconds with zero collisions, stopping 0.21 m from the goal. This is a single run. [Inspect the exported result](docs/live-result.json).
+
+The film uses frames captured on the public site. Click markers and bilingual captions were added in editing. Time is compressed and capture intervals vary.
+
+## [Compare two recorded runs](https://szara7678.github.io/roam/demo.html)
 
 **No account, installation or local GPU setup required for the comparison.** Both panels share a simulation clock. Drag the timeline, click the speed chart or switch to half speed. Each side freezes when the robot makes contact or reaches its goal.
 
 | Gwanghwamun · 60 pedestrians | ROAM-RL | ROAM-Fusion |
 | :--- | ---: | ---: |
-| [Wet pavement · 9 kg · seed 12156](https://roam-seoul-lab-8621.skzosxm2.chatgpt.site/demo.html?seed=12156) | Contact at 6.83 s | Arrived in 11.82 s |
-| [Dry pavement · 2 kg · seed 12106](https://roam-seoul-lab-8621.skzosxm2.chatgpt.site/demo.html?seed=12106) | Arrived in 8.93 s | Contact at 7.05 s |
+| [Wet pavement · 9 kg · seed 12156](https://szara7678.github.io/roam/demo.html?seed=12156) | Contact at 6.83 s | Arrived in 11.82 s |
+| [Dry pavement · 2 kg · seed 12106](https://szara7678.github.io/roam/demo.html?seed=12106) | Arrived in 8.93 s | Contact at 7.05 s |
 
-These examples were selected because the outcomes reverse. The pedestrian paths and payload also change between seeds. Use **Replay in 3D** to change the camera, or [inspect all 10,000 trials](https://roam-seoul-lab-8621.skzosxm2.chatgpt.site/results.html). The comparison supports English and Korean. The driving and analysis interfaces use Korean.
+These examples were selected because the outcomes reverse. The pedestrian paths and payload also change between seeds. Use **Replay in 3D** to change the camera, or [inspect all 10,000 trials](https://szara7678.github.io/roam/results.html). The comparison supports English and Korean. The driving and analysis interfaces use Korean.
 
 ## What you can do
 

@@ -1,10 +1,10 @@
 # ROAM · 実際の地図を使ったロボット走行シミュレーター
 
-[ブラウザで比較する](https://roam-seoul-lab-8621.skzosxm2.chatgpt.site/demo.html) · [English](README.md) · [한국어](README.ko.md)
+**[3D シミュレーターを開く](https://szara7678.github.io/roam/)** · [操作動画を見る](https://szara7678.github.io/roam/tour.html) · [English](README.md) · [한국어](README.ko.md)
 
-[![ソウルの光化門広場を走る AntBot](docs/roam-demo.gif)](https://roam-seoul-lab-8621.skzosxm2.chatgpt.site/demo.html)
+[![地図での場所選びから走行テストまで](docs/live.webp)](https://szara7678.github.io/roam/tour.html)
 
-ROAM は都市の地図を使い、移動ロボットの走行方策を学習・評価するオープンソースのシミュレーターです。比較デモは登録もインストールも不要です。比較画面は英語と韓国語、詳細画面は韓国語で利用できます。
+ソウルの地図で出発地点を選び、ロボットを切り替えて歩行者や障害物を配置します。WASD で走行を記録し、そのデータで学習したモデルに目的地を指定できます。操作画面は韓国語です。
 
 ## まずは二つの事例を比較
 
@@ -12,8 +12,8 @@ ROAM は都市の地図を使い、移動ロボットの走行方策を学習・
 
 | 条件 | RL | Fusion |
 | --- | --- | --- |
-| [濡れた路面・積載9 kg](https://roam-seoul-lab-8621.skzosxm2.chatgpt.site/demo.html?seed=12156) | 6.83秒で接触 | 11.82秒で到着 |
-| [乾いた路面・積載2 kg](https://roam-seoul-lab-8621.skzosxm2.chatgpt.site/demo.html?seed=12106) | 8.93秒で到着 | 7.05秒で接触 |
+| [濡れた路面・積載9 kg](https://szara7678.github.io/roam/demo.html?seed=12156) | 6.83秒で接触 | 11.82秒で到着 |
+| [乾いた路面・積載2 kg](https://szara7678.github.io/roam/demo.html?seed=12106) | 8.93秒で到着 | 7.05秒で接触 |
 
 二つの事例では歩行者の軌跡も変わります。路面だけの効果は判断できません。
 

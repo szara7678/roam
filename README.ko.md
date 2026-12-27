@@ -1,14 +1,19 @@
-# ROAM · v1.2
+# ROAM · 도시 지도에서 로봇을 학습시키고 주행을 시험하세요
 
-**[설치 없이 두 정책 비교하기](https://roam-seoul-lab-8621.skzosxm2.chatgpt.site/demo.html?lang=ko)** · [3D 자유 주행](https://roam-seoul-lab-8621.skzosxm2.chatgpt.site/) · [English](README.md) · [日本語](README.ja.md)
+**[3D 시뮬레이터 실행](https://szara7678.github.io/roam/)** · [59초 사용 영상](https://szara7678.github.io/roam/tour.html) · [English](README.md) · [日本語](README.ja.md)
 
-[![ROAM · 서울 한복판에서 로봇을 훈련하다 · 48초 영상](docs/cover12.jpg)](https://github.com/szara7678/roam/raw/refs/heads/main/docs/roam12.mp4)
+[![광화문광장 선택부터 시범 학습과 자동 주행까지](docs/live.webp)](https://szara7678.github.io/roam/tour.html)
 
-**[홍보 영상 보기 · 48초](https://github.com/szara7678/roam/raw/refs/heads/main/docs/roam12.mp4)**　[주행 결과 10,000건](reports/v12.md)　[재현 방법](policy/ANTBOT12.md)　[센서 모델과 검증](docs/sensor12.md)　[그래픽 전후 비교](docs/street12.jpg)
+WebGL 2를 지원하는 PC 브라우저에서 마우스와 키보드로 시작하세요. 처음 열면 서울 지도와 3D 데이터를 불러옵니다.
 
-지도에서 출발점과 목적지를 고르고 보행자와 장애물을 배치합니다. 로봇의 카메라와 LiDAR를 기록하고, 같은 상황에서 정책이 어떻게 달라지는지 재생할 수 있습니다. 첫 지도로 서울을 지원합니다.
+1. **서울 전역**에서 종로구 광화문광장을 선택하고 **여기서 시작**을 누릅니다.
+2. **로봇 선택**에서 기체를 바꿔 보고 AntBot을 선택합니다.
+3. **배치**에서 보행자, 방호벽, 안전콘을 각각 선택한 후 바닥을 클릭합니다.
+4. **기록 → 기록 시작**을 누르고 WASD로 20초 이상 전진과 좌우 회전을 시연합니다.
+5. **기록 중지 → 현재 기록으로 학습**을 누릅니다.
+6. **테스트 → 시작 위치로 돌아가기**를 누른 뒤 **목적지 → 목적지 찍기**로 바닥을 클릭합니다. 도착 후 **테스트 → 최근 결과 보기**에서 결과를 저장할 수 있습니다.
 
-Explore urban routes, capture synchronized robot observations and replay a failure under another controller. The [film](docs/film12.md) uses frames rendered by the simulator. The [benchmark](reports/v12.md) covers four short routes in Seoul. The 3D viewer visualizes the trajectory recorded by a planar model with synthetic sensing.
+공개 데모를 연속 캡처하고 클릭 위치와 자막을 더한 영상입니다. 수동 시범에서 접촉 1회가 있었고 학습 후 자동 주행 1회에서는 24.15초 동안 18.93m를 이동해 충돌 없이 도착했습니다. [결과 JSON](docs/live-result.json) · [정책 비교 데모](https://szara7678.github.io/roam/demo.html?lang=ko)
 
 ## 직접 실행하기
 

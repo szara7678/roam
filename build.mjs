@@ -104,3 +104,7 @@ fs.copyFileSync('film12.html', out + '/film12.html');
 
 import { buildDemo } from "./showcase/build.mjs";
 buildDemo(out);
+
+for (const name of ['live.mp4', 'tour.html', 'live-result.json']) {
+  fs.copyFileSync('docs/' + name, out + '/' + name);
+}
