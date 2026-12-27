@@ -101,3 +101,6 @@ for (const [entry, name] of [
 
 for (const file of ['roam12.mp4', 'cover12.jpg']) fs.copyFileSync('docs/' + file, out + '/' + file);
 fs.copyFileSync('film12.html', out + '/film12.html');
+
+import { buildDemo } from "./showcase/build.mjs";
+buildDemo(out);

@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1116">
+<title>ROAM — Replay the same street with two robot policies</title>
+<meta name="description" content="Compare AntBot navigation policies in Seoul. Scrub two synchronized runs, inspect a contact and try the full simulator.">
+<meta property="og:image" content="https://roam-seoul-lab-8621.skzosxm2.chatgpt.site/cover12.jpg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090f14;color:#f5f9fa;font:15px/1.5 system-ui,sans-serif;--m:#78f9d4;--b:#25343e;--a:#ffc190;--txt:#adc0cc;word-break:keep-all}main,header{width:min(1120px,92%);margin:auto}a{color:var(--m);text-decoration:none}a:hover{text-decoration:underline}header,.flex,nav,.tools,.top,.control{display:flex;align-items:center;justify-content:space-between;gap:16px}header{height:72px;border-bottom:1px solid var(--b)}.logo{display:flex;align-items:center;gap:8px;font-size:24px;font-weight:900;letter-spacing:-.05em}svg{display:block}.logo svg{width:34px;fill:var(--m)}button,select,.primary{background:#192630;color:white;border:1px solid var(--b);font:600 14px system-ui;cursor:pointer;border-radius:8px;padding:10px 15px}.primary,#play{background:var(--m);color:#09241c;border:none}button:hover,select:hover{border-color:var(--m)}nav a{color:white;font-weight:600}.top{margin:31px 0 22px;align-items:end;flex-wrap:wrap}small,.mono,.badge,.time{font:12px ui-monospace,monospace;letter-spacing:.085em;color:var(--m)}h1{letter-spacing:-.045em;font-size:clamp(30px,3.6vw,47px);line-height:1.15;margin:9px 0}p{margin:5px 0;color:var(--txt)}.switch{display:flex;padding:4px;gap:3px;border:1px solid var(--b);border-radius:11px}button[aria-pressed]{background:none;border:1px solid transparent;color:var(--txt)}button[aria-pressed=true]{background:#233644;color:white}.stage{background:#101c25;border:1px solid var(--b);border-radius:15px;overflow:hidden}.film{position:relative;aspect-ratio:1280/516;background:#111e28}video{width:100%;height:100%;display:block}.split{position:absolute;top:0;left:50%;bottom:0;width:3px;background:#101c25}.two{display:grid;grid-template-columns:1fr 1fr}.overlay{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#06111b55,transparent 24%,transparent 64%,#04111ae8)}.side{display:flex;flex-direction:column;align-items:start;justify-content:space-between;padding:18px 22px}.badge{background:#071720df;color:var(--a);padding:7px 10px;border-radius:6px;font-weight:700}.side:nth-child(2) .badge{color:var(--m)}strong{font-size:clamp(18px,2.5vw,32px);letter-spacing:-.04em;font-variant-numeric:tabular-nums}em{font-size:.5em;font-style:normal;font-weight:500}.control{padding:15px 20px;gap:15px}.time{color:white;letter-spacing:0;font-size:14px}input{flex:1;min-width:24px;accent-color:var(--m);cursor:pointer}#play{width:90px}.chart{padding:0 22px 14px}.chart svg{width:100%;height:78px;cursor:crosshair;background:repeating-linear-gradient(#24323c 0 1px,transparent 1px 38px)}.chart .flex{margin:0 0 9px;color:var(--txt);font-size:12px}.chart i{color:var(--a);font-style:normal}.chart b{color:var(--m)}.tools{flex-wrap:wrap;margin-top:16px}.tools a{font-weight:650}.desc{margin:22px 0;padding:20px 0 28px;border-top:1px solid var(--b);display:grid;grid-template-columns:1fr 1fr;gap:32px}.desc p,footer{font-size:14px}h2{font-size:18px;letter-spacing:-.02em;margin:0 0 7px}footer{color:var(--txt);padding-bottom:30px}#lang{padding:6px 9px;font-size:12px}a:focus-visible,button:focus-visible{outline:2px solid var(--a)}
+@media(max-width:730px){header{height:58px}nav{gap:12px;font-size:13px}nav .primary{display:none}.top{margin:21px 0 13px;gap:10px}.top p{font-size:13px}.switch{width:100%}.switch button{flex:1;padding:7px 4px}.side{padding:7px}.badge{font-size:10px;letter-spacing:.02em;padding:4px 6px}.control{padding:12px 10px;gap:8px}.time{font-size:11px}#play,select{font-size:12px;padding:9px 6px}#play{width:59px}.chart{padding:0 10px 11px}.chart svg{height:68px}.desc{grid-template-columns:auto;gap:15px;margin:15px 0}.tools{gap:12px;font-size:13px}.tools .primary{width:100%;text-align:center}.mono{font-size:11px}.chart .flex{font-size:11px}.logo{font-size:20px}.logo svg{width:28px}}
+</style></head>
+<body><header><div class="logo"><svg viewBox="0 0 38 32"><path d="M2 27 14 5H33L28 14H19L12 27ZM18 25 22 18H29L35 27H20Z"/></svg>ROAM</div><nav><button id="lang">한국어</button><a href="https://github.com/szara7678/roam">GitHub</a><a class="primary" href="./index.html" data-k="직접 주행하기">Drive in 3D</a></nav></header>
+<main><div class="top"><div><small>SEOUL　/　GWANGHWAMUN　·　ANTBOT</small><h1 data-k="같은 거리, 두 가지 주행 정책">One street, two policies</h1><p data-k="같은 보행자 60명과 출발 조건에서 감속 모델이 주행에 미치는 영향을 비교하세요.">Watch how a learned brake changes the run with the same 60 pedestrians.</p></div>
+<div class="switch"><button aria-pressed="true" id="wet" data-k="젖은 노면 · 12156">Wet · 12156</button><button aria-pressed="false" id="dry" data-k="마른 노면 · 12106">Dry · 12106</button></div></div>
+<section class="stage"><div class="film">
+<video muted playsinline preload="auto" id="movie" aria-label="Synchronized simulated policy replays"></video><div class="split"></div><div class="overlay two">
+<div class="side"><span class="badge">ROAM-RL</span><strong id="left"></strong></div><div class="side"><span class="badge">ROAM-Fusion</span><strong id="right"></strong></div>
+</div></div>
+<div class="control"><button id="play">Play</button><input id="bar" aria-label="Timeline" type="range" min="0" step=".01" value="0"><span id="clock" class="time"></span><select id="rate" aria-label="Playback speed"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select></div>
+<div class="chart"><div class="flex"><span data-k="속도 (m/s)">Speed (m/s)</span><span><i>━ RL</i>　<b>━ Fusion</b></span></div>
+<svg id="plot" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-label="Speed chart"><g fill="none" stroke-width="2.7"><path id="a" stroke="#ffc190"/><path id="b" stroke="#78f9d4"/></g><path id="cursor" stroke="white" stroke-width="2"/></svg></div></section>
+<div class="tools"><a id="rl" data-k="RL 3D 재생">Replay RL in 3D</a><a id="fusion" data-k="Fusion 3D 재생">Replay Fusion in 3D</a><a id="all" data-k="1만 회 분석실">Explore 10,000 runs</a><a href="./index.html" class="primary" data-k="직접 주행하기">Drive in 3D</a></div>
+<div class="desc"><div><h2 data-k="두 사례의 결과가 뒤집힙니다">Try the other seed</h2><p data-k="두 정책의 결과가 달라진 사례를 골랐습니다. 시드마다 보행 궤적과 적재량도 달라집니다. 2,000쌍에서 Fusion만 성공한 경우는 38건, RL만 성공한 경우는 31건입니다.">These two examples have opposite outcomes. Pedestrian paths and payload also vary between seeds. Of 2,000 paired trials, Fusion alone finished 38 and RL alone finished 31.</p></div>
+<div><h2 data-k="실험 조건">What you're seeing</h2><p data-k="지도 기반 16 m 구간의 2.5D 시뮬레이션을 3D로 녹화했습니다. 각 주행은 접촉 또는 도착 시 멈춥니다. 시뮬레이터와 분석실의 상세 메뉴는 한국어입니다.">These are synchronized 3D recordings of a 16 m planar simulation. Each side freezes on contact or arrival. The full simulator and analysis tools have Korean controls.</p></div></div>
+<footer><a href="./film12.html" data-k="48초 소개 영상">Watch the 48 s film</a>　·　© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>　·　Copernicus DEM</footer></main>
+<script>
+const data=/*DATA*/, $=id=>document.getElementById(id),v=$('movie'),bar=$('bar'),args=new URLSearchParams(location.search);
+let ko=args.get('lang')==='ko',s,d;
+function language(){
+ document.documentElement.lang=ko?'ko':'en';$('lang').textContent=ko?'English':'한국어';
+ document.querySelectorAll('[data-k]').forEach(e=>{e.dataset.en??=e.textContent;e.textContent=ko?e.dataset.k:e.dataset.en});paint()
+}
+function paint(){
+ let t=v.ended?d:Math.min(d,v.currentTime||0);
+ bar.value=t;$('clock').textContent=t.toFixed(2)+' / '+d.toFixed(2)+' s';
+ $('play').textContent=v.ended?(ko?'다시':'Replay'):v.paused?(ko?'재생':'Play'):(ko?'정지':'Pause');
+ $('cursor').setAttribute('d','M'+1000*t/d+' 0v80');
+ for(const [i,id] of ['left','right'].entries()){
+ const q=data[s][i],end=q.at(-1)[0],done=t>=end-.001,hit=end<d;
+ $(id).textContent=done?((hit?(ko?'접촉':'Contact'):(ko?'도착':'Arrived'))+' · '+end.toFixed(2)+' s'):q[Math.min(q.length-1,Math.floor(t*20))][1].toFixed(2)+' m/s';
+ $(id).style.color=done?(hit?'#ffc190':'#78f9d4'):'white'
+ }}
+function select(seed){
+ s=seed;d=Math.max(...data[s].map(q=>q.at(-1)[0]));bar.max=d;
+ $('wet').setAttribute('aria-pressed',s===12156);$('dry').setAttribute('aria-pressed',s===12106);
+ ['a','b'].forEach((id,i)=>$(id).setAttribute('d',data[s][i].map(([t,n],j)=>(j?'L':'M')+1000*t/d+' '+(77-n*35)).join(' ')));
+ let link='?area=gwanghwamun&course=crowd60&seed='+s+'&policy=ROAM-';
+ $('rl').href='./replay12.html'+link+'RL';$('fusion').href='./replay12.html'+link+'Fusion';$('all').href='./results.html'+link+'Fusion';
+ v.src='./'+s+'.mp4';v.playbackRate=+$('rate').value;paint();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)v.play().catch(paint)
+}
+$('wet').onclick=()=>select(12156);$('dry').onclick=()=>select(12106);$('lang').onclick=()=>{ko=!ko;language()};
+$('play').onclick=v.onclick=()=>{if(v.paused){if(v.ended||v.currentTime>=d)v.currentTime=0;v.play().catch(paint)}else v.pause()};
+$('rate').onchange=()=>v.playbackRate=+$('rate').value;
+bar.oninput=()=>{v.pause();v.currentTime=+bar.value;paint()};
+$('plot').onclick=e=>{const b=$('plot').getBoundingClientRect();v.pause();v.currentTime=(e.clientX-b.left)*d/b.width;paint()};
+for(const event of ['pause','play','ended','timeupdate','seeked'])v.addEventListener(event,paint);
+select(args.get('seed')==='12106'?12106:12156);language();
+function loop(){if(!v.paused)paint();requestAnimationFrame(loop)}loop()
+</script></body></html>

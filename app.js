@@ -7,6 +7,7 @@ import demo from './policy/demo.json' with { type: 'json' };
 import { fit, examples } from './policy/fit.js';
 let myDemo = null;
 const replay12 =
+  '<a class="labLink" href="./demo.html?lang=ko">RL · Fusion 동시 재생</a>' +
   '<a class="labLink" href="./results.html" target="_blank" rel="noopener">4개 지역 · 10,000회 시험과 센서 재생 ↗</a>';
 const splatLink =
   '<a class="labLink" href="./splat.html" target="_blank" rel="noopener">실사 거리 · 삿포로 3D Gaussian Splatting ↗</a>';
