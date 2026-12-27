@@ -1,10 +1,12 @@
 # ROAM · 実際の地図を使ったロボット走行シミュレーター
 
-**[3D シミュレーターを開く](https://szara7678.github.io/roam/)** · [操作動画を見る](https://szara7678.github.io/roam/tour.html) · [English](README.md) · [한국어](README.ko.md)
+**[3D シミュレーターを開く](https://szara7678.github.io/roam/?lang=ja)** · [操作動画を見る](https://szara7678.github.io/roam/tour.html) · [English](README.md) · [한국어](README.ko.md)
+
+初期表示は英語です。上部の言語メニューで日本語・英語・韓国語を選べます。走行や記録を続けながら切り替えられます。ブラウザーの保存機能が使える場合は選択を記憶します。
 
 [![地図での場所選びから走行テストまで](docs/live.webp)](https://szara7678.github.io/roam/tour.html)
 
-ソウルの地図で出発地点を選び、ロボットを切り替えて歩行者や障害物を配置します。WASD で走行を記録し、そのデータで学習したモデルに目的地を指定できます。操作画面は韓国語です。
+ソウルの地図で出発地点を選び、ロボットを切り替えて歩行者や障害物を配置します。WASD で走行を記録し、そのデータで学習したモデルに目的地を指定できます。
 
 ## まずは二つの事例を比較
 
@@ -12,8 +14,8 @@
 
 | 条件 | RL | Fusion |
 | --- | --- | --- |
-| [濡れた路面・積載9 kg](https://szara7678.github.io/roam/demo.html?seed=12156) | 6.83秒で接触 | 11.82秒で到着 |
-| [乾いた路面・積載2 kg](https://szara7678.github.io/roam/demo.html?seed=12106) | 8.93秒で到着 | 7.05秒で接触 |
+| [濡れた路面・積載9 kg](https://szara7678.github.io/roam/demo.html?lang=ja&seed=12156) | 6.83秒で接触 | 11.82秒で到着 |
+| [乾いた路面・積載2 kg](https://szara7678.github.io/roam/demo.html?lang=ja&seed=12106) | 8.93秒で到着 | 7.05秒で接触 |
 
 二つの事例では歩行者の軌跡も変わります。路面だけの効果は判断できません。
 
@@ -26,3 +28,4 @@
 Node.js 24 で `npm ci`、`npm run build`、`npm test` の順に実行します。比較は `dist/demo.html`、自由走行は `dist/index.html` を開いてください。
 
 [実験データ](reports/v12.json) · [ライセンスとデータ出典](NOTICES.txt) · [開発への参加](CONTRIBUTING.md)
+

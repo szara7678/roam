@@ -62,3 +62,6 @@ assert.equal(downtown.traffic.length, 0);
 downtown.world.free();
 await import('./policy/testFusion12.mjs');
 await import('./policy/test12.mjs');
+
+await import('./locale-test.mjs');
+await import('./walking-test.mjs');

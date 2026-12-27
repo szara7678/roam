@@ -1,0 +1,32 @@
+#roam-language {
+  background:#102432;
+  color:#89f6d7;
+  border:1px solid #436073;
+  border-radius:9px;
+  padding:6px;
+  font:600 13px/1.3 system-ui,sans-serif;
+  cursor:pointer;
+  width:93px;
+  min-width:0;
+  max-width:100%;
+  margin:0 5px;
+  pointer-events:auto;
+  flex:none;
+  height:34px;
+  align-self:center;
+}
+#roam-language:focus-visible {outline:2px solid #74f8d2}
+#roam-language option {color:white;background:#102432}
+#sim-tools #roam-language {margin-right:0}
+#panel button,#panel .cols>* {min-width:0;white-space:normal;overflow-wrap:anywhere;height:auto;min-height:40px}
+#panel .row {gap:6px}
+#panel .row > * {min-width:0;overflow-wrap:anywhere}
+#rail button {font-size:12px}
+#roam-language.compact {width:57px}
+@media(min-width:1200px){.brand #place {max-width:186px}}
+@media(max-width:1150px){#sim-tools #camera span {display:none}.brand #place {max-width:92px}}
+@media(max-width:990px){#sim-tools #camera {width:35px;padding:0}.brand .word {font-size:0;padding-right:4px;gap:0}.brand #place {max-width:86px}#modes button{padding:0 8px}}
+@media(max-width:800px){#sim-tools button,#sim-tools #camera {width:31px;padding:0}#modes button {font-size:12px;padding:0 6px}#sim-tools #roam-language{margin:0 1px}#modes button svg{display:none}}
+@media(max-width:460px){.brand #place{max-width:66px}#sim-tools #roam-language {font-size:12px;width:48px}.brand #places{padding:0 3px}#sim-tools button,#sim-tools #camera{width:28px}#sim-tools button svg{width:17px}.brand .word svg{display:block;width:19px}}
+@media(max-width:370px){.brand #place{max-width:42px}#sim-tools button,#sim-tools #camera{width:25px}}
+@media(max-width:640px){header:has(.version) .version{display:none}header:has(#back) h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header:has(#back)>div{min-width:0}header:has(#back) #roam-language{margin-left:auto}}

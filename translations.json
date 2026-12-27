@@ -1,0 +1,2686 @@
+{
+ "ROAM · 정책 비교 데모": [
+  "ROAM · Compare policies",
+  "ROAM · 方策の比較"
+ ],
+ "서울 전역 · 장소 이동": [
+  "Choose a location in Seoul",
+  "ソウルの場所を選択"
+ ],
+ "도보": [
+  "Walk",
+  "徒歩"
+ ],
+ "자전거": [
+  "Bike",
+  "自転車"
+ ],
+ "로봇 선택": [
+  "Robots",
+  "ロボット"
+ ],
+ "시뮬레이션 배속": [
+  "Simulation speed",
+  "シミュレーション速度"
+ ],
+ "카메라 전환 (C)": [
+  "Switch camera (C)",
+  "カメラ切替 (C)"
+ ],
+ "시점 전환": [
+  "Change view",
+  "視点変更"
+ ],
+ "빛과 날씨": [
+  "Light and weather",
+  "光と天気"
+ ],
+ "일시정지 (P)": [
+  "Pause (P)",
+  "一時停止 (P)"
+ ],
+ "일시정지": [
+  "Pause",
+  "一時停止"
+ ],
+ "사용 방법": [
+  "Help",
+  "使い方"
+ ],
+ "클릭하여 지도 확대": [
+  "Click to enlarge map",
+  "クリックして地図を拡大"
+ ],
+ "전체 지도": [
+  "Full map",
+  "全体地図"
+ ],
+ "확대": [
+  "Zoom in",
+  "拡大"
+ ],
+ "축소": [
+  "Zoom out",
+  "縮小"
+ ],
+ "ROAM v1.2 · 로봇 시뮬레이터": [
+  "ROAM v1.2 · Robot simulator",
+  "ROAM v1.2 · ロボットシミュレーター"
+ ],
+ "광화문광장": [
+  "Gwanghwamun Plaza",
+  "光化門広場"
+ ],
+ "3인칭": [
+  "Chase",
+  "三人称"
+ ],
+ "목적지": [
+  "Goal",
+  "目的地"
+ ],
+ "배치": [
+  "Place",
+  "配置"
+ ],
+ "기록": [
+  "Record",
+  "記録"
+ ],
+ "지도 추출": [
+  "Export",
+  "地図出力"
+ ],
+ "테스트": [
+  "Test",
+  "テスト"
+ ],
+ "이동": [
+  "Move",
+  "移動"
+ ],
+ "드래그로 시점 회전": [
+  "Drag to rotate",
+  "ドラッグで回転"
+ ],
+ "서울 전역": [
+  "Seoul map",
+  "ソウル全域"
+ ],
+ "수동 주행": [
+  "Manual",
+  "手動走行"
+ ],
+ "거리": [
+  "Distance",
+  "距離"
+ ],
+ "충돌": [
+  "Contacts",
+  "接触"
+ ],
+ "광장": [
+  "Plaza",
+  "広場"
+ ],
+ "추정 고도": [
+  "Elevation (est.)",
+  "推定標高"
+ ],
+ "정지": [
+  "Stop",
+  "停止"
+ ],
+ "가속": [
+  "Boost",
+  "加速"
+ ],
+ "서울 지도를 불러오는 중": [
+  "Loading Seoul…",
+  "ソウルの地図を読み込み中"
+ ],
+ "Quick demo · 설치 없이 주행 비교": [
+  "Quick demo · Compare runs",
+  "クイックデモ · 走行比較"
+ ],
+ "RL · Fusion 동시 재생": [
+  "Watch RL and Fusion together",
+  "RL と Fusion を同時再生"
+ ],
+ "4개 지역 · 10,000회 시험과 센서 재생 ↗": [
+  "4 areas · 10,000 trials and sensor replays ↗",
+  "4地域 · 1万回の試験とセンサー再生 ↗"
+ ],
+ "실사 거리 · 삿포로 3D Gaussian Splatting ↗": [
+  "Sapporo · 3D Gaussian splatting ↗",
+  "札幌の街並み · 3D Gaussian Splatting ↗"
+ ],
+ "일반 광장": [
+  "Open plaza",
+  "通常の広場"
+ ],
+ "보행자 12명": [
+  "12 pedestrians",
+  "歩行者12人"
+ ],
+ "차량 횡단보도": [
+  "Crosswalk traffic",
+  "横断歩道と車両"
+ ],
+ "방호벽 출현": [
+  "Sudden barrier",
+  "突然のバリケード"
+ ],
+ "젖은 노면": [
+  "Wet pavement",
+  "濡れた路面"
+ ],
+ "남산 경사로": [
+  "Namsan slope",
+  "南山の坂道"
+ ],
+ "20 kg 적재": [
+  "20 kg payload",
+  "積載20 kg"
+ ],
+ "실내 우회": [
+  "Indoor detour",
+  "屋内迂回"
+ ],
+ "로버": [
+  "Rover",
+  "ローバー"
+ ],
+ "휴머노이드": [
+  "Humanoid",
+  "ヒューマノイド"
+ ],
+ "상자": [
+  "Crate",
+  "箱"
+ ],
+ "안전콘": [
+  "Cone",
+  "コーン"
+ ],
+ "방호벽": [
+  "Barrier",
+  "バリケード"
+ ],
+ "팔레트": [
+  "Pallet",
+  "パレット"
+ ],
+ "보행자": [
+  "Pedestrian",
+  "歩行者"
+ ],
+ "1인칭": [
+  "First person",
+  "一人称"
+ ],
+ "항공뷰": [
+  "Aerial",
+  "上空"
+ ],
+ "화물을 실었습니다. 배송지로 이동합니다.": [
+  "Cargo loaded. Heading to the drop-off.",
+  "積み込み完了。配送先へ向かいます。"
+ ],
+ "직접 조작으로 전환했습니다.": [
+  "Switched to manual control.",
+  "手動操作に切り替えました。"
+ ],
+ "도착했습니다. 테스트에서 결과를 확인하세요.": [
+  "Arrived. Open Test to see the result.",
+  "到着しました。テストで結果を確認できます。"
+ ],
+ "경로가 막혔습니다.": [
+  "Route blocked.",
+  "経路が塞がれています。"
+ ],
+ "광장 산책": [
+  "Plaza walk",
+  "広場を散策"
+ ],
+ "미디어월": [
+  "Media wall",
+  "メディアウォール"
+ ],
+ "문화회관": [
+  "Arts center",
+  "文化会館"
+ ],
+ "노을 속 광장": [
+  "Plaza at sunset",
+  "夕暮れの広場"
+ ],
+ "비 온 뒤 횡단보도": [
+  "Crosswalk after rain",
+  "雨上がりの横断歩道"
+ ],
+ "빵집 앞": [
+  "Bakery",
+  "パン屋の前"
+ ],
+ "서점 모퉁이": [
+  "Bookstore corner",
+  "書店の角"
+ ],
+ "꽃집 앞": [
+  "Flower shop",
+  "花屋の前"
+ ],
+ "골목 카페": [
+  "Alley café",
+  "路地のカフェ"
+ ],
+ "직접 지정": [
+  "Custom point",
+  "指定地点"
+ ],
+ "현재 위치": [
+  "Current position",
+  "現在地"
+ ],
+ "지도 선택": [
+  "Map selection",
+  "地図選択"
+ ],
+ "지도 경계에 장애물이 있습니다. 다른 방향으로 이동해 주세요.": [
+  "Obstacle at the map edge. Try another direction.",
+  "地図の端に障害物があります。別の方向へ移動してください。"
+ ],
+ "위치 변경으로 기록을 멈췄습니다. 기록 메뉴에서 저장할 수 있습니다.": [
+  "Location changed. Save your stopped recording under Record.",
+  "場所を変更したため記録を停止しました。「記録」から保存できます。"
+ ],
+ "서울 3D 지도 준비 중": [
+  "Preparing Seoul in 3D…",
+  "ソウルの3D地図を準備中"
+ ],
+ "서울 지도": [
+  "Seoul map",
+  "ソウル地図"
+ ],
+ "가까운 통행 지점으로": [
+  "Moved to a nearby path by",
+  "通行可能な位置まで"
+ ],
+ "m 조정했습니다.": [
+  "m.",
+  "m 移動しました。"
+ ],
+ "이웃 구역을 불러왔습니다.": [
+  "Adjacent area loaded.",
+  "隣接区域を読み込みました。"
+ ],
+ "서울 지도 불러오는 중": [
+  "Loading Seoul map…",
+  "ソウル地図を読み込み中"
+ ],
+ "지도": [
+  "Map",
+  "地図"
+ ],
+ "모드를 바꿔 기록을 멈췄습니다.": [
+  "Mode changed. Recording stopped.",
+  "モード変更のため記録を停止しました。"
+ ],
+ "모드": [
+  "mode",
+  "モード"
+ ],
+ "계속 (P)": [
+  "Resume (P)",
+  "再開 (P)"
+ ],
+ "통과 가능한 지면을 선택하세요. 건물 내부나 지도 밖은 이동할 수 없습니다.": [
+  "Choose open ground inside the map, outside buildings.",
+  "地図内で建物の外の通行可能な地面を選んでください。"
+ ],
+ "동일 조건 비교": [
+  "Matched trials",
+  "同条件で比較"
+ ],
+ "AntBot · 정책 실험": [
+  "AntBot · Policy trials",
+  "AntBot · 方策実験"
+ ],
+ "시작 위치": [
+  "Starting point",
+  "開始地点"
+ ],
+ "목적지 지정": [
+  "Set a goal",
+  "目的地指定"
+ ],
+ "환경 편집": [
+  "Edit scene",
+  "環境編集"
+ ],
+ "주행 테스트": [
+  "Drive tests",
+  "走行テスト"
+ ],
+ "AntBot · 주행 계측": [
+  "AntBot · Telemetry",
+  "AntBot · 走行計測"
+ ],
+ "이동 정책 · 판단 과정": [
+  "Policy decisions",
+  "方策の判断"
+ ],
+ "3D 지도 추출": [
+  "Export 3D map",
+  "3D地図出力"
+ ],
+ "센서 기록": [
+  "Sensor recording",
+  "センサー記録"
+ ],
+ "테스트 결과": [
+  "Test result",
+  "テスト結果"
+ ],
+ "교정 모방 · ROAM-DAgger": [
+  "Imitation · ROAM-DAgger",
+  "模倣学習 · ROAM-DAgger"
+ ],
+ "보상 탐색 · ROAM-RL": [
+  "Reward search · ROAM-RL",
+  "報酬探索 · ROAM-RL"
+ ],
+ "학습 정책 · ROAM-BC": [
+  "Learned · ROAM-BC",
+  "学習済み · ROAM-BC"
+ ],
+ "시범 주행 · ROAM-Demo": [
+  "Demonstration · ROAM-Demo",
+  "実演 · ROAM-Demo"
+ ],
+ "내 시범 정책": [
+  "My trained policy",
+  "自分の学習済み方策"
+ ],
+ "가져온 정책": [
+  "Imported policy",
+  "読み込んだ方策"
+ ],
+ "기본 경로 추종": [
+  "Path follower",
+  "経路追従"
+ ],
+ "출고 구역 B": [
+  "Dispatch B",
+  "出荷エリア B"
+ ],
+ "근처의 빈 길": [
+  "Nearby open path",
+  "近くの空いた道"
+ ],
+ "세종대왕 동상 앞": [
+  "King Sejong statue",
+  "世宗大王像前"
+ ],
+ "오픈소스 로봇 · 주행 모델": [
+  "Open-source robots · Navigation models",
+  "公開ロボット · 走行モデル"
+ ],
+ "높이": [
+  "Height",
+  "高さ"
+ ],
+ "공개 설계의 부품과 관절을 불러왔습니다. 주행에는 원기둥 충돌체와 가상 센서를 씁니다. 보행은 관절 애니메이션입니다.": [
+  "Public robot designs with cylindrical colliders and simulated sensors. Walking uses joint animation.",
+  "公開設計と円柱状の衝突判定、仮想センサーを使用。歩行は関節アニメーションです。"
+ ],
+ "모델 옆 1× 버튼을 누르면 전체 시뮬레이션 시간이 4×, 8×로 바뀝니다. 기록은 시뮬레이션 시간 기준입니다.": [
+  "Use 1× to cycle through 4× and 8×. Recordings use simulation time.",
+  "1×ボタンで4×、8×に切替。記録はシミュレーション時間です。"
+ ],
+ "모델": [
+  "Model",
+  "モデル"
+ ],
+ "· 링크": [
+  "· Links",
+  "· リンク"
+ ],
+ "개": [
+  "",
+  "個"
+ ],
+ "회전 관절": [
+  "Rotary joints",
+  "回転関節"
+ ],
+ "가상 라이다 높이": [
+  "Virtual LiDAR height",
+  "仮想LiDARの高さ"
+ ],
+ "기체 가까이 보기": [
+  "Inspect robot",
+  "機体を拡大"
+ ],
+ "현재 관절 각도 저장": [
+  "Save joint angles",
+  "関節角を保存"
+ ],
+ "주행 기록에도 관절별 표시 각도가 라디안 단위로 저장됩니다.": [
+  "Logs include displayed joint angles in radians.",
+  "走行記録にも各関節の表示角度をラジアンで保存します。"
+ ],
+ "사양 보기 ↗": [
+  "Specifications ↗",
+  "仕様を見る ↗"
+ ],
+ "서울 전역에서 선택": [
+  "Choose on Seoul map",
+  "ソウル全域から選ぶ"
+ ],
+ "ROAM 소개 영상 · 48초 ↗": [
+  "ROAM film · 48 s ↗",
+  "ROAM紹介動画 · 48秒 ↗"
+ ],
+ "25개 구의 역이나 지도를 눌러 이동하세요. 선택한 곳 주변 1 × 1.24 km를 불러옵니다.": [
+  "Pick a station in any of Seoul’s 25 districts or click the map to load a 1 × 1.24 km area.",
+  "全25区の駅か地図上の地点を選ぶと、周囲1 × 1.24 kmを読み込みます。"
+ ],
+ "세종대로 횡단": [
+  "Cross Sejong-daero",
+  "世宗大路を横断"
+ ],
+ "남산 오르막": [
+  "Uphill on Namsan",
+  "南山の上り坂"
+ ],
+ "거리 둘러보기 · 현재 이동 모드 유지": [
+  "Explore · Keep current mode",
+  "街を探索 · 移動モードを維持"
+ ],
+ "서울 · 종로구": [
+  "Seoul · Jongno-gu",
+  "ソウル · 鐘路区"
+ ],
+ "실내 · 가상 공간": [
+  "Indoor · Virtual",
+  "屋内 · 仮想空間"
+ ],
+ "시작 위치와 주행 수치가 초기화됩니다. 다른 구역이나 실습장으로 이동하면 배치한 물체도 지워집니다.": [
+  "Resets the start and drive stats. Changing areas also clears placed objects.",
+  "開始地点と数値をリセットします。区域を変更すると配置物も消えます。"
+ ],
+ "바닥이나 지도를 눌러 목적지를 정하세요. 주행 중에 직접 조작하면 자동 주행이 끝납니다.": [
+  "Click the ground or map to set a goal. Manual input cancels navigation.",
+  "地面か地図をクリックして目的地を指定します。手動操作で自動走行を終了します。"
+ ],
+ "목적지 찍기": [
+  "Pick a goal",
+  "目的地を選ぶ"
+ ],
+ "넓은 지도에서 선택": [
+  "Choose on full map",
+  "全体地図で選ぶ"
+ ],
+ "추천 경로": [
+  "Suggested routes",
+  "おすすめ経路"
+ ],
+ "입고 A → 출고 B 배송": [
+  "Receiving A → Dispatch B",
+  "入荷 A → 出荷 B"
+ ],
+ "시작점에서 픽업 후 배송": [
+  "Pick up at start and deliver",
+  "出発点で集荷して配送"
+ ],
+ "광장 남쪽 → 북쪽 배송": [
+  "Plaza delivery · South to north",
+  "広場の配送 · 南から北へ"
+ ],
+ "현재 제어 방식은": [
+  "Active controller",
+  "現在の制御方式は"
+ ],
+ "입니다. 테스트에서 교체할 수 있습니다.": [
+  ". Change it under Test.",
+  "です。テストで変更できます。"
+ ],
+ "주행 종료": [
+  "End drive",
+  "走行終了"
+ ],
+ "물체를 고른 뒤 놓을 곳을 누르세요. 연속으로 놓을 수 있습니다.": [
+  "Select an object and click to place it. Click again to add more.",
+  "物体を選び、地面をクリックして配置します。連続配置できます。"
+ ],
+ "움직이는 보행자": [
+  "Moving pedestrians",
+  "移動中の歩行者"
+ ],
+ "보행자 수": [
+  "Pedestrian count",
+  "歩行者数"
+ ],
+ "명": [
+  "",
+  "人"
+ ],
+ "세종대로 차량": [
+  "Sejong-daero traffic",
+  "世宗大路の車両"
+ ],
+ "차량 수": [
+  "Vehicle count",
+  "車両数"
+ ],
+ "대": [
+  "",
+  "台"
+ ],
+ "배치한 물체 모두 지우기": [
+  "Clear placed objects",
+  "配置物をすべて削除"
+ ],
+ "상자·안전콘·팔레트는 떨어지고 밀립니다. 방호벽은 바닥에 고정됩니다.": [
+  "Crates, cones and pallets can fall and move. Barriers stay fixed.",
+  "箱、コーン、パレットは落下し押せます。バリケードは固定です。"
+ ],
+ "v1.1 · 8개 코스 · 5개 정책 · 35초 제한": [
+  "v1.1 · 8 courses · 5 policies · 35 s limit",
+  "v1.1 · 8コース · 5方策 · 制限35秒"
+ ],
+ "v1.0 실패 조건으로 다시 주행": [
+  "Retry a v1.0 failure case",
+  "v1.0の失敗条件で再走行"
+ ],
+ "시간 초과 · BC": [
+  "Timeout · BC",
+  "時間切れ · BC"
+ ],
+ "접촉 · DAgger": [
+  "Contact · DAgger",
+  "接触 · DAgger"
+ ],
+ "보행자 12명 · 시드 10100 / 10111": [
+  "12 pedestrians · Seeds 10100 / 10111",
+  "歩行者12人 · シード10100 / 10111"
+ ],
+ "v1.1의 물성과 정책으로 바로 출발합니다.": [
+  "Runs immediately with v1.1 physics and policies.",
+  "v1.1の物理と方策ですぐ開始します。"
+ ],
+ "1. 시험 환경": [
+  "1. Test conditions",
+  "1. 試験環境"
+ ],
+ "시드": [
+  "Seed",
+  "シード"
+ ],
+ "2. 정책을 눌러 출발": [
+  "2. Choose a policy to run",
+  "2. 方策を選んで開始"
+ ],
+ "기본 추종 P": [
+  "Path follower P",
+  "経路追従 P"
+ ],
+ "선택한 코스로 이동하며 현재 배치와 주행이 초기화됩니다. 같은 시드는 시작 자세와 보행자 조건을 재현합니다. 직접 조작하면 시험이 종료됩니다.": [
+  "Resets the scene and current run. Reuse the seed to match the start and crowd. Manual input ends the trial.",
+  "環境と走行をリセットします。同じシードで開始姿勢と歩行者条件を再現。手動操作で終了します。"
+ ],
+ "이 실험은 카메라 감속 보조를 끄고 경로 계획과 LiDAR 제동을 공유합니다. 화면의 물체를 직접 바꾸면 공개 결과와 달라질 수 있습니다.": [
+  "All policies share route planning and LiDAR braking. Camera assist is off. Editing objects may change results.",
+  "経路計画とLiDAR制動は共通。カメラ補助は無効です。配置変更で結果が変わります。"
+ ],
+ "v1.1 시험 결과와 시드별 기록 ↗": [
+  "v1.1 results by seed ↗",
+  "v1.1のシード別結果 ↗"
+ ],
+ "주행 테스트로 돌아가기": [
+  "Back to drive tests",
+  "走行テストに戻る"
+ ],
+ "적재량": [
+  "Payload",
+  "積載量"
+ ],
+ "차체 62.1 kg · 중앙에 균일하게 적재한 조건": [
+  "Chassis 62.1 kg · Centered, evenly distributed load",
+  "車体62.1 kg · 中央に均等積載"
+ ],
+ "실내 건조 노면": [
+  "Dry indoor floor",
+  "屋内の乾燥路面"
+ ],
+ "젖은 노면과 흐린 조명": [
+  "Wet pavement and overcast sky",
+  "濡れた路面と曇り空"
+ ],
+ "LiDAR · IMU · GNSS 잡음": [
+  "LiDAR · IMU · GNSS noise",
+  "LiDAR · IMU · GNSSノイズ"
+ ],
+ "Fusion · RGB-D와 LiDAR 감속 보조": [
+  "Fusion · RGB-D and LiDAR braking",
+  "Fusion · RGB-DとLiDARの減速補助"
+ ],
+ "5 Hz · 자동 주행 중 작동합니다. 광화문 단순화 장면에서 학습한 가중치를 3D 카메라에 적용하는 실험입니다.": [
+  "5 Hz during navigation. Experimental transfer from simplified Gwanghwamun training to the 3D camera.",
+  "自動走行中は5 Hz。簡易光化門モデルの学習結果を3Dカメラに適用する実験です。"
+ ],
+ "자동 주행 중 RGB-D 감속 보조": [
+  "RGB-D braking during navigation",
+  "自動走行時のRGB-D減速補助"
+ ],
+ "실험 기능 · 2 Hz · 카메라 처리로 속도가 느려질 수 있습니다.": [
+  "Experimental · 2 Hz · Camera processing may slow rendering.",
+  "実験機能 · 2 Hz · カメラ処理で描画が遅くなることがあります。"
+ ],
+ "RGB-D 감속 판단과 오판 표본 ↗": [
+  "RGB-D decisions and errors ↗",
+  "RGB-Dの判断と誤判定 ↗"
+ ],
+ "평면 주행 근사 모델입니다. 마찰과 제동력, 소비 전력은 실험용 가정입니다.": [
+  "Planar approximation. Friction, braking and energy use are experimental estimates.",
+  "平面走行の近似です。摩擦、制動力、消費電力は実験用の推定値です。"
+ ],
+ "카메라 및 센서 기록": [
+  "Record camera and sensors",
+  "カメラとセンサーを記録"
+ ],
+ "AntBot · 8개 코스 정책 실험": [
+  "AntBot · Test policies on 8 courses",
+  "AntBot · 8コースの方策実験"
+ ],
+ "AntBot 적재량 · 센서 설정": [
+  "AntBot payload and sensors",
+  "AntBotの積載量とセンサー"
+ ],
+ "AntBot으로 주행 시험": [
+  "Test with AntBot",
+  "AntBotで走行試験"
+ ],
+ "목적지 이동 또는 화물을 픽업한 뒤 배송하는 과정을 시험합니다.": [
+  "Navigate to a goal or pick up cargo and deliver it.",
+  "目的地への移動や集荷と配送を試験します。"
+ ],
+ "까지 이동": [
+  " · Navigate",
+  "まで移動"
+ ],
+ "배송 목적지 찍기": [
+  "Choose delivery destination",
+  "配送先を選択"
+ ],
+ "기본 배송 코스 실행": [
+  "Run default delivery",
+  "標準配送コースを走行"
+ ],
+ "최근 결과 보기": [
+  "View latest result",
+  "最新結果を見る"
+ ],
+ "동일 조건에서 정책 비교": [
+  "Compare policies under the same conditions",
+  "同じ条件で方策を比較"
+ ],
+ "이동 제어": [
+  "Motion control",
+  "移動制御"
+ ],
+ "경로 추종": [
+  "Path following",
+  "経路追従"
+ ],
+ "Leo Rover로 광장과 실내에서 직접 조작한 1,305개 시범을 학습했습니다. 로봇 6종에 같은 가중치를 사용합니다.": [
+  "Trained on 1,305 manual Leo Rover examples in the plaza and indoors. Six robots share the weights.",
+  "広場と屋内でのLeo Roverの手動操作1,305例を学習。6機種で重みを共有します。"
+ ],
+ "AntBot 교사 명령 2,229개 · 보상 기반 계수 탐색 112회. 다른 기체의 성능은 평가하지 않았습니다.": [
+  "2,229 AntBot expert commands and 112 reward searches. Other robots have not been evaluated.",
+  "AntBotの教師指令2,229件と報酬探索112回。他機種は未評価です。"
+ ],
+ "DAgger 저장": [
+  "Save DAgger",
+  "DAggerを保存"
+ ],
+ "RL 저장": [
+  "Save RL",
+  "RLを保存"
+ ],
+ "내 시범 정책 ·": [
+  "My trained policy ·",
+  "自分の学習済み方策 ·"
+ ],
+ "시범 기록과 학습": [
+  "Record and train",
+  "実演の記録と学習"
+ ],
+ "시범 정책 저장": [
+  "Save demonstration policy",
+  "実演方策を保存"
+ ],
+ "정책 JSON 불러오기": [
+  "Import policy JSON",
+  "方策JSONを読込"
+ ],
+ "학습 정책의 판단 과정": [
+  "Inspect policy decisions",
+  "学習方策の判断を見る"
+ ],
+ "ROAM-BC 저장": [
+  "Save ROAM-BC",
+  "ROAM-BCを保存"
+ ],
+ "LiDAR 광선 표시": [
+  "Show LiDAR rays",
+  "LiDAR光線を表示"
+ ],
+ "1 m 격자 표시": [
+  "Show 1 m grid",
+  "1 m格子を表示"
+ ],
+ "시작 위치로 돌아가기": [
+  "Return to start",
+  "開始地点に戻る"
+ ],
+ "외부 이동 정책은 roam-v1 형식으로 변환한 5입력·2출력 모델을 지원합니다. 관절 제어는 지원하지 않습니다.": [
+  "Import a roam-v1 navigation model with five inputs and two outputs. Joint control is unsupported.",
+  "5入力2出力のroam-v1移動モデルに対応。関節制御には非対応です。"
+ ],
+ "서울 야외에서 조명을 바꿀 수 있습니다.": [
+  "Adjust the lighting outdoors in Seoul.",
+  "ソウルの屋外で照明を変更できます。"
+ ],
+ "비 온 뒤에는 AntBot의 노면 마찰계수가 0.74에서 0.21로 바뀝니다. 실험용 추정값입니다.": [
+  "After rain, AntBot’s estimated friction coefficient drops from 0.74 to 0.21.",
+  "雨上がりのAntBotの推定摩擦係数は0.74から0.21になります。"
+ ],
+ "화면 가장자리와 계단 현상 보정": [
+  "Smooth edges and reduce aliasing",
+  "輪郭とギザギザを補正"
+ ],
+ "접촉 음영 · 노면 반사 · 하이라이트": [
+  "Contact shadows, reflections and highlights",
+  "接触影・路面反射・ハイライト"
+ ],
+ "전방 센서에는 선택한 환경이 기록됩니다.": [
+  "The front sensor records the selected environment.",
+  "選択した環境を前方センサーに記録します。"
+ ],
+ "AntBot 계측 · 적재량": [
+  "AntBot telemetry and payload",
+  "AntBot計測と積載量"
+ ],
+ "깊이": [
+  "Depth",
+  "深度"
+ ],
+ "분할": [
+  "Labels",
+  "領域分割"
+ ],
+ "현재 프레임 ZIP": [
+  "Download current frame (ZIP)",
+  "現在のフレームをZIP保存"
+ ],
+ "센서 실험실에서 ZIP과 점군 보기 ↗": [
+  "Inspect ZIP files and point clouds ↗",
+  "センサーラボでZIPと点群を表示 ↗"
+ ],
+ "주행 상태와 수평·하향 LiDAR를 10 Hz로 이 기기에 저장합니다.": [
+  "Records motion and horizontal and downward LiDAR locally at 10 Hz.",
+  "走行状態と水平・下向きLiDARを10 Hzで端末に記録します。"
+ ],
+ "RGB · 깊이 · 분할 320×180, 최대 2 Hz": [
+  "RGB, depth and labels · 320×180, up to 2 Hz",
+  "RGB・深度・領域分割 320×180、最大2 Hz"
+ ],
+ "기록 중지": [
+  "Stop recording",
+  "記録停止"
+ ],
+ "새 기록 시작": [
+  "Start a new recording",
+  "新規記録"
+ ],
+ "기록 시작": [
+  "Start recording",
+  "記録開始"
+ ],
+ "내 주행으로 학습": [
+  "Train from your drive",
+  "自分の走行から学習"
+ ],
+ "수동으로 전진과 좌우 회전을 20초 이상 시범 보인 뒤 기록을 중지하세요. 이동 궤적에서 다음 목표를 추정해 브라우저 안에서 학습합니다. 자동 주행·후진·접촉 프레임과 영상은 학습에서 제외합니다.": [
+  "Drive forward and turn both ways for at least 20 seconds, then stop recording. Training runs in your browser and infers goals from your path. It skips auto driving, reverse, contact frames and images.",
+  "手動で前進と左右の旋回を20秒以上記録して停止してください。軌跡から目標を推定しブラウザーで学習します。自動走行、後退、接触フレーム、画像は除外します。"
+ ],
+ "현재 기록으로 학습": [
+  "Train on this recording",
+  "この記録で学習"
+ ],
+ "내 정책 JSON 저장": [
+  "Save my policy (JSON)",
+  "自分の方策をJSON保存"
+ ],
+ "주행 기록 JSONL": [
+  "Drive log (JSONL)",
+  "走行記録 JSONL"
+ ],
+ "데이터 세트 ZIP": [
+  "Dataset (ZIP)",
+  "データセット ZIP"
+ ],
+ "새 기록은 이전 기록을 덮어씁니다. 한 번에 최대 18,000프레임, 센서 영상 300세트까지 저장합니다. 새로고침 전 내려받으세요.": [
+  "A new recording replaces the previous one. Limit of 18,000 frames and 300 image sets. Download before refreshing.",
+  "新規記録で上書きします。最大18,000フレーム、画像300セット。再読み込み前に保存してください。"
+ ],
+ "현재 위치 주변의 범위를 고르거나 지도 위에서 사각형을 그리세요.": [
+  "Choose an area nearby or draw a rectangle on the map.",
+  "周辺の範囲を選ぶか地図に長方形を描きます。"
+ ],
+ "지도에서 직접 자르기": [
+  "Draw on map",
+  "地図で切り出す"
+ ],
+ "현재 구역 전체 선택": [
+  "Select entire area",
+  "区域全体を選択"
+ ],
+ "추출 범위": [
+  "Export area",
+  "出力範囲"
+ ],
+ "시뮬레이터용 ZIP 저장": [
+  "Download simulator ZIP",
+  "シミュレーター用ZIP保存"
+ ],
+ "Gazebo SDF, Isaac Sim USDA, OBJ, Nav2 점유 지도와 좌표 정보가 들어갑니다. 장식과 움직이는 사람·차량은 제외합니다.": [
+  "Includes Gazebo SDF, Isaac Sim USDA, OBJ, Nav2 occupancy and coordinates. Excludes decoration, pedestrians and moving vehicles.",
+  "Gazebo SDF、Isaac Sim USDA、OBJ、Nav2占有地図と座標を収録。装飾、歩行者、移動車両は除外します。"
+ ],
+ "경계에 걸린 동적 물체는 고정됩니다. 회전은 수평 방향만 반영합니다.": [
+  "Objects crossing the boundary are fixed. Only yaw is exported.",
+  "境界をまたぐ動的物体は固定し、水平回転のみ反映します。"
+ ],
+ "목표 도착": [
+  "Goal reached",
+  "目標到着"
+ ],
+ "35초 초과": [
+  "Over 35 s",
+  "35秒超過"
+ ],
+ "진행 불가": [
+  "Blocked",
+  "進行不可"
+ ],
+ "수동 종료": [
+  "Ended manually",
+  "手動終了"
+ ],
+ "배송": [
+  "Delivery",
+  "配送"
+ ],
+ "제어기": [
+  "Controller",
+  "制御器"
+ ],
+ "주행 시간": [
+  "Drive time",
+  "走行時間"
+ ],
+ "초": [
+  "s",
+  "秒"
+ ],
+ "이동 거리": [
+  "Distance traveled",
+  "走行距離"
+ ],
+ "목표 오차": [
+  "Goal error",
+  "目標誤差"
+ ],
+ "회": [
+  "",
+  "回"
+ ],
+ "경로 재탐색": [
+  "Replans",
+  "再探索"
+ ],
+ "가장 짧은 LiDAR 측정값": [
+  "Closest LiDAR return",
+  "最短LiDAR距離"
+ ],
+ "결과 JSON 저장": [
+  "Save result (JSON)",
+  "結果をJSON保存"
+ ],
+ "이 조건으로 다른 정책 시험": [
+  "Try another policy here",
+  "同条件で別の方策を試す"
+ ],
+ "· 추정": [
+  "· Estimated",
+  "· 推定"
+ ],
+ "같은 출발점에서 재시도": [
+  "Retry from the same start",
+  "同じ開始地点から再試行"
+ ],
+ "행동 복제는 관측에 맞춰 시범의 속도와 회전을 모방합니다. ROAM-BC는 규칙으로 생성한 25,000개를, ROAM-Demo는 수동 조작 1,305개를 학습했습니다.": [
+  "Behavior cloning imitates speed and turns from observations. ROAM-BC used 25,000 rule-based examples and ROAM-Demo used 1,305 manual examples.",
+  "行動模倣は観測に応じて速度と旋回を再現します。ROAM-BCは規則で生成した25,000例、ROAM-Demoは手動1,305例を学習しました。"
+ ],
+ "선택한 정책이 사용됩니다. 경로 추종을 선택한 경우 시범 정책으로 바뀝니다. 카메라 영상은 입력에 포함되지 않습니다.": [
+  "Uses the selected policy. Path following switches to the demo policy. Camera images are excluded.",
+  "選択した方策を使用します。経路追従の場合は実演方策に変更します。画像は入力に含みません。"
+ ],
+ "길 찾기는 지도에서 따로 수행합니다. 신경망이 제안한 속도는 경유지 거리와 장애물까지의 여유에 따라 더 낮아질 수 있습니다.": [
+  "The map planner handles routing. Waypoints and obstacle clearance can reduce the network’s suggested speed.",
+  "経路は地図で別に計画します。経由地や障害物との距離に応じて提案速度を下げます。"
+ ],
+ "주행 화면으로 돌아가기": [
+  "Back to driving",
+  "走行画面に戻る"
+ ],
+ "선택한 정책으로 예시 주행": [
+  "Try selected policy",
+  "選択した方策で走行"
+ ],
+ "같은 조건에서 정책 비교": [
+  "Compare under identical conditions",
+  "同条件で方策を比較"
+ ],
+ "기본 추종, BC, Demo, DAgger, RL을 같은 초기 상태에서 비교합니다. 카메라 보조는 꺼집니다. 내 정책이나 가져온 정책은 선택하면 함께 실행합니다. 직접 배치한 물체는 제외합니다.": [
+  "Runs the baseline, BC, Demo, DAgger and RL from the same start without camera assist. Optionally add your own or imported policy. Manually placed objects are excluded.",
+  "同じ初期状態で標準追従、BC、Demo、DAgger、RLを比較。カメラ補助と手動配置物は除外。自作・読込方策も選択できます。"
+ ],
+ "비교 시작 중…": [
+  "Starting comparison…",
+  "比較を開始中…"
+ ],
+ "창을 닫으면 계산이 중단됩니다.": [
+  "Closing this panel stops the comparison.",
+  "パネルを閉じると計算が止まります。"
+ ],
+ "도착": [
+  "Arrived",
+  "到着"
+ ],
+ "성공": [
+  "Success",
+  "成功"
+ ],
+ "시간 초과": [
+  "Timeout",
+  "時間切れ"
+ ],
+ "막힘": [
+  "Blocked",
+  "閉塞"
+ ],
+ "시간": [
+  "Time",
+  "時間"
+ ],
+ "도착 오차": [
+  "Arrival error",
+  "到着誤差"
+ ],
+ "재탐색": [
+  "Replans",
+  "再探索"
+ ],
+ "항목": [
+  "Metric",
+  "項目"
+ ],
+ "기본": [
+  "Default",
+  "標準"
+ ],
+ "추가": [
+  "Add",
+  "追加"
+ ],
+ "비교 결과 저장": [
+  "Save comparison",
+  "比較結果を保存"
+ ],
+ "시험 코스": [
+  "Test course",
+  "試験コース"
+ ],
+ "왼쪽 위 장소 이름에서 서울 전역을 선택하세요. 수동으로 멀리 이동하면 이웃 구역을 불러옵니다. 자동 주행과 내보내기는 현재 구역에서 가능합니다. 민트색은 보행로, 흰색은 횡단보도입니다.": [
+  "Open the location menu, then Seoul map. Manual travel loads adjacent areas. Navigation and exports stay within this area. Mint marks paths and white marks crosswalks.",
+  "左上の場所からソウル全域を選びます。手動移動では隣接区域を読み込みます。自動走行と出力は現在の区域のみ。ミント色は歩道、白は横断歩道です。"
+ ],
+ "이동 · 회전": [
+  "Move and turn",
+  "移動・旋回"
+ ],
+ "WASD / 방향키": [
+  "WASD / arrows",
+  "WASD / 矢印"
+ ],
+ "도보·자전거 가속 / 정지": [
+  "Walk or bike faster / stop",
+  "徒歩・自転車の加速 / 停止"
+ ],
+ "카메라 회전 · 줌": [
+  "Rotate / zoom",
+  "回転 / ズーム"
+ ],
+ "드래그 / 휠": [
+  "Drag / wheel",
+  "ドラッグ / ホイール"
+ ],
+ "시점 · 지도": [
+  "View / map",
+  "視点 / 地図"
+ ],
+ "일시정지 · 취소": [
+  "Pause / cancel",
+  "一時停止 / 取消"
+ ],
+ "모바일은 왼쪽 조이스틱으로 이동하고 두 손가락으로 확대합니다. 지면을 한 번 눌러 바로 자동 이동할 수도 있습니다.": [
+  "On mobile, use the left joystick and pinch to zoom. Tap the ground to navigate.",
+  "モバイルでは左スティックで移動し、ピンチで拡大。地面をタップして自動移動できます。"
+ ],
+ "기본 시점 복원": [
+  "Reset camera",
+  "視点を戻す"
+ ],
+ "주행 테스트 열기": [
+  "Open drive tests",
+  "走行テストを開く"
+ ],
+ "서울 OSM 지도와 Copernicus GLO-30 지표면을 사용합니다. 약 25 × 31 m 간격의 자료에서 지면을 추정합니다. 도로와 보도 정보가 연결되는 구간에 가상 경계석과 횡단부를 추가했습니다. 실측 경사로나 교량 높이는 포함되지 않습니다. 보도 폭과 일부 횡단 방향은 추정치입니다. 건물 높이는 태그, 층수 또는 추정값이며 건물 외관과 가로 시설, 인물, 차량은 가상입니다. 실제 안전성 검증용으로 사용할 수 없습니다.": [
+  "Seoul uses OSM and Copernicus GLO-30 elevation samples about 25 × 31 m apart. Curbs and crossings are inferred where roads and sidewalks connect. Slopes are estimates. Ramp and bridge heights are not surveyed. Some sidewalk widths, crossings and building heights are inferred. Facades, props, people and vehicles are synthetic. Do not use for real-world safety validation.",
+  "ソウルのOSMと約25 × 31 m間隔のCopernicus GLO-30を使用。車道と歩道の接続部に仮想の縁石や横断部を追加しています。勾配は推定値です。 スロープや橋の実測高は含みません。歩道幅、横断方向、建物高の一部は推定。外観、人物、車両は仮想です。実機の安全性検証には使えません。"
+ ],
+ "가공 지도 JSON 저장": [
+  "Save processed map (JSON)",
+  "加工地図をJSON保存"
+ ],
+ "오픈소스 라이선스": [
+  "Open-source licenses",
+  "オープンソースライセンス"
+ ],
+ "· 보행자": [
+  "· Pedestrians",
+  "· 歩行者"
+ ],
+ "명 · 시드 890": [
+  "· Seed 890",
+  "人 · シード890"
+ ],
+ "선택한 방식 ·": [
+  "Selected method ·",
+  "選択方式 ·"
+ ],
+ "사용자 정책": [
+  "Custom policy",
+  "ユーザー方策"
+ ],
+ "목표": [
+  "Goal",
+  "目標"
+ ],
+ "지도를 자르고 있습니다…": [
+  "Cropping map…",
+  "地図を切り出し中…"
+ ],
+ "지도 ZIP을 만들었습니다.": [
+  "Map ZIP ready.",
+  "地図ZIPを作成しました。"
+ ],
+ "추출 실패 ·": [
+  "Export failed ·",
+  "出力失敗 ·"
+ ],
+ "밝은색이 가까움 · 검은색은 범위 밖": [
+  "Brighter is closer · Black is out of range",
+  "明るいほど近い · 黒は範囲外"
+ ],
+ "전방 카메라 · 수직 화각 70°": [
+  "Front camera · 70° vertical FOV",
+  "前方カメラ · 垂直画角70°"
+ ],
+ "중앙": [
+  "Center",
+  "中央"
+ ],
+ "거리 미측정": [
+  "No range reading",
+  "距離未測定"
+ ],
+ "첫 기록을 기다려 주세요.": [
+  "Waiting for the first sample.",
+  "最初の記録を待っています。"
+ ],
+ "AntBot · 시험 환경 준비 중": [
+  "Preparing AntBot trial…",
+  "AntBot試験環境を準備中"
+ ],
+ "· 시드": [
+  "· Seed",
+  "· シード"
+ ],
+ "시험 준비 실패 ·": [
+  "Trial setup failed ·",
+  "試験準備失敗 ·"
+ ],
+ "1부터 999999 사이의 정수 시드를 넣으세요.": [
+  "Enter an integer seed from 1 to 999999.",
+  "1〜999999の整数シードを入力してください。"
+ ],
+ "정지 상태에서 적재량을 바꿔 주세요.": [
+  "Stop before changing the payload.",
+  "停止してから積載量を変更してください。"
+ ],
+ "비교 실패 ·": [
+  "Comparison failed ·",
+  "比較失敗 ·"
+ ],
+ "앞으로 40 m · 세종대로 동쪽 횡단": [
+  "40 m ahead · Cross Sejong-daero eastbound",
+  "前方40 m · 世宗大路を東へ横断"
+ ],
+ "중구": [
+  "Jung-gu",
+  "中区"
+ ],
+ "목적지를 직접 지정하세요.": [
+  "Choose a goal.",
+  "目的地を選んでください。"
+ ],
+ "배치한 물체를 지웠습니다.": [
+  "Placed objects cleared.",
+  "配置物を削除しました。"
+ ],
+ "시범": [
+  "Trained on",
+  "実演"
+ ],
+ "개로 학습을 마쳤습니다.": [
+  " examples.",
+  "件で学習しました。"
+ ],
+ "서울에서 사용할 수 있습니다.": [
+  "Available in Seoul.",
+  "ソウルで利用できます。"
+ ],
+ "16 MB 이하의 정책을 선택하세요.": [
+  "Choose a policy file up to 16 MB.",
+  "16 MB以下の方策を選択してください。"
+ ],
+ "이동 정책을 불러왔습니다.": [
+  "Policy loaded.",
+  "方策を読み込みました。"
+ ],
+ "불러오기 실패 ·": [
+  "Import failed ·",
+  "読込失敗 ·"
+ ],
+ "주행 속도": [
+  "Driving speed",
+  "走行速度"
+ ],
+ "총질량": [
+  "Total mass",
+  "総質量"
+ ],
+ "마찰계수 μ": [
+  "Friction μ",
+  "摩擦係数 μ"
+ ],
+ "노면 경사": [
+  "Road grade",
+  "路面勾配"
+ ],
+ "차체 피치 / 롤": [
+  "Pitch / roll",
+  "ピッチ / ロール"
+ ],
+ "제동거리 추정": [
+  "Est. stopping distance",
+  "推定制動距離"
+ ],
+ "소비량 추정": [
+  "Est. energy use",
+  "推定消費量"
+ ],
+ "Fusion 제한": [
+  "Fusion limit",
+  "Fusion制限"
+ ],
+ "대기": [
+  "Waiting",
+  "待機"
+ ],
+ "위험 점수": [
+  "Risk score",
+  "リスク"
+ ],
+ "RGB-D 감속": [
+  "RGB-D braking",
+  "RGB-D減速"
+ ],
+ "전방 거리": [
+  "Front clearance",
+  "前方距離"
+ ],
+ "IMU 가속도 X": [
+  "IMU acceleration X",
+  "IMU加速度X"
+ ],
+ "IMU 각속도 Z": [
+  "IMU angular rate Z",
+  "IMU角速度Z"
+ ],
+ "바퀴": [
+  "Wheel",
+  "車輪"
+ ],
+ "조향각": [
+  "Steering",
+  "操舵角"
+ ],
+ "회전수": [
+  "RPM",
+  "回転数"
+ ],
+ "누적 틱": [
+  "Encoder ticks",
+  "累積ティック"
+ ],
+ "앞 왼쪽": [
+  "Front left",
+  "左前"
+ ],
+ "앞 오른쪽": [
+  "Front right",
+  "右前"
+ ],
+ "뒤 왼쪽": [
+  "Rear left",
+  "左後"
+ ],
+ "뒤 오른쪽": [
+  "Rear right",
+  "右後"
+ ],
+ "바퀴별 하중과 접지력": [
+  "Wheel loads and traction",
+  "車輪別荷重とグリップ"
+ ],
+ "마찰력 사용률": [
+  "Friction used",
+  "摩擦力使用率"
+ ],
+ "바퀴가 지면을 누르는 힘(N)과 현재 사용 중인 마찰력의 비율입니다. 100%에서 마찰 한계에 도달합니다.": [
+  "Wheel load in N and available friction used. 100% is the traction limit.",
+  "車輪の荷重(N)と摩擦力使用率。100%で摩擦限界に達します。"
+ ],
+ "다른 제어기가 선택되어 있습니다.": [
+  "Another controller is active.",
+  "別の制御器を使用中です。"
+ ],
+ "예시 주행을 시작하면 여기에 판단 근거가 표시됩니다.": [
+  "Start a sample run to see the decision here.",
+  "実演走行を開始すると判断根拠が表示されます。"
+ ],
+ "방향 오차": [
+  "Heading error",
+  "方位誤差"
+ ],
+ "경유지까지": [
+  "Next waypoint",
+  "経由地まで"
+ ],
+ "왼쪽 · 정면 · 오른쪽": [
+  "Left · Front · Right",
+  "左 · 前 · 右"
+ ],
+ "전진 제안 → 제한 후": [
+  "Suggested → limited speed",
+  "提案速度 → 制限後"
+ ],
+ "회전 명령": [
+  "Turn command",
+  "旋回指令"
+ ],
+ "보행로": [
+  "Footpath",
+  "歩行路"
+ ],
+ "녹지": [
+  "Green space",
+  "緑地"
+ ],
+ "차도": [
+  "Road",
+  "車道"
+ ],
+ "인도": [
+  "Sidewalk",
+  "歩道"
+ ],
+ "인도 · 추정": [
+  "Sidewalk · Estimated",
+  "歩道 · 推定"
+ ],
+ "횡단보도": [
+  "Crosswalk",
+  "横断歩道"
+ ],
+ "수면": [
+  "Water",
+  "水面"
+ ],
+ "일반 지면": [
+  "Ground",
+  "地面"
+ ],
+ "배송 중": [
+  "Delivering",
+  "配送中"
+ ],
+ "자동 주행": [
+  "Auto drive",
+  "自動走行"
+ ],
+ "자유 보행": [
+  "Walking",
+  "自由歩行"
+ ],
+ "선택 끝내기": [
+  "Done",
+  "選択終了"
+ ],
+ "3D로 돌아가기": [
+  "Back to 3D",
+  "3Dに戻る"
+ ],
+ "목적지로 쓸 지면을 누르세요": [
+  "Click the ground to set a goal",
+  "地面を押して目的地を設定"
+ ],
+ "화물을 배송할 지면을 누르세요": [
+  "Click the delivery point",
+  "配送先の地面を選択"
+ ],
+ "배치 · 놓을 곳을 누르세요": [
+  " · Click to place",
+  " · 配置場所を選択"
+ ],
+ "드래그해서 추출 영역을 그리세요": [
+  "Drag to select an export area",
+  "ドラッグして出力範囲を指定"
+ ],
+ "픽업 중": [
+  "Picking up",
+  "集荷中"
+ ],
+ "목적지까지": [
+  "To goal",
+  "目的地まで"
+ ],
+ "지도 · 드래그로 이동": [
+  "Map · Drag to pan",
+  "地図 · ドラッグで移動"
+ ],
+ "2D 지도 · WebGL 미지원": [
+  "2D map · WebGL unavailable",
+  "2D地図 · WebGL非対応"
+ ],
+ "최근접 LiDAR": [
+  "Nearest LiDAR",
+  "最短LiDAR"
+ ],
+ "기록 프레임": [
+  "Recorded frames",
+  "記録フレーム"
+ ],
+ "센서 영상": [
+  "Sensor images",
+  "センサー画像"
+ ],
+ "세트": [
+  " sets",
+  "セット"
+ ],
+ "크기": [
+  "Size",
+  "サイズ"
+ ],
+ "중심 X, Z": [
+  "Center X, Z",
+  "中心 X, Z"
+ ],
+ "픽업": [
+  "Pickup",
+  "集荷"
+ ],
+ "시뮬레이션 시간": [
+  "Simulation time",
+  "シミュレーション時間"
+ ],
+ "배": [
+  "×",
+  "倍"
+ ],
+ "가로와 세로를 각각 2 m 이상 선택하세요.": [
+  "Select at least 2 m on each side.",
+  "縦横とも2 m以上選んでください。"
+ ],
+ "하늘 대신 지면을 눌러 주세요.": [
+  "Click the ground instead of the sky.",
+  "地面を選択してください。"
+ ],
+ "빈 공간에 놓아 주세요. 물체 96개, 보행자 100명까지 가능합니다.": [
+  "Choose open space. Up to 96 objects and 100 pedestrians.",
+  "空いた場所を選択してください。物体96個、歩行者100人までです。"
+ ],
+ "배치 완료": [
+  " placed",
+  "を配置しました"
+ ],
+ "최대 기록 프레임에 도달했습니다.": [
+  "Recording limit reached.",
+  "記録上限に達しました。"
+ ],
+ "서울 · 이동 중": [
+  "Seoul · Moving",
+  "ソウル · 移動中"
+ ],
+ "3D 장면 오류 ·": [
+  "3D scene error ·",
+  "3Dシーンエラー ·"
+ ],
+ "실행 오류 ·": [
+  "Launch error ·",
+  "起動エラー ·"
+ ],
+ "닫기": [
+  "Close",
+  "閉じる"
+ ],
+ "닫기 (Esc)": [
+  "Close (Esc)",
+  "閉じる (Esc)"
+ ],
+ "구 이름, 대표 장소 또는 위도와 경도": [
+  "District, landmark or coordinates",
+  "区名、名所または緯度経度"
+ ],
+ "구 이름, 대표 장소 또는 위도, 경도": [
+  "District, landmark or lat, lon",
+  "区名、名所または緯度・経度"
+ ],
+ "서울 자치구": [
+  "Seoul districts",
+  "ソウルの区"
+ ],
+ "서울 지도. 원하는 지점을 누르거나 화살표 키로 선택하고 더하기와 빼기로 확대 또는 축소하세요.": [
+  "Select a point by clicking or using arrows. Zoom with plus or minus.",
+  "クリックか矢印キーで地点を選択。プラスとマイナスで拡大縮小。"
+ ],
+ "선택한 구역 확대": [
+  "Zoom to selection",
+  "選択区域を拡大"
+ ],
+ "서울 전체 보기": [
+  "Fit Seoul",
+  "ソウル全域を表示"
+ ],
+ "종로구": [
+  "Jongno-gu",
+  "鐘路区"
+ ],
+ "서울시 경계 안에서 선택해 주세요.": [
+  "Select a point within Seoul.",
+  "ソウル市内を指定してください。"
+ ],
+ "입력한 좌표": [
+  "Entered coordinates",
+  "入力座標"
+ ],
+ "서울시 경계 밖의 좌표입니다.": [
+  "Outside Seoul.",
+  "ソウル市外の座標です。"
+ ],
+ "구 이름이나 대표 장소를 검색하세요. 예시 37.57245, 126.97688": [
+  "Search districts, landmarks or coordinates, e.g. 37.57245, 126.97688",
+  "区名、名所、座標で検索。例 37.57245, 126.97688"
+ ],
+ "4륜 주행": [
+  "4WD",
+  "四輪駆動"
+ ],
+ "차동 2륜": [
+  "Differential drive",
+  "二輪差動"
+ ],
+ "이족 보행": [
+  "Biped",
+  "二足歩行"
+ ],
+ "4륜 독립 조향 배송": [
+  "Four-wheel steering · Delivery",
+  "四輪独立操舵 · 配送"
+ ],
+ "동상 앞 이동": [
+  "To statue",
+  "銅像前へ"
+ ],
+ "동상 우회": [
+  "Around statue",
+  "銅像を迂回"
+ ],
+ "광장 배송": [
+  "Plaza delivery",
+  "広場配送"
+ ],
+ "실습장 배송": [
+  "Warehouse delivery",
+  "倉庫配送"
+ ],
+ "방호벽 추가": [
+  "Add barrier",
+  "バリケードを追加"
+ ],
+ "맑은 낮": [
+  "Daylight",
+  "晴天"
+ ],
+ "해질녘": [
+  "Sunset",
+  "夕暮れ"
+ ],
+ "비 온 뒤": [
+  "After rain",
+  "雨上がり"
+ ],
+ "경복궁": [
+  "Gyeongbokgung",
+  "景福宮"
+ ],
+ "종로": [
+  "Jongno",
+  "鐘路"
+ ],
+ "사직로": [
+  "Sajik-ro",
+  "社稷路"
+ ],
+ "세종대로": [
+  "Sejong-daero",
+  "世宗大路"
+ ],
+ "주변에 이동 가능한 지면이 없습니다. 다른 지점을 선택해 주세요.": [
+  "No open ground nearby. Try another point.",
+  "付近に通行可能な地面がありません。別の地点を選択してください。"
+ ],
+ "roam-v1 형식이 필요합니다.": [
+  "Expected roam-v1 format.",
+  "roam-v1形式が必要です。"
+ ],
+ "가중치 또는 활성 함수를 확인하세요.": [
+  "Check the weights and activations.",
+  "重みと活性化関数を確認してください。"
+ ],
+ "출력은 전진 속도와 회전 속도 두 개입니다.": [
+  "Expected two outputs for forward and angular speed.",
+  "前進速度と角速度の2出力が必要です。"
+ ],
+ "유효한 수동 주행이 60프레임 이상 필요합니다.": [
+  "Record at least 60 usable manual frames.",
+  "有効な手動走行を60フレーム以上記録してください。"
+ ],
+ "좌우로 회전한 시범을 더 기록해 주세요.": [
+  "Record more left and right turns.",
+  "左右の旋回をさらに記録してください。"
+ ],
+ "전진과 회전이 포함된 시범을 다시 기록해 주세요.": [
+  "Record another drive with forward motion and turns.",
+  "前進と旋回を含む走行を再記録してください。"
+ ],
+ "지도 파일을 불러오지 못했습니다": [
+  "Could not load the map",
+  "地図を読み込めません"
+ ],
+ "사용자 표고 자료의 격자와 기준면을 확인해 주세요.": [
+  "Check the elevation grid and datum.",
+  "標高データの格子と基準面を確認してください。"
+ ],
+ "주행 궤적과 보행자 위치": [
+  "Robot path and pedestrians",
+  "軌跡と歩行者の位置"
+ ],
+ "재생 위치": [
+  "Timeline",
+  "再生位置"
+ ],
+ "속도": [
+  "Speed",
+  "速度"
+ ],
+ "비교 범위": [
+  "Comparison scope",
+  "比較範囲"
+ ],
+ "ROAM · 주행 분석실": [
+  "ROAM · Run analysis",
+  "ROAM · 走行分析"
+ ],
+ "자유 주행으로 이동 ↗": [
+  "Open simulator ↗",
+  "自由走行へ ↗"
+ ],
+ "주행 분석실": [
+  "Run analysis",
+  "走行分析"
+ ],
+ "4개 지역 · 5개 상황 · 5개 정책으로 같은 출발 조건을 반복한 10,000회 시험": [
+  "10,000 matched runs · 4 areas, 5 scenarios, 5 policies",
+  "4地域・5条件・5方策の同条件試験10,000回"
+ ],
+ "3D로 재생 ↗": [
+  "Replay in 3D ↗",
+  "3D再生 ↗"
+ ],
+ "지역": [
+  "Area",
+  "地域"
+ ],
+ "상황": [
+  "Scenario",
+  "状況"
+ ],
+ "정책": [
+  "Policy",
+  "方策"
+ ],
+ "● 횡단 보행자": [
+  "● Crossing pedestrians",
+  "● 横断歩行者"
+ ],
+ "● 주변 보행자": [
+  "● Nearby pedestrians",
+  "● 周囲の歩行者"
+ ],
+ "격자 1 m · LiDAR 120방향": [
+  "1 m grid · 120 LiDAR rays",
+  "1 m格子 · LiDAR 120方向"
+ ],
+ "재생": [
+  "Play",
+  "再生"
+ ],
+ "전방 센서": [
+  "Front sensor",
+  "前方センサー"
+ ],
+ "깊이 · 밝을수록 가까움": [
+  "Depth · Brighter is closer",
+  "深度 · 明るいほど近い"
+ ],
+ "접촉 사례": [
+  "Contact case",
+  "接触事例"
+ ],
+ "시간 초과 사례": [
+  "Timeout case",
+  "時間切れ事例"
+ ],
+ "RL과 결과가 다른 사례": [
+  "Different outcome from RL",
+  "RLと異なる結果"
+ ],
+ "지도를 불러오고 있습니다.": [
+  "Loading map…",
+  "地図を読み込み中"
+ ],
+ "정책별 결과": [
+  "Results by policy",
+  "方策別の結果"
+ ],
+ "전체 10,000회": [
+  "All 10,000 runs",
+  "全10,000回"
+ ],
+ "전이 평가 7,500회": [
+  "7,500 transfer runs",
+  "転移評価7,500回"
+ ],
+ "선택 지역 2,500회": [
+  "Selected area · 2,500",
+  "選択地域2,500回"
+ ],
+ "선택 지역과 상황 500회": [
+  "Area and scenario · 500",
+  "選択地域と条件500回"
+ ],
+ "CSV 저장": [
+  "Download CSV",
+  "CSV保存"
+ ],
+ "도착률": [
+  "Arrival rate",
+  "到着率"
+ ],
+ "접촉": [
+  "Contact",
+  "接触"
+ ],
+ "초과": [
+  "Timeout",
+  "超過"
+ ],
+ "시간 (s)": [
+  "Time (s)",
+  "時間 (秒)"
+ ],
+ "최소 간격 (m)": [
+  "Min. gap (m)",
+  "最小間隔 (m)"
+ ],
+ "급제동 (회)": [
+  "Hard brakes",
+  "急制動 (回)"
+ ],
+ "에너지 (Wh)": [
+  "Energy (Wh)",
+  "エネルギー (Wh)"
+ ],
+ "정책명을 누르면 같은 시드로 다시 주행합니다. 시간부터 에너지까지는 각 정책의 도착 사례 평균입니다.\n          급제동은 0.2초 평균 가속도가 −1.65 m/s² 미만으로 떨어진 횟수입니다. 에너지는 모델 추정값입니다.": [
+  "Choose a policy to replay this seed. Time through energy are averages for successful runs. Hard braking means mean acceleration below −1.65 m/s² over 0.2 s. Energy is estimated.",
+  "方策名で同じシードを再生。時間からエネルギーまでは到着例の平均です。急制動は0.2秒平均加速度が−1.65 m/s²未満の回数。エネルギーは推定値です。"
+ ],
+ "결과를 읽는 방법": [
+  "How to read these results",
+  "結果の見方"
+ ],
+ "Fusion은 광화문에서 학습한 RGB·깊이·LiDAR 감속 모델을 ROAM-RL에 추가합니다. 강남·홍대·여의도에서\n          가중치를 고정했습니다. 전체 도착률 차이는 +0.35%p이고, 동일 조건을 짝지어 계산한 근사 95%\n          신뢰구간은 −0.46~+1.16%p입니다.": [
+  "Fusion adds an RGB, depth and LiDAR braking model trained at Gwanghwamun to ROAM-RL. Weights were frozen in Gangnam, Hongdae and Yeouido. Arrival difference +0.35 percentage points, approximate paired 95% CI −0.46 to +1.16 points.",
+  "Fusionは光化門で学習したRGB・深度・LiDAR減速モデルをROAM-RLに追加。江南・弘大・汝矣島では重みを固定。到着率差は+0.35ポイント、対応のある近似95%信頼区間は−0.46〜+1.16ポイントです。"
+ ],
+ "시험은 각 지역의 16 m 구간에 정해진 동선을 따르는 보행자를 배치합니다. 60 Hz 평면 동역학과 원형\n          충돌 판정을 사용합니다. 접촉하면 즉시 종료하며 제한 시간은 35초입니다. 3D 화면은 궤적을\n          시각화합니다. 자유 주행의 Rapier 접촉과 고해상도 카메라, 실물 로봇에서는 결과가 달라질 수\n          있습니다.": [
+  "Each 16 m route has scripted pedestrians, 60 Hz planar dynamics and circular collision tests. Runs stop on contact or after 35 s. 3D shows the trajectory. Free driving with Rapier, high-resolution sensors and physical robots can yield different results.",
+  "16 mの経路で歩行者は所定の動線を移動。60 Hz平面動力学と円形衝突判定を使用。接触時または35秒で終了。3Dは軌跡表示です。Rapierの自由走行、高解像度カメラ、実機では結果が異なる場合があります。"
+ ],
+ "v1.1 실험 기록 ↗": [
+  "v1.1 trial log ↗",
+  "v1.1の試験記録 ↗"
+ ],
+ "실험 방법과 원자료 ↗": [
+  "Methods and data ↗",
+  "実験方法とデータ ↗"
+ ],
+ "최소 간격": [
+  "Minimum gap",
+  "最小間隔"
+ ],
+ "급제동": [
+  "Hard braking",
+  "急制動"
+ ],
+ "에너지": [
+  "Energy",
+  "エネルギー"
+ ],
+ "이 정책에서 RGB와 깊이는 관찰용입니다.": [
+  "RGB and depth are for observation only with this policy.",
+  "この方策のRGBと深度は観察用です。"
+ ],
+ "· Fusion 제한": [
+  "· Fusion limit",
+  "· Fusion制限"
+ ],
+ "다시": [
+  "Replay",
+  "再生し直す"
+ ],
+ "동일 시드": [
+  "Same seed",
+  "同じシード"
+ ],
+ "저장된 결과와 주행 시간 일치": [
+  "Duration matches the saved result",
+  "保存した走行時間と一致"
+ ],
+ "원자료와 재현 결과 차이 발생": [
+  "Replay differs from the recorded run",
+  "記録と再現結果が異なります"
+ ],
+ "마른 노면": [
+  "Dry pavement",
+  "乾いた路面"
+ ],
+ "· 적재": [
+  "· Payload",
+  "· 積載"
+ ],
+ "kg · 정지": [
+  "kg · Stopped",
+  "kg · 停止"
+ ],
+ "· 접촉 속도": [
+  "· Contact speed",
+  "· 接触速度"
+ ],
+ "구간 중심": [
+  "Route center",
+  "区間中心"
+ ],
+ "/　진행 방향 경사": [
+  "/ Directional grade",
+  "/ 進行方向勾配"
+ ],
+ "최종 결과": [
+  "Final result",
+  "最終結果"
+ ],
+ "재생 불가 ·": [
+  "Replay unavailable ·",
+  "再生不可 ·"
+ ],
+ "서울에서 AntBot이 주행한 2.5D 경로를 3D로 재생합니다": [
+  "3D replay of AntBot’s 2.5D route in Seoul",
+  "ソウルのAntBotの2.5D経路を3Dで再生"
+ ],
+ "결과로 돌아가기": [
+  "Back to results",
+  "結果へ戻る"
+ ],
+ "주행 정보": [
+  "Run details",
+  "走行情報"
+ ],
+ "처음으로": [
+  "Restart",
+  "最初へ"
+ ],
+ "처음으로 (Home)": [
+  "Restart (Home)",
+  "最初へ (Home)"
+ ],
+ "재생 또는 일시 정지 (Space)": [
+  "Play or pause (Space)",
+  "再生・一時停止 (Space)"
+ ],
+ "재생 속도": [
+  "Playback speed",
+  "再生速度"
+ ],
+ "시점 변경 (C)": [
+  "Change view (C)",
+  "視点変更 (C)"
+ ],
+ "2.5D 라이다 표시": [
+  "Show 2.5D LiDAR",
+  "2.5D LiDAR表示"
+ ],
+ "2.5D 라이다 표시 (L)": [
+  "Show 2.5D LiDAR (L)",
+  "2.5D LiDAR表示 (L)"
+ ],
+ "AntBot 주행 다시 보기 · ROAM": [
+  "AntBot replay · ROAM",
+  "AntBot走行再生 · ROAM"
+ ],
+ "AntBot 주행 다시 보기": [
+  "AntBot replay",
+  "AntBot走行再生"
+ ],
+ "주행 상태": [
+  "Status",
+  "走行状態"
+ ],
+ "준비 중": [
+  "Preparing",
+  "準備中"
+ ],
+ "속도 (m/s)": [
+  "Speed (m/s)",
+  "速度 (m/s)"
+ ],
+ "이동 거리 (m)": [
+  "Distance (m)",
+  "走行距離 (m)"
+ ],
+ "추적": [
+  "Follow",
+  "追跡"
+ ],
+ "2.5D 궤적 재생": [
+  "2.5D replay",
+  "2.5D軌跡再生"
+ ],
+ "· 3D 화면은 벤치마크 입력에 사용되지 않습니다.": [
+  "· 3D images are not benchmark inputs.",
+  "· 3D画像はベンチマーク入力には使いません。"
+ ],
+ "드래그로 시점 조절 · 휠로 확대": [
+  "Drag to orbit · Scroll to zoom",
+  "ドラッグで視点変更 · ホイールで拡大"
+ ],
+ "지도와 장면을 준비합니다.": [
+  "Loading map and scene…",
+  "地図とシーンを準備中"
+ ],
+ "지도 경계": [
+  "Map edge",
+  "地図境界"
+ ],
+ "장애물": [
+  "Obstacle",
+  "障害物"
+ ],
+ "로봇": [
+  "Robot",
+  "ロボット"
+ ],
+ "상공": [
+  "Overhead",
+  "上空"
+ ],
+ "다시 보기를 준비하지 못했습니다.": [
+  "Unable to prepare replay.",
+  "再生を準備できませんでした。"
+ ],
+ "에서 60 Hz 주행 궤적을 계산하고 있습니다.": [
+  " · Computing trajectory at 60 Hz…",
+  "で60 Hzの軌跡を計算中です。"
+ ],
+ "일시 정지": [
+  "Pause",
+  "一時停止"
+ ],
+ "정차 중": [
+  "Stopped",
+  "停車中"
+ ],
+ "주행 중": [
+  "Driving",
+  "走行中"
+ ],
+ "드래그로 회전 · 휠로 확대": [
+  "Drag to rotate · Scroll to zoom",
+  "ドラッグで回転 · ホイールで拡大"
+ ],
+ "시점, 누르면": [
+  "view · Switch to",
+  "視点、押すと"
+ ],
+ "시점": [
+  "view",
+  "視点"
+ ],
+ "등록된 지역과 주행 조건, 정책, 시드(12100~12199)를 선택해 주세요.": [
+  "Choose a listed area, scenario, policy and seed (12100–12199).",
+  "登録地域・条件・方策・シード（12100〜12199）を選んでください。"
+ ],
+ "광화문": [
+  "Gwanghwamun",
+  "光化門"
+ ],
+ "강남": [
+  "Gangnam",
+  "江南"
+ ],
+ "홍대": [
+  "Hongdae",
+  "弘大"
+ ],
+ "여의도": [
+  "Yeouido",
+  "汝矣島"
+ ],
+ "보행자 30명": [
+  "30 pedestrians",
+  "歩行者30人"
+ ],
+ "보행자 60명": [
+  "60 pedestrians",
+  "歩行者60人"
+ ],
+ "보행자 100명": [
+  "100 pedestrians",
+  "歩行者100人"
+ ],
+ "사각지대 횡단": [
+  "Blind crossing",
+  "死角からの横断"
+ ],
+ "통로 차단": [
+  "Blocked path",
+  "通路封鎖"
+ ],
+ "강남구": [
+  "Gangnam-gu",
+  "江南区"
+ ],
+ "강남역": [
+  "Gangnam Station",
+  "江南駅"
+ ],
+ "강동구": [
+  "Gangdong-gu",
+  "江東区"
+ ],
+ "천호역": [
+  "Cheonho Station",
+  "千戸駅"
+ ],
+ "강북구": [
+  "Gangbuk-gu",
+  "江北区"
+ ],
+ "수유역": [
+  "Suyu Station",
+  "水踰駅"
+ ],
+ "강서구": [
+  "Gangseo-gu",
+  "江西区"
+ ],
+ "마곡나루역": [
+  "Magongnaru Station",
+  "麻谷ナル駅"
+ ],
+ "관악구": [
+  "Gwanak-gu",
+  "冠岳区"
+ ],
+ "서울대입구역": [
+  "Seoul Nat’l Univ. Station",
+  "ソウル大学入口駅"
+ ],
+ "광진구": [
+  "Gwangjin-gu",
+  "広津区"
+ ],
+ "건대입구역": [
+  "Konkuk Univ. Station",
+  "建大入口駅"
+ ],
+ "구로구": [
+  "Guro-gu",
+  "九老区"
+ ],
+ "신도림역": [
+  "Sindorim Station",
+  "新道林駅"
+ ],
+ "금천구": [
+  "Geumcheon-gu",
+  "衿川区"
+ ],
+ "금천구청역": [
+  "Geumcheon-gu Office Station",
+  "衿川区庁駅"
+ ],
+ "노원구": [
+  "Nowon-gu",
+  "蘆原区"
+ ],
+ "노원역": [
+  "Nowon Station",
+  "蘆原駅"
+ ],
+ "도봉구": [
+  "Dobong-gu",
+  "道峰区"
+ ],
+ "창동역": [
+  "Chang-dong Station",
+  "倉洞駅"
+ ],
+ "동대문구": [
+  "Dongdaemun-gu",
+  "東大門区"
+ ],
+ "청량리역": [
+  "Cheongnyangni Station",
+  "清凉里駅"
+ ],
+ "동작구": [
+  "Dongjak-gu",
+  "銅雀区"
+ ],
+ "사당역": [
+  "Sadang Station",
+  "舎堂駅"
+ ],
+ "마포구": [
+  "Mapo-gu",
+  "麻浦区"
+ ],
+ "홍대입구역": [
+  "Hongik Univ. Station",
+  "弘大入口駅"
+ ],
+ "서대문구": [
+  "Seodaemun-gu",
+  "西大門区"
+ ],
+ "신촌역": [
+  "Sinchon Station",
+  "新村駅"
+ ],
+ "서초구": [
+  "Seocho-gu",
+  "瑞草区"
+ ],
+ "고속터미널역": [
+  "Express Bus Terminal",
+  "高速ターミナル駅"
+ ],
+ "성동구": [
+  "Seongdong-gu",
+  "城東区"
+ ],
+ "성수역": [
+  "Seongsu Station",
+  "聖水駅"
+ ],
+ "성북구": [
+  "Seongbuk-gu",
+  "城北区"
+ ],
+ "성신여대입구역": [
+  "Sungshin Women’s Univ.",
+  "誠信女大入口駅"
+ ],
+ "송파구": [
+  "Songpa-gu",
+  "松坡区"
+ ],
+ "잠실역": [
+  "Jamsil Station",
+  "蚕室駅"
+ ],
+ "양천구": [
+  "Yangcheon-gu",
+  "陽川区"
+ ],
+ "오목교역": [
+  "Omokgyo Station",
+  "梧木橋駅"
+ ],
+ "영등포구": [
+  "Yeongdeungpo-gu",
+  "永登浦区"
+ ],
+ "여의도역": [
+  "Yeouido Station",
+  "汝矣島駅"
+ ],
+ "용산구": [
+  "Yongsan-gu",
+  "龍山区"
+ ],
+ "용산역": [
+  "Yongsan Station",
+  "龍山駅"
+ ],
+ "은평구": [
+  "Eunpyeong-gu",
+  "恩平区"
+ ],
+ "연신내역": [
+  "Yeonsinnae Station",
+  "延新川駅"
+ ],
+ "시청역": [
+  "City Hall Station",
+  "市庁駅"
+ ],
+ "중랑구": [
+  "Jungnang-gu",
+  "中浪区"
+ ],
+ "상봉역": [
+  "Sangbong Station",
+  "上鳳駅"
+ ],
+ "이순신 장군 동상": [
+  "Admiral Yi Sun-sin statue",
+  "李舜臣将軍像"
+ ],
+ "세종문화회관": [
+  "Sejong Center",
+  "世宗文化会館"
+ ],
+ "물류 실습장": [
+  "Warehouse",
+  "物流実習場"
+ ],
+ "입고 A": [
+  "Receiving A",
+  "入荷 A"
+ ],
+ "출고 B": [
+  "Dispatch B",
+  "出荷 B"
+ ],
+ "세종대왕 동상": [
+  "King Sejong statue",
+  "世宗大王像"
+ ],
+ "교보생명빌딩": [
+  "Kyobo Life Building",
+  "教保生命ビル"
+ ],
+ "세종이야기": [
+  "The Story of King Sejong",
+  "世宗物語"
+ ],
+ "여기서 시작": [
+  "Start here",
+  "ここから開始"
+ ],
+ "25개 자치구 · 시작 지점 선택": [
+  "25 districts · Pick a starting point",
+  "25区 · 出発地点を選択"
+ ],
+ "지도를 눌러 시작점을 지정하세요": [
+  "Click the map to set your start",
+  "地図を押して出発地点を設定"
+ ],
+ "직접 주행하기": [
+  "Drive in 3D",
+  "自分で走行"
+ ],
+ "같은 거리, 두 가지 주행 정책": [
+  "One street, two policies",
+  "同じ道、二つの方策"
+ ],
+ "같은 보행자 60명과 출발 조건에서 감속 모델이 주행에 미치는 영향을 비교하세요.": [
+  "See how a braking model changes a run with the same 60 pedestrians and starting conditions.",
+  "同じ歩行者60人と開始条件で、減速モデルによる走行の違いを比較します。"
+ ],
+ "젖은 노면 · 12156": [
+  "Wet · 12156",
+  "濡れた路面 · 12156"
+ ],
+ "마른 노면 · 12106": [
+  "Dry · 12106",
+  "乾いた路面 · 12106"
+ ],
+ "RL 3D 재생": [
+  "Replay RL in 3D",
+  "RLを3D再生"
+ ],
+ "Fusion 3D 재생": [
+  "Replay Fusion in 3D",
+  "Fusionを3D再生"
+ ],
+ "1만 회 분석실": [
+  "Explore 10,000 runs",
+  "1万回の走行分析"
+ ],
+ "두 사례의 결과가 뒤집힙니다": [
+  "Try the other seed",
+  "別のシードで結果が逆転します"
+ ],
+ "두 정책의 결과가 달라진 사례를 골랐습니다. 시드마다 보행 궤적과 적재량도 달라집니다. 2,000쌍에서 Fusion만 성공한 경우는 38건, RL만 성공한 경우는 31건입니다.": [
+  "Pedestrian paths and payload change between seeds. Of 2,000 paired trials, Fusion alone finished 38 and RL alone finished 31.",
+  "シードごとに歩行経路と積載量が変わります。2,000組のうちFusionのみ到着したのは38組、RLのみは31組でした。"
+ ],
+ "실험 조건": [
+  "Test conditions",
+  "実験条件"
+ ],
+ "동기화된 16 m 평면 주행을 3D로 보여줍니다. 접촉하거나 도착하면 각 화면이 멈춥니다.": [
+  "These synchronized 3D replays show a 16 m planar simulation. Each side stops on contact or arrival.",
+  "16 mの平面走行を同期して3Dで再生。接触または到着で各画面が止まります。"
+ ],
+ "48초 소개 영상": [
+  "Watch the 48 s film",
+  "48秒の紹介動画"
+ ],
+ "재생 시간": [
+  "Timeline",
+  "再生位置"
+ ],
+ "속도 그래프": [
+  "Speed chart",
+  "速度グラフ"
+ ],
+ "두 정책 동시 재생": [
+  "Synchronized policy replays",
+  "方策の同期再生"
+ ],
+ "36초 소개 영상": [
+  "Watch the 36 s film",
+  "36秒の紹介動画"
+ ],
+ "점군 확대": [
+  "Point cloud zoom",
+  "点群ズーム"
+ ],
+ "ROAM　·　센서 실험실": [
+  "ROAM · Sensor lab",
+  "ROAM · センサーラボ"
+ ],
+ "기록 열기": [
+  "Open recording",
+  "記録を開く"
+ ],
+ "로봇이 본 장면": [
+  "Robot view",
+  "ロボットの視界"
+ ],
+ "한 시각에 기록한 영상 세 장입니다. 화면을 누르면 그 위치의 물체와 전방 거리를 확인할 수 있습니다.": [
+  "Three synchronized images. Click a pixel to inspect its class and distance.",
+  "同時刻の3画像です。画面を押すと物体と前方距離を確認できます。"
+ ],
+ "전방 카메라": [
+  "Front camera",
+  "前方カメラ"
+ ],
+ "가까울수록 밝게": [
+  "Brighter is closer",
+  "近いほど明るい"
+ ],
+ "의미 분할": [
+  "Semantic labels",
+  "意味分割"
+ ],
+ "클래스 ID": [
+  "Class ID",
+  "クラスID"
+ ],
+ "실내 지도 복원": [
+  "Indoor reconstruction",
+  "屋内地図の復元"
+ ],
+ "영상 + 자세": [
+  "Video + pose",
+  "映像と姿勢"
+ ],
+ "드래그로 회전": [
+  "Drag to rotate",
+  "ドラッグで回転"
+ ],
+ "시점 초기화": [
+  "Reset view",
+  "視点をリセット"
+ ],
+ "영상만으로 어디까지 보일까": [
+  "What can video recover?",
+  "映像からどこまで復元できるか"
+ ],
+ "두 실험은 같은 가상 창고에서 서로 다른 경로로 촬영했습니다. 이 지도는 위쪽 주행 기록과 독립된 예시입니다.": [
+  "The trials use different routes in the same virtual warehouse. This map is independent of the recording above.",
+  "同じ仮想倉庫で別々の経路を撮影しました。この地図は上の記録とは独立した例です。"
+ ],
+ "추정 깊이 유효 비율": [
+  "Valid depth estimates",
+  "推定深度の有効率"
+ ],
+ "절대오차 중앙값": [
+  "Median absolute error",
+  "絶対誤差の中央値"
+ ],
+ "영상 실험에서는 보정된 카메라로 옆으로 이동하며 찍은 3초짜리 영상과 각 프레임의 위치·방향을 사용했습니다. 깊이 정답은 검증할 때만 사용했습니다.": [
+  "We used three seconds of lateral motion with calibrated cameras and known poses. Ground truth was only used for validation.",
+  "校正したカメラで横に移動した3秒の映像と各姿勢を使用。正解深度は検証のみに使いました。"
+ ],
+ "0.65~12 m 정답 중 추정값이 있는 188,651개 픽셀에서 측정했습니다. 오차 90백분위는 55 cm입니다. 점이 없는 곳의 통행 여부는 알 수 없습니다.": [
+  "188,651 pixels with estimates in the 0.65–12 m reference range. The 90th percentile error is 55 cm. Missing points do not imply free space.",
+  "正解0.65〜12 mで推定値のある188,651画素を評価。誤差の90パーセンタイルは55 cm。点のない場所の通行可否は不明です。"
+ ],
+ "ROAM v0.7 · 합성 주행 예제 · 이 파일은 로컬에서 실행됩니다.": [
+  "ROAM v0.7 · Synthetic example · Runs locally.",
+  "ROAM v0.7 · 合成走行例 · ローカルで動作します。"
+ ],
+ "ROAM 320×180 PNG가 필요합니다.": [
+  "Expected a 320×180 ROAM PNG.",
+  "ROAMの320×180 PNGが必要です。"
+ ],
+ "지원하지 않는 PNG 필터입니다.": [
+  "Unsupported PNG filter.",
+  "未対応のPNGフィルターです。"
+ ],
+ "가져오기 오류": [
+  "Import error",
+  "読込エラー"
+ ],
+ "주행 접촉": [
+  "Contacts",
+  "接触回数"
+ ],
+ "수평 LiDAR 전방": [
+  "Forward horizontal LiDAR",
+  "水平LiDAR前方"
+ ],
+ "하향 LiDAR 전방": [
+  "Forward downward LiDAR",
+  "下向きLiDAR前方"
+ ],
+ "픽셀 (": [
+  "Pixel (",
+  "画素 ("
+ ],
+ "기타": [
+  "Other",
+  "その他"
+ ],
+ "광학축 거리": [
+  "Optical depth",
+  "光軸距離"
+ ],
+ "유효한 깊이 없음": [
+  "No valid depth",
+  "有効な深度なし"
+ ],
+ "압축 해제 후 160 MB까지 지원합니다.": [
+  "Maximum uncompressed size is 160 MB.",
+  "展開後160 MBまで対応。"
+ ],
+ "RGB·깊이·분할 영상이 있는 ROAM 데이터 세트 ZIP이 필요합니다.": [
+  "Choose a ROAM ZIP with RGB, depth and labels.",
+  "RGB・深度・領域分割を含むROAMのZIPを選択してください。"
+ ],
+ "100 MB 이하의 ZIP을 선택하세요.": [
+  "Choose a ZIP up to 100 MB.",
+  "100 MB以下のZIPを選択してください。"
+ ],
+ "가상 깊이 카메라와 자세": [
+  "Virtual depth camera and pose",
+  "仮想深度カメラと姿勢"
+ ],
+ "보정 영상과 자세에서 추정한 깊이": [
+  "Depth estimated from calibrated video and poses",
+  "校正映像と姿勢からの推定深度"
+ ],
+ "개 점　·　격자 5 cm": [
+  " points · 5 cm grid",
+  "点 · 5 cm格子"
+ ],
+ "스스키노 교차로의 가우시안 스플래팅": [
+  "Gaussian splats at Susukino Crossing",
+  "すすきの交差点のガウシアンスプラッティング"
+ ],
+ "경로 진행률": [
+  "Route progress",
+  "経路の進捗"
+ ],
+ "ROAM · 실사 거리": [
+  "ROAM · Street scan",
+  "ROAM · 街路スキャン"
+ ],
+ "삿포로 · 스스키노 교차로": [
+  "Sapporo · Susukino Crossing",
+  "札幌 · すすきの交差点"
+ ],
+ "실제 촬영 자료로 만든 3D 장면입니다. 카메라를 움직여 시차를 확인하세요.": [
+  "A 3D scene from real footage. Move the camera to explore parallax.",
+  "実写から作成した3Dシーンです。カメラを動かして視差を確認できます。"
+ ],
+ "시뮬레이터": [
+  "Simulator",
+  "シミュレーター"
+ ],
+ ".splat 열기": [
+  "Open .splat",
+  ".splatを開く"
+ ],
+ "불러오는 중": [
+  "Loading…",
+  "読込中"
+ ],
+ "처음": [
+  "Start",
+  "最初へ"
+ ],
+ "가우시안": [
+  "Gaussians",
+  "ガウシアン"
+ ],
+ "중심점": [
+  "Centers",
+  "中心点"
+ ],
+ "가장자리 보정": [
+  "Edge correction",
+  "輪郭補正"
+ ],
+ "한 걸음 뒤로": [
+  "Step back",
+  "一歩戻る"
+ ],
+ "한 걸음 앞으로": [
+  "Step forward",
+  "一歩進む"
+ ],
+ "드래그로 시선을 돌리고 W · S 또는 슬라이더로 이동하세요. 같은 데이터의 중심점과 가우시안 표현을 비교할\n      수 있습니다.": [
+  "Drag to look around. Use W, S or the slider to move. Compare splats and centers.",
+  "ドラッグで視線を変え、W・Sかスライダーで移動。中心点とガウシアン表示を比較できます。"
+ ],
+ "이 화면은 시각화 전용입니다. 가려진 곳에 빈틈이 있을 수 있으며 충돌, 거리 센서와 학습에는 연결되지\n      않습니다.": [
+  "Visualization only. Occlusions may leave gaps. This view does not feed collisions, range sensors or training.",
+  "表示専用です。遮蔽部分に隙間が生じます。衝突、距離センサー、学習には使用しません。"
+ ],
+ "· 시야 일부 추출, 색상 및 형식 변환": [
+  "· Cropped, recolored and converted",
+  "· 視野の一部を抽出し、色と形式を変換"
+ ],
+ "다시 재생": [
+  "Replay",
+  "再生し直す"
+ ],
+ "가우시안 중심점": [
+  "Gaussian centers",
+  "ガウシアン中心点"
+ ],
+ "열기 실패": [
+  "Open failed",
+  "読込失敗"
+ ],
+ "48 MB 이하의 .splat을 선택하세요.": [
+  "Choose a .splat file up to 48 MB.",
+  "48 MB以下の.splatファイルを選んでください。"
+ ],
+ "기기에서 연 파일 · 중심 부근을 한 바퀴 회전합니다.": [
+  "Local file · Orbiting the center.",
+  "ローカルファイル · 中心付近を一周します。"
+ ],
+ "경로 슬라이더로 회전합니다. +Y 위쪽 기준이며 파일별 축과 원점이 다를 수 있습니다.": [
+  "Use the slider to orbit. Assumes +Y up. File axes and origins may differ.",
+  "スライダーで回転。+Yが上です。軸と原点はファイルごとに異なります。"
+ ],
+ "기본 장면 파일이 없습니다. .splat 파일을 직접 열어주세요.": [
+  "No bundled scene. Open a .splat file.",
+  "標準シーンがありません。.splatファイルを開いてください。"
+ ],
+ "카메라 방향을 확인하세요.": [
+  "Check camera orientation.",
+  "カメラの方向を確認してください。"
+ ],
+ "32바이트 표준 .splat 파일을 선택하세요. 최대 150만 개까지 열 수 있습니다.": [
+  "Use a standard 32-byte .splat with up to 1.5 million splats.",
+  "32バイト標準形式、最大150万個の.splatを使用してください。"
+ ],
+ "좌표 또는 크기가 유효하지 않습니다.": [
+  "Invalid coordinates or size.",
+  "座標またはサイズが無効です。"
+ ],
+ "카메라 범위를 확인하세요.": [
+  "Check camera range.",
+  "カメラの範囲を確認してください。"
+ ],
+ "하늘": [
+  "Sky",
+  "空"
+ ],
+ "지면": [
+  "Ground",
+  "地面"
+ ],
+ "노면 표시": [
+  "Road markings",
+  "路面標示"
+ ],
+ "경계석": [
+  "Curb",
+  "縁石"
+ ],
+ "건물": [
+  "Building",
+  "建物"
+ ],
+ "나무": [
+  "Tree",
+  "樹木"
+ ],
+ "시설물": [
+  "Fixture",
+  "設備"
+ ],
+ "표지판": [
+  "Sign",
+  "標識"
+ ],
+ "신호등": [
+  "Traffic light",
+  "信号"
+ ],
+ "기념물": [
+  "Monument",
+  "記念物"
+ ],
+ "차량": [
+  "Vehicle",
+  "車両"
+ ],
+ "놓은 물체": [
+  "Placed object",
+  "配置物"
+ ],
+ "공장 시설": [
+  "Factory",
+  "工場設備"
+ ],
+ "서울 · 광화문 · AntBot": [
+  "SEOUL / GWANGHWAMUN · ANTBOT",
+  "ソウル / 光化門 · ANTBOT"
+ ],
+ "ROAM · 두 정책 비교": [
+  "ROAM · Compare two policies",
+  "ROAM · 二つの方策を比較"
+ ]
+}

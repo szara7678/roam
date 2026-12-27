@@ -1,6 +1,8 @@
 # ROAM · 도시 지도에서 로봇을 학습시키고 주행을 시험하세요
 
-**[3D 시뮬레이터 실행](https://szara7678.github.io/roam/)** · [59초 사용 영상](https://szara7678.github.io/roam/tour.html) · [English](README.md) · [日本語](README.ja.md)
+**[3D 시뮬레이터 실행](https://szara7678.github.io/roam/?lang=ko)** · [59초 사용 영상](https://szara7678.github.io/roam/tour.html) · [English](README.md) · [日本語](README.ja.md)
+
+처음에는 영어로 열립니다. 상단 언어 메뉴에서 한국어·영어·일본어를 선택하면 주행과 기록을 유지한 채 화면 언어가 바뀝니다. 브라우저 저장소를 사용할 수 있으면 선택한 언어를 기억합니다.
 
 [![광화문광장 선택부터 시범 학습과 자동 주행까지](docs/live.webp)](https://szara7678.github.io/roam/tour.html)
 
@@ -266,3 +268,4 @@ Gymnasium에서는 두 직선 코스와 4개 모드로 목표 방향을 따라�
 
 produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
 https://doi.org/10.5270/ESA-c5d3d65
+

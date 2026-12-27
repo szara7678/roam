@@ -540,27 +540,40 @@ export class Sim {
       this.think();
     }
     for (const o of this.people) {
+      // Keep a chosen escape heading while turning. Repeated contact must
+      // never add a fresh rotation on each physics tick.
+      o.walkSpeed = 0;
+      if (this.t < (o.waitUntil ?? 0)) continue;
+      const clear = (yaw, distance) => {
+        const a = { x: o.x - Math.sin(yaw)*distance, z: o.z - Math.cos(yaw)*distance };
+        if (!this.nav.isIn(a) || this.nav.base[this.nav.idx(a)]) return false;
+        const closing = (t, gap) => len(a,t) < gap && len(o,t) >= len(a,t);
+        return !closing(this.pos,1.15) && !this.items.some(k=>closing(k,1.1)) &&
+          !this.people.some(t=>t!==o && closing(t,.72));
+      };
       if (this.t >= o.turn) {
-        o.yaw =
-          len(o, o.home) > 15
-            ? Math.atan2(o.x - o.home.x, o.z - o.home.z)
-            : o.yaw + (this.rng() - 0.5) * 3.8;
-        o.turn = this.t + 2 + this.rng() * 5;
+        o.heading = len(o,o.home) > 15 ? Math.atan2(o.x-o.home.x,o.z-o.home.z)
+          : o.yaw + (this.rng()-.5)*3.8;
+        o.turn = this.t + 2 + this.rng()*5;
       }
-      const dx = -Math.sin(o.yaw) * o.speed,
-        dz = -Math.cos(o.yaw) * o.speed,
-        a = { x: o.x + dx * 0.45, z: o.z + dz * 0.45 };
-      if (
-        !this.free(a) ||
-        this.items.some((k) => len(k, a) < 1.1) ||
-        this.people.some((t) => t !== o && len(a, t) < 0.72 && len(o, t) > len(a, t))
-      ) {
-        o.yaw += 1.95;
-        o.turn = this.t + 1;
-        continue;
+      o.heading ??= o.yaw;
+      if (this.t >= (o.probeAt ?? 0)) {
+        const safe = a => clear(a, .22) && clear(a, .45*o.speed);
+        if (!safe(o.heading)) {
+          const exit = [.55,-.55,1.12,-1.12,1.7,-1.7,2.35,-2.35,Math.PI]
+            .map(delta=>o.yaw+delta).find(safe);
+          if (exit === undefined) { o.waitUntil = this.t + .35; continue; }
+          o.heading = exit;
+          o.turn = this.t + 2;
+        }
+        o.probeAt = this.t + .2;
       }
-      o.x += dx * dt;
-      o.z += dz * dt;
+      const diff = angle(o.heading-o.yaw);
+      o.yaw = angle(o.yaw + clamp(diff,-Math.PI*dt,Math.PI*dt));
+      if (Math.abs(diff) > .65 || !clear(o.yaw,o.speed*dt)) continue;
+      o.walkSpeed = o.speed;
+      o.x -= Math.sin(o.yaw)*o.speed*dt;
+      o.z -= Math.cos(o.yaw)*o.speed*dt;
       o.body.setNextKinematicTranslation({ x: o.x, y: this.H(o.x, o.z) + 0.87, z: o.z });
     }
     const c = this.plazaCrossing;

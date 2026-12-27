@@ -10,17 +10,21 @@
 - **[Compare two models](https://szara7678.github.io/roam/demo.html?seed=12156)** · Watch ROAM-RL and ROAM-Fusion face the same 60 pedestrians on wet pavement. Switch trials to see how the outcome changes.
 - **[Explore 10,000 simulated runs](https://szara7678.github.io/roam/results.html)** · Compare five policies across four locations and five scenarios.
 
-The 3D lab has Korean controls. Use a desktop with WebGL 2, a keyboard and a mouse. The comparison viewer supports English and Korean.
+**Open in [English](https://szara7678.github.io/roam/?lang=en) · [한국어](https://szara7678.github.io/roam/?lang=ko) · [日本語](https://szara7678.github.io/roam/?lang=ja)**
+
+English is the default. Use the language menu in the header to switch without interrupting a drive or recording. The simulator remembers your choice in this browser when storage is available. A link with `?lang=en`, `?lang=ko` or `?lang=ja` overrides that preference. You can search for districts and stations in any of the three languages.
+
+For the full simulator, use a desktop with WebGL 2, a keyboard and a mouse. The tutorial shows the original Korean interface.
 
 ## Your first drive
 
 | Step | What to do |
 | --- | --- |
-| 01 · Choose a site | Open **서울 전역** and choose a point on the map. Try Gwanghwamun Plaza in Jongno. |
-| 02 · Switch robots | Open **로봇 선택** and choose **ROBOTIS AI AntBot**. Compare the view with a rover or a humanoid. |
+| 01 · Choose a site | Open **Seoul map** and choose a point on the map. Try Gwanghwamun Plaza in Jongno. |
+| 02 · Switch robots | Open **Robots** and choose **ROBOTIS AI AntBot**. Compare the view with a rover or a humanoid. |
 | 03 · Set the scene | Place a pedestrian or a barrier by clicking the ground. Leave room to steer. |
-| 04 · Demonstrate | Start **기록 시작**. Drive with **W A S D** for at least 20 simulated seconds, including gentle turns. Stop with **기록 중지**. |
-| 05 · Train | Click **현재 기록으로 학습**. ROAM fits a small behavioral clone to the recorded commands and selects it for navigation. |
+| 04 · Demonstrate | Open **Record** and select **Start recording**. Drive with **W A S D** for at least 20 simulated seconds, including gentle turns. Stop with **Stop recording**. |
+| 05 · Train | Click **Train on this recording**. ROAM fits a small behavioral clone to the recorded commands and selects it for navigation. |
 | 06 · Test | Choose a destination on the ground. Check the outcome, change one obstacle and repeat. |
 
 The clone uses local goal and LiDAR features. Camera frames are optional sensor data. Keep the tab open or export your data before reloading. Robot motion and city geometry are approximations. A simulated arrival does not establish field performance.
@@ -40,7 +44,7 @@ The tutorial uses frames captured on the public site. Click markers and bilingua
 | [Wet pavement · 9 kg · seed 12156](https://szara7678.github.io/roam/demo.html?seed=12156) | Contact at 6.83 s | Arrived in 11.82 s |
 | [Dry pavement · 2 kg · seed 12106](https://szara7678.github.io/roam/demo.html?seed=12106) | Arrived in 8.93 s | Contact at 7.05 s |
 
-These examples were selected because the outcomes reverse. The pedestrian paths and payload also change between seeds. Use **Replay in 3D** to change the camera, or [inspect all 10,000 trials](https://szara7678.github.io/roam/results.html). The comparison supports English and Korean. The driving and analysis interfaces use Korean.
+These examples were selected because the outcomes reverse. The pedestrian paths and payload also change between seeds. Use **Replay in 3D** to change the camera, or [inspect all 10,000 trials](https://szara7678.github.io/roam/results.html). The simulator, comparison viewer, analytics, replays, sensor lab and splat viewer share the language menu.
 
 ## What you can do
 
@@ -87,12 +91,12 @@ npm test
 
 Open `dist/demo.html` for the comparison, `dist/index.html` to drive or `dist/results.html` to analyze the trials. Keep the output directory together for offline use.
 
-| Korean control | Action |
+| Control | Action |
 | --- | --- |
-| 로봇 선택 | Choose a robot |
-| 테스트 | Set a destination or compare controllers |
-| 기록 | Record camera and sensor observations |
-| 3D로 재생 | Replay the selected trial in 3D |
+| Robots | Choose a robot |
+| Test | Set a destination or compare controllers |
+| Record | Record camera and sensor observations |
+| Replay in 3D | Replay the selected trial in 3D |
 
 ### Reproduce the AntBot benchmark
 
@@ -119,3 +123,4 @@ Original code is [MIT licensed](LICENSE). Map data © [OpenStreetMap contributor
 
 produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
 https://doi.org/10.5270/ESA-c5d3d65
+

@@ -373,7 +373,7 @@ export class View {
       if (o.type) {
         g.position.set(o.x || 0, this.H(o.x, o.z) + 0.035, o.z);
         g.rotation.set(o.type === 'walk' ? 0 : Math.atan(sim.scene.grade(o.x, o.z, o.yaw)), o.yaw, 0, 'YXZ');
-        g.userData.animate(t + i * 3.01, o.speed);
+        g.userData.animate(t + i * 3.01, o.walkSpeed ?? o.speed);
       } else {
         g.position.copy(o.body.translation());
         g.quaternion.copy(o.body.rotation());

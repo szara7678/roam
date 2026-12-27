@@ -1,3 +1,4 @@
+import { translate } from './locale.js';
 import { fullGuard12 } from './policy/fusion12.js';
 import dagger from './policy/dagger11.json' with { type: 'json' };
 import rl from './policy/rl11.json' with { type: 'json' };
@@ -7,7 +8,7 @@ import demo from './policy/demo.json' with { type: 'json' };
 import { fit, examples } from './policy/fit.js';
 let myDemo = null;
 const replay12 =
-  '<a class="labLink" href="./demo.html?lang=ko">RL · Fusion 동시 재생</a>' +
+  '<a class="labLink" href="./demo.html">RL · Fusion 동시 재생</a>' +
   '<a class="labLink" href="./results.html" target="_blank" rel="noopener">4개 지역 · 10,000회 시험과 센서 재생 ↗</a>';
 const splatLink =
   '<a class="labLink" href="./splat.html" target="_blank" rel="noopener">실사 거리 · 삿포로 3D Gaussian Splatting ↗</a>';
@@ -583,7 +584,7 @@ function panel(t) {
   } else if (t === 'places') {
     s +=
       btn('city', '서울 전역에서 선택', 'map', 'primary wide') +
-      '<a class="labLink" href="./film12.html" target="_blank" rel="noopener">ROAM 소개 영상 · 48초 ↗</a>' +
+      '<a class="labLink" href="./film.html" target="_blank" rel="noopener">36초 소개 영상 ↗</a>' +
       splatLink +
       '<p>25개 구의 역이나 지도를 눌러 이동하세요. 선택한 곳 주변 1 × 1.24 km를 불러옵니다.</p>' +
       cols(btn('dong', '세종대로 횡단', 'walk'), btn('namsan', '남산 오르막', 'route')) +
@@ -1632,7 +1633,7 @@ function refresh() {
   $('brake').hidden = !job && !aim && (!big || !view);
   const stop = aim ? '선택 끝내기' : job ? '정지' : '3D로 돌아가기';
   $('brake').classList.toggle('return', !job);
-  if ($('brake').textContent.trim() !== stop)
+  if ($('brake').textContent.trim() !== translate(stop, document.documentElement.lang))
     $('brake').innerHTML = icon(job && !aim ? 'stop' : 'x') + ' ' + stop;
   const label =
     paused && !aim

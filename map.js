@@ -1,4 +1,5 @@
 import { corners, clamp, len } from './layout.js';
+import { translate } from './locale.js';
 export function makeAtlas(scene) {
   const layer = document.createElement('canvas'),
     [x0, z0, x1, z1] = scene.bounds,
@@ -55,6 +56,7 @@ export function mapDraw(cv, a, sim, center, range, rect, big, laser = false) {
     c.fill();
   };
   function label(text, x, y, color = '#e1e8ed', size = 11) {
+    text = translate(text, document.documentElement?.lang ?? 'en');
     c.font = '600 ' + size + 'px sans-serif';
     c.textAlign = 'center';
     c.textBaseline = 'middle';

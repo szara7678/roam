@@ -12,6 +12,7 @@ import {
   MapPin,
   Check,
 } from 'lucide';
+import { translate, matchLocation } from './locale.js';
 import districts from './citydata/districts.json' with { type: 'json' };
 import overview from './citydata/overview.json' with { type: 'json' };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -282,7 +283,8 @@ export function openCity(x, z, choose, preview) {
       if (zoom > 5) continue;
       const fs = size + (isSelected ? 1 : 0);
       ctx.font = (isSelected ? '800 ' : '650 ') + fs + 'px "Pretendard","Noto Sans KR",system-ui,sans-serif';
-      const ww = ctx.measureText(d.n).width / 2 + 2,
+      const labelText = translate(d.n, document.documentElement.lang);
+      const ww = ctx.measureText(labelText).width / 2 + 2,
         hh = fs * 0.65;
       if (u < ww || u > w - ww || v < hh || v > h - hh) continue;
       if (isSelected && Math.abs(px - u) < ww + 12 && Math.abs(pz - v) < hh + 14) v = pz - hh - 16;
@@ -290,9 +292,9 @@ export function openCity(x, z, choose, preview) {
       occupied.push([u - ww, v - hh, u + ww, v + hh]);
       ctx.strokeStyle = '#102937da';
       ctx.lineWidth = 3.5;
-      ctx.strokeText(d.n, u, v);
+      ctx.strokeText(labelText, u, v);
       ctx.fillStyle = isSelected ? '#78ffdc' : '#eff7fa';
-      ctx.fillText(d.n, u, v);
+      ctx.fillText(labelText, u, v);
     }
     ctx.beginPath();
     ctx.arc(px, pz, 10, 0, Math.PI * 2);
@@ -378,7 +380,7 @@ export function openCity(x, z, choose, preview) {
         });
     } else {
       for (const d of atlas.districts) {
-        if (q && !d.n.includes(q) && !d.station.includes(q)) continue;
+        if (q && !matchLocation(q, d.n, d.station)) continue;
         row(d.n, d.station, d, () => {
           updateSelection(d.x, d.z, d, d.station, true);
         });

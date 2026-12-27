@@ -105,6 +105,20 @@ fs.copyFileSync('film12.html', out + '/film12.html');
 import { buildDemo } from "./showcase/build.mjs";
 buildDemo(out);
 
+// Inline the same presentation layer in each standalone page, including offline builds.
+const language = await build({entryPoints:['locale-start.js'],bundle:true,minify:true,write:false,target:'es2022'});
+const style = fs.readFileSync('locale.css','utf8');
+for (const file of ['index.html','demo.html','results.html','replay12.html','lab.html','splat.html']) {
+  const target = out + '/' + file;
+  if (!fs.existsSync(target)) continue;
+  const html = fs.readFileSync(target,'utf8')
+    .replace('<html lang="ko">','<html lang="en">')
+    .replace('</style>', () => '</style><style>' + style + '</style>')
+    .replace('</header>', () => '</header><script>' + language.outputFiles[0].text + '</script>');
+  fs.writeFileSync(target, html);
+}
+
 for (const name of ['live.mp4', 'tour.html', 'live-result.json', 'film.html', 'watch.jpg', 'roam-en.mp4']) {
   fs.copyFileSync('docs/' + name, out + '/' + name);
 }
+
