@@ -1,12 +1,16 @@
-# ROAM · Train a robot on a city map
+# ROAM · Train and test robot navigation models
 
-**[Launch the 3D simulator ↗](https://szara7678.github.io/roam/)**　 ·　 [Watch the 59-second walkthrough](https://szara7678.github.io/roam/tour.html)　 ·　 [한국어](README.ko.md)　 ·　 [日本語](README.ja.md)
+**[Launch the simulator ↗](https://szara7678.github.io/roam/)**　 ·　 [Watch the 36-second film](https://szara7678.github.io/roam/film.html)　 ·　 [Follow the tutorial](https://szara7678.github.io/roam/tour.html)　 ·　 [한국어](README.ko.md)　 ·　 [日本語](README.ja.md)
 
-Where would you send a delivery robot in your neighborhood? Pick a starting point in Seoul, put pedestrians in its path and teach it to drive from your own demonstration. Then set a destination and watch what it does.
+[![Could your robot cross this plaza? Watch the 36-second ROAM film.](docs/watch.jpg)](https://szara7678.github.io/roam/film.html)
 
-ROAM is an open-source navigation simulator. The interactive lab runs in your browser with a Korean interface. Use a desktop with WebGL 2, a mouse and a keyboard. The first load includes 3D assets and map data.
+**Teach a robot to navigate a city, then see how different models handle the same route.** ROAM is an open-source simulator built on real maps of Seoul. Choose a robot, place obstacles, add pedestrians and drive a demonstration. Train a navigation model from that drive in your browser.
 
-[![Actual browser capture of location selection, robot switching, placement, training and a navigation test](docs/live.webp)](https://szara7678.github.io/roam/tour.html)
+- **[Run your own experiment](https://szara7678.github.io/roam/)** · Record a route, fit a model and send your robot to a destination.
+- **[Compare two models](https://szara7678.github.io/roam/demo.html?seed=12156)** · Watch ROAM-RL and ROAM-Fusion face the same 60 pedestrians on wet pavement. Switch trials to see how the outcome changes.
+- **[Explore 10,000 simulated runs](https://szara7678.github.io/roam/results.html)** · Compare five policies across four locations and five scenarios.
+
+The 3D lab has Korean controls. Use a desktop with WebGL 2, a keyboard and a mouse. The comparison viewer supports English and Korean.
 
 ## Your first drive
 
@@ -21,11 +25,11 @@ ROAM is an open-source navigation simulator. The interactive lab runs in your br
 
 The clone uses local goal and LiDAR features. Camera frames are optional sensor data. Keep the tab open or export your data before reloading. Robot motion and city geometry are approximations. A simulated arrival does not establish field performance.
 
-### What happened in the video?
+### [Watch the 59-second browser tutorial](https://szara7678.github.io/roam/tour.html)
 
 In Gwanghwamun Plaza, the 36.6-second keyboard demonstration included one contact. Of 366 frames, 257 were usable for training. After a reset, the learned policy drove 18.93 m in 24.15 simulated seconds with zero collisions, stopping 0.21 m from the goal. This is a single run. [Inspect the exported result](docs/live-result.json).
 
-The film uses frames captured on the public site. Click markers and bilingual captions were added in editing. Time is compressed and capture intervals vary.
+The tutorial uses frames captured on the public site. Click markers and bilingual captions were added in editing. Time is compressed and capture intervals vary.
 
 ## [Compare two recorded runs](https://szara7678.github.io/roam/demo.html)
 

@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROAM · Train and test robot navigation models</title>
+<meta property="og:title" content="ROAM · Train and test robot navigation models">
+<meta property="og:description" content="Record a drive in Seoul, train a model in your browser and compare how different models handle the same simulated route.">
+<meta property="og:image" content="https://szara7678.github.io/roam/watch.jpg">
+<meta property="og:image:alt" content="A delivery robot in a simulation of Gwanghwamun Plaza in Seoul">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}body{background:#08131b;color:#f1f7fa;font:17px/1.55 system-ui;max-width:1100px;padding:20px;margin:auto}header,nav{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}header{margin-bottom:20px;font-size:20px}a{color:#81f8d7}header a{padding:.6em 1.1em;background:#81f8d7;color:#071725;font-size:16px;text-decoration:none;border-radius:50px;font-weight:700}video{width:100%;max-height:72vh;display:block;background:black;border-radius:14px}h1{font-size:clamp(27px,4vw,42px);line-height:1.16;margin-bottom:.4em}p{color:#cadae3;max-width:78ch}nav{justify-content:flex-start;margin:1.7em 0 3em}details{font-size:15px;color:#cadbe2}summary{cursor:pointer}
+</style>
+<header><strong>ROAM</strong><a href="./">Try the simulator ↗</a></header>
+<video controls playsinline preload="metadata" src="./roam-en.mp4" aria-label="ROAM promotional film with on-screen English text" poster="./watch.jpg"></video>
+<h1>Train and test robot navigation models</h1>
+<p>Choose a route in Seoul, add pedestrians and drive it yourself. Train a model from your demonstration, then test different models under the same conditions.</p>
+<nav><a href="./demo.html?seed=12156">Compare models</a><a href="./tour.html">Watch the tutorial</a><a href="https://github.com/szara7678/roam">View on GitHub</a></nav>
+<details><summary>About the footage and results</summary>
+<p>The film combines cinematic renders of the simulator with recorded demonstration data and a benchmark replay. In the 3D browser lab, a 36.6-second drive produced 257 usable examples from 366 frames for ROAM-MyDrive.</p>
+<p>The separate split-screen replay shows ROAM-RL and ROAM-Fusion on a selected trial with 60 simulated pedestrians, wet pavement and a 9 kg payload. ROAM-RL made contact at 6.83 seconds. ROAM-Fusion reached the goal at 11.82 seconds. The outcomes reverse in <a href="./demo.html?seed=12106">another trial</a>. See <a href="./results.html">all 10,000 simulated runs</a>. These tests do not establish safety on physical robots.</p>
+<p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p></details></html>
