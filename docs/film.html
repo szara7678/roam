@@ -7,16 +7,27 @@
 <meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box}body{background:#08131b;color:#f1f7fa;font:17px/1.55 system-ui;max-width:1100px;padding:20px;margin:auto}header,nav{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}header{margin-bottom:20px;font-size:20px}a{color:#81f8d7}header a{padding:.6em 1.1em;background:#81f8d7;color:#071725;font-size:16px;text-decoration:none;border-radius:50px;font-weight:700}video{width:100%;max-height:72vh;display:block;background:black;border-radius:14px}h1{font-size:clamp(27px,4vw,42px);line-height:1.16;margin-bottom:.4em}p{color:#cadae3;max-width:78ch}nav{justify-content:flex-start;margin:1.7em 0 3em}details{font-size:15px;color:#cadbe2}summary{cursor:pointer}
+nav{gap:14px;flex-wrap:wrap}.steps{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 28px}button{background:#142737;border:1px solid #345265;color:#d3f9f4;border-radius:8px;padding:10px 14px;cursor:pointer;font:inherit;font-size:15px}button:hover,button:focus{border-color:#70ffcf}a.run{background:#70ffcf;color:#08131b;border-radius:8px;padding:12px 20px;font-weight:700}
 </style>
 <header><strong>ROAM</strong><a href="./">Try the simulator ↗</a></header>
-<video controls playsinline preload="metadata" src="./roam-en.mp4?cut=sensor49" aria-label="ROAM promotional film with on-screen English text" poster="./watch.jpg"></video>
-<h1>See Seoul through a robot’s sensors</h1>
-<p>Train a navigation model from a demonstration and watch it drive through Gwanghwamun Plaza. At 00:32, compare the front camera, optical depth, semantic labels and LiDAR from the same simulated run.</p>
-<nav><a href="./?lang=en">Try ROAM</a><a href="https://github.com/szara7678/roam/tree/main/examples/sensor-drive">Reproduce the run</a><a href="./tour.html">Watch the tutorial</a></nav>
-<details><summary>Film transcript · 49 seconds</summary>
-<p>Seoul, South Korea. An aerial view of Gwanghwamun Plaza gives way to the statue of King Sejong and reflections on Sejong-daero after rain. Pick a starting point, choose AntBot, add pedestrians and obstacles, and record a drive.</p>
-<p>A 22-second steering demonstration yields 209 training examples from 220 records. ROAM-MyDrive uses local goal and LiDAR features. Watch the trained policy drive toward a target while the display tracks the nearest return, commanded speed and IMU yaw rate. The simulated robot reaches the goal after 15.82 m in 14.8 seconds with no contacts.</p></details>
+<video controls playsinline preload="metadata" src="./roam-en.mp4?cut=learn60" aria-label="ROAM promotional film with on-screen English text" poster="./watch.jpg"></video>
+<h1>Collect data. Train a model. Test it.</h1>
+<div class="steps" aria-label="Jump to a chapter">
+<button data-start="17.3">00:17　Collect</button><button data-start="25">00:25　Train</button><button data-start="29.4">00:29　Test</button><button data-start="36">00:36　Sensors</button><button data-start="48.3">00:48　Compare</button>
+</div>
+<p>Record a guided drive in Gwanghwamun Plaza, train ROAM-MyDrive in your browser and compare it with ROAM-RL on the same route. You can export both the drive log and the model.</p>
+<nav><a class="run" href="./?example=antbot">Run the experiment ↗</a><a href="https://github.com/szara7678/roam/tree/main/examples/sensor-drive">Reproduce in Node</a><a href="./tour.html">Manual driving tutorial</a></nav>
+<details><summary>Film transcript · 60 seconds</summary>
+<p>Gwanghwamun Plaza, Seoul. Choose a starting point and a robot. Add people and obstacles. Start the guided AntBot demonstration to record steering, speed and LiDAR. A 22-second drive produces 220 frames and 209 training examples.</p>
+<p>Train ROAM-MyDrive from the log. Test it on the same route. Compare the RGB image, depth map, semantic labels and LiDAR readings as the robot drives. ROAM-MyDrive reaches the goal in 14.80 seconds. A separate ROAM-RL test reaches it in 9.30 seconds. Both report zero contacts. Try the experiment in your browser.</p></details>
 <details><summary>About the footage and results</summary>
-<p>ROAM renders an approximation of Seoul using map data. This edit combines cinematic simulator views, browser captures with pointer highlights and a scripted demonstration. The separate goal test runs in the same scene with route planning and speed limits active. The sunset view is a closing shot.</p>
-<p>All robot measurements are simulated. The offline render pairs the 320 × 180 camera outputs with 120 LiDAR rays at each of 444 time steps. RGB, depth and labels are auxiliary observations. One same-scene run does not establish generalization or real-world safety.</p>
-<p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p></details></html>
+<p>ROAM renders a simulated Seoul from map data. The film combines cinematic views, crops of working simulator controls with pointer highlights, and actual logs from the simulator. Scene editing illustrates free exploration. The guided exercise uses a fixed scene, 12 pedestrians and seed 890. The recorded example is scripted. The first model’s 14.8-second test runs at real-time playback speed. The comparison shows the second run’s result.</p>
+<p>The learned controller uses a local goal and LiDAR ranges with route planning and speed limits. Camera, depth and semantic images are synchronized observations for inspection. These are simulation results from one run per model on the same course. They do not establish generalization or real-world safety.</p>
+<p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p></details>
+<script>
+const film = document.querySelector('video');
+for(const b of document.querySelectorAll('[data-start]')) b.onclick=()=>{
+  film.currentTime = Number(b.dataset.start);
+  film.play().catch(()=>film.focus());
+};
+</script></html>

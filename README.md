@@ -1,10 +1,16 @@
 # ROAM · Train and test robot navigation models
 
-**[Launch the simulator ↗](https://szara7678.github.io/roam/)**　 ·　 [Watch the 49-second film](https://szara7678.github.io/roam/film.html?cut=sensor49)　 ·　 [Follow the tutorial](https://szara7678.github.io/roam/tour.html)　 ·　 [한국어](README.ko.md)　 ·　 [日本語](README.ja.md)
+**[Train and test AntBot in your browser ↗](https://szara7678.github.io/roam/?example=antbot)**　 ·　 **[Launch the simulator ↗](https://szara7678.github.io/roam/)**　 ·　 [Watch the 60-second film](https://szara7678.github.io/roam/film.html?cut=learn60)　 ·　 [Follow the tutorial](https://szara7678.github.io/roam/tour.html)　 ·　 [한국어](README.ko.md)　 ·　 [日本語](README.ja.md)
 
-[![See Seoul through AntBot’s sensors. Watch the 49-second ROAM film.](docs/sensor-drive.jpg)](https://szara7678.github.io/roam/film.html?cut=sensor49)
+[![Collect data, train a model and test it in Seoul. Watch the 60-second ROAM film.](docs/sensor-drive.jpg)](https://szara7678.github.io/roam/film.html?cut=learn60)
 
-[Reproduce the filmed test](examples/sensor-drive) · A 22-second scripted drive produced 209 training examples. The resulting policy reached the goal in one 14.8-second same-scene simulation. The camera, depth, labels and LiDAR in the film share a simulation clock.
+### [Try the experiment from the film](https://szara7678.github.io/roam/?example=antbot)
+
+1. **Record a demonstration.** Let AntBot drive for 22 simulated seconds. Save 220 frames of controls, poses and LiDAR readings as JSONL.
+2. **Train ROAM-MyDrive.** Fit a navigation model in your browser using the 209 usable samples. Download the learned weights as JSON.
+3. **Test ROAM-MyDrive.** Run the policy from the original start. Then choose **Test ROAM-RL on this route** to reset the scene and compare both results.
+
+[Reproduce the filmed test in Node](examples/sensor-drive). This scripted example uses the same simulated scene for training and testing. It demonstrates the workflow without measuring generalization to new environments or physical robots.
 
 **Teach a robot to navigate a city, then see how different models handle the same route.** ROAM is an open-source simulator built on real maps of Seoul. Choose a robot, place obstacles, add pedestrians and drive a demonstration. Train a navigation model from that drive in your browser.
 

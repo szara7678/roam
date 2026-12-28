@@ -209,6 +209,7 @@ function save(name, raw, type = 'application/zip') {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 function note(s) {
+  if (guide?.step === 'test') return;
   if (s === 'picked') {
     msg('화물을 실었습니다. 배송지로 이동합니다.');
     return;
@@ -483,6 +484,7 @@ const stats = (items) =>
 let scores = null,
   testing = false;
 const title = {
+  guided: '주행 학습 실습',
   compare: '동일 조건 비교',
   trials: 'AntBot · 정책 실험',
   places: '시작 위치',
@@ -512,7 +514,127 @@ const policyName = () =>
             : sim.policy
               ? '가져온 정책'
               : '기본 경로 추종';
+// Interactive version of examples/sensor-drive. A dedicated URL opens a fresh
+// simulator so the example cannot overwrite a recording in an existing tab.
+let guide = null;
+const guidedLink = '<a class="labLink" href="./index.html?example=antbot" target="_blank" rel="noopener">22초 시범 주행 따라하기 ↗</a>';
+function resetGuidedScene() {
+  const next = new Sim('seoul', 890);
+  next.crowd(0);
+  next.spawn('antbot', 6, -10, 0);
+  for (const item of [['barrier',2.5,-17],['cone',.83,-16.7],['cone',4.14,-16.7],
+                      ['crate',3,-22],['person',-5,-22]]) {
+    if (!next.place(...item)) {
+      next.world.free();
+      throw Error('Cannot set up AntBot example');
+    }
+  }
+  next.crowd(12);
+  for (let i=0; i<60; ++i) next.step(0,0);
+  next.note = note;
+  view?.setup(next);
+  view?.follow(next);
+  view?.reset();
+  sim.world.free();
+  sim = next;
+  atlas = makeAtlas(sim.scene);
+  acc = 0;
+  last = performance.now();
+  if (view) view.sync(sim, false, false);
+}
+function guidedPanel() {
+  let s = '<span class="antTag">ANTBOT &nbsp; / &nbsp; GWANGHWAMUN</span>';
+  s += '<p>같은 코스에서 시범 주행을 기록하고 모델을 학습한 뒤 시험하세요.</p>';
+  const active = guide.step;
+  s += '<h3>01　데이터 수집</h3>';
+  if (active === 'ready') {
+    return s + '<small>자동으로 재현되는 22초 시범 주행에서 조향과 속도, 라이다를 기록합니다.</small>' +
+      btn('guideRecord','시범 주행 기록 시작','record','primary wide');
+  }
+  s += '<div id="guideLog"></div>';
+  if (active === 'collect') return s;
+  s += btn('log','주행 기록 JSONL','download') + '<h3>02　모델 학습</h3>';
+  if (active === 'recorded') {
+    return s + '<small>로컬 목표와 라이다로 속도와 회전을 학습합니다.</small>' +
+      btn('guideFit','ROAM-MyDrive 학습','activity','primary wide');
+  }
+  s += stats([['모델','ROAM-MyDrive'],['학습 샘플',myDemo.samples]]) +
+       btn('myExport','내 정책 JSON 저장','download') + '<h3>03　모델 테스트</h3>';
+  if (active === 'test') return s + '<div id="guideLive"></div>';
+  if (guide.results.length) {
+    for (const o of guide.results) {
+      s += '<strong>' + o.policy + '</strong>' + stats([
+        ['테스트 결과',o.status === 'success' ? '도착 성공' : o.status],
+        ['거리',o.distance.toFixed(2)+' m'],['주행 시간',o.duration.toFixed(2)+' s'],['접촉 횟수',o.collisions]
+      ]);
+    }
+  }
+  return s + btn('guideTest','ROAM-MyDrive 테스트','route','primary wide') +
+    btn('guideRL','같은 코스에서 ROAM-RL 테스트','route') +
+    '<small>같은 장면과 시드로 초기화합니다. 결과는 시뮬레이션에만 해당합니다.</small>';
+}
+function guidedRefresh() {
+  if ($('guideLog') && $('guideLog').dataset.frames !== String(logs.length)) {
+    $('guideLog').dataset.frames = String(logs.length);
+    $('guideLog').innerHTML = stats([
+    ['기록 프레임', logs.length+' / 220'], ['기록 시간',(logs.length/10).toFixed(1)+' s'],
+    ['센서','LiDAR · 120 × 10 Hz']
+    ]);
+  }
+  if ($('guideLive')) $('guideLive').innerHTML = stats([
+    ['모델',sim.policy.name],['거리',sim.distance.toFixed(2)+' m'],['접촉 횟수',sim.hits]
+  ]);
+}
+function guidedAction(k) {
+  if (!guide) return;
+  if (k === 'guideRecord' && guide.step === 'ready') {
+    resetGuidedScene();
+    resetRecord();
+    guide.step='collect';
+    guide.index=0;
+    record=true;
+    togglePause(false);
+  } else if (k === 'guideFit' && guide.step === 'recorded') {
+    sim.policy = myDemo = fit(examples(logs),'ROAM-MyDrive');
+    guide.step='trained';
+  } else if (['guideTest','guideRL'].includes(k) && guide.step === 'trained') {
+    resetGuidedScene();
+    sim.policy = k === 'guideRL' ? rl : myDemo;
+    if (!sim.routeTo({x:6,z:-26})) return msg('경로가 막혔습니다.');
+    guide.step='test';
+    togglePause(false);
+  }
+  panel('guided');
+}
+const guidedTurns = [[.5,0],[2,-.35],[4,0],[5.5,.35],[10,0],[11.6,.32],[13,0],
+                     [14.6,-.32],[17,0],[18,.28],[19,-.28],[22,0]];
+function guidedStep() {
+  if (guide.step === 'collect') {
+    const t=guide.index/60;
+    sim.step(t<21 ? .56 : 0, guidedTurns.find(([end])=>t<end)[1]);
+    if (++guide.index%6===0) logs.push(sim.sample());
+    if (guide.index<1320) return;
+    record=false;
+    guide.step='recorded';
+  } else if (guide.step === 'test') {
+    sim.step();
+    if (sim.job) return;
+    guide.results = guide.results.filter(o=>o.policy!==sim.result.policy);
+    guide.results.unshift(sim.result);
+    guide.step='trained';
+  } else { acc=0; return; }
+  acc=0;
+  togglePause(true);
+  panel('guided');
+}
+
 function panel(t) {
+  if (guide && t !== 'guided') {
+    guide = null;
+    record = false;
+    if (sim.job) sim.stop();
+    togglePause(false);
+  }
   document.body.classList.toggle('editing', !!t);
   if (t !== tab) {
     pnl.scrollTop = 0;
@@ -921,6 +1043,8 @@ function panel(t) {
       '</small><p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a></p>' +
       btn('osm', '가공 지도 JSON 저장', 'download') +
       btn('notices', '오픈소스 라이선스', 'file');
+  if (t === 'guided') s += guidedPanel();
+  if (t === 'data' || t === 'lab') s = s.replace('</h2>', '</h2>' + guidedLink);
   pnl.innerHTML = s;
   $('fleet').setAttribute('aria-expanded', String(t === 'fleet'));
   if (t === 'data' && view) updateFeed();
@@ -1132,6 +1256,7 @@ async function startTrial11(model) {
   }
 }
 function action(k) {
+  if (k.startsWith('guide')) return guidedAction(k);
   if (k === 'trials') {
     panel(k);
     return;
@@ -1507,6 +1632,7 @@ $('import').onchange = async (e) => {
   }
 };
 function refresh() {
+  if (guide) guidedRefresh();
   if (!sim) return;
   const o = sim.pos,
     job = sim.job;
@@ -1785,6 +1911,10 @@ function keyboard(e, on) {
   if (k === 'Escape') cancel();
   if (k === 'KeyR') view?.reset();
   if (k === 'Space') {
+    if (guide) {
+      if (guide.step === 'collect' || guide.step === 'test') togglePause();
+      return;
+    }
     if (sim.job) sim.report('manual');
     sim.v = sim.w = 0;
     clearKeys();
@@ -2006,6 +2136,11 @@ function tick(time) {
     let forward = +!!(keys.KeyW || keys.ArrowUp) - !!(keys.KeyS || keys.ArrowDown),
       turn = +!!(keys.KeyA || keys.ArrowLeft) - !!(keys.KeyD || keys.ArrowRight);
     while (acc >= 1 / 60) {
+      if (guide) {
+        acc -= 1/60;
+        guidedStep();
+        continue;
+      }
       const drive = forward || stick[0],
         yaw = turn || stick[1];
       if ((cameraAssist || fusionAssist) && view && sim.ant && sim.job) {
@@ -2091,6 +2226,14 @@ async function run() {
     view = null;
     setup(0);
     msg('3D 장면 오류 · ' + e.message);
+  }
+  if (new URLSearchParams(location.search).get('example') === 'antbot') {
+    resetGuidedScene();
+    mode('antbot');
+    guide = {step:'ready',results:[]};
+    togglePause(true);
+    panel('guided');
+    $('toast').hidden=true;
   }
   $('loader').hidden = true;
   window.onresize = () => {

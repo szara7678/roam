@@ -2682,5 +2682,77 @@
  "ROAM · 두 정책 비교": [
   "ROAM · Compare two policies",
   "ROAM · 二つの方策を比較"
+ ],
+ "주행 학습 실습": [
+  "Train and test",
+  "学習とテスト"
+ ],
+ "22초 시범 주행 따라하기 ↗": [
+  "Try the 22-second guided drive ↗",
+  "22秒の走行例を試す ↗"
+ ],
+ "같은 코스에서 시범 주행을 기록하고 모델을 학습한 뒤 시험하세요.": [
+  "Record a drive, train a model and test it on the same route.",
+  "走行を記録し、モデルを学習して同じコースでテストします。"
+ ],
+ "01　데이터 수집": [
+  "01   Collect data",
+  "01　データ収集"
+ ],
+ "자동으로 재현되는 22초 시범 주행에서 조향과 속도, 라이다를 기록합니다.": [
+  "Capture steering, speed and LiDAR during a 22-second scripted drive.",
+  "22秒間の自動デモ走行で操舵、速度、LiDARを記録します。"
+ ],
+ "시범 주행 기록 시작": [
+  "Record a demonstration",
+  "デモ走行を記録"
+ ],
+ "02　모델 학습": [
+  "02   Train a model",
+  "02　モデル学習"
+ ],
+ "로컬 목표와 라이다로 속도와 회전을 학습합니다.": [
+  "Learn speed and steering from a local goal and LiDAR ranges.",
+  "局所目標とLiDARの距離から速度と操舵を学習します。"
+ ],
+ "ROAM-MyDrive 학습": [
+  "Train ROAM-MyDrive",
+  "ROAM-MyDrive を学習"
+ ],
+ "학습 샘플": [
+  "Training samples",
+  "学習サンプル"
+ ],
+ "03　모델 테스트": [
+  "03   Test a model",
+  "03　走行テスト"
+ ],
+ "도착 성공": [
+  "Goal reached",
+  "目標に到着"
+ ],
+ "접촉 횟수": [
+  "Contacts",
+  "接触回数"
+ ],
+ "ROAM-MyDrive 테스트": [
+  "Test ROAM-MyDrive",
+  "ROAM-MyDrive をテスト"
+ ],
+ "같은 코스에서 ROAM-RL 테스트": [
+  "Test ROAM-RL on this route",
+  "同じコースで ROAM-RL をテスト"
+ ],
+ "같은 장면과 시드로 초기화합니다. 결과는 시뮬레이션에만 해당합니다.": [
+  "Each test resets the scene and seed. Results apply only to this simulation.",
+  "各テストでシーンとシードをリセットします。結果はこのシミュレーションに限ります。"
+ ],
+ "기록 시간": [
+  "Duration",
+  "記録時間"
+ ],
+ "센서": [
+  "Sensor",
+  "センサー"
  ]
 }
