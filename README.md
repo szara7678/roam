@@ -2,7 +2,21 @@
 
 **[Launch the simulator ↗](https://szara7678.github.io/roam/)**　·　[Watch the 60-second film](https://szara7678.github.io/roam/film.html)　·　[Compare models](https://szara7678.github.io/roam/demo.html)　·　[한국어](README.ko.md)　·　[日本語](README.ja.md)
 
-**Train and test navigation models on real maps of Seoul.** Pick a starting point, choose one of six robot profiles and set up a route. Change the light, wet the pavement or put a barrier in the way. Record simulated sensor data, train a model from your driving and see how it performs when the scene changes. Everything runs in your browser.
+**Train and test navigation models on real maps of Seoul.** Pick a starting point, choose one of six robot profiles and set up a route. Change the light, wet the pavement or put a barrier in the way. Record simulated sensor data, train a model from your driving and see how it performs when the scene changes. The public demos run in your browser. PyTorch training and private server inference run on your own machine.
+
+## v1.3 · Drive with an ONNX policy
+
+**[Try Neural Lab](https://szara7678.github.io/roam/neural.html)** · [Run your own ONNX file or private server](neural/README.md) · [Download the 900-run table](reports/v13.csv)
+
+Compare an AntBot controller with a PyTorch policy trained on simulated demonstrations in Gwanghwamun. Select a district, change pedestrian traffic, replay either drive and inspect the sensor inputs. The public lab runs the compact network in your browser. The local build adds a file picker and a private backend for larger checkpoints.
+
+| Policy | Arrived | Contact | Timeout |
+| --- | ---: | ---: | ---: |
+| Assisted controller | 184 / 300 | 116 | 0 |
+| Compact · 28,738 parameters | 142 / 300 | 116 | 42 |
+| Wide · 16,912,386 parameters · CPU server | 128 / 300 | 116 | 56 |
+
+Both neural policies drive without controller assistance. The existing controller has an advantage on detours because it receives intermediate waypoints. [Read the training protocol and limitations](neural/README.md#train-and-reproduce).
 
 [![Six simulated robot profiles in Gwanghwamun Plaza. Watch the ROAM film.](docs/watch.jpg)](https://szara7678.github.io/roam/film.html)
 

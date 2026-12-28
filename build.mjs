@@ -122,3 +122,20 @@ for (const name of ['live.mp4', 'tour.html', 'live-result.json', 'film.html', 'w
   fs.copyFileSync('docs/' + name, out + '/' + name);
 }
 
+
+// The Pages bundle has neither a model picker nor a server connection.
+const localModels = process.argv.includes('--local-models');
+await build({
+  entryPoints: ['neural/browser.js'], bundle: true, minify: true, target: 'es2022',
+  loader: { '.wasm': 'binary', '.jpg': 'dataurl' },
+  define: {LOCAL_MODELS: JSON.stringify(localModels)}, outfile: out + '/neural.js',
+});
+for(const file of ['ort.wasm.min.mjs','ort-wasm-simd-threaded.mjs','ort-wasm-simd-threaded.wasm'])
+  fs.copyFileSync('node_modules/onnxruntime-web/dist/'+file, out+'/'+file);
+for(const file of ['compact.onnx','ONNX-LICENSE.txt'])
+  fs.copyFileSync('neural/'+file,out+'/'+file);
+const lab = fs.readFileSync('neural/page.html','utf8')
+  .replace('<body>',()=>'<body><script>globalThis.cityParts='+count+'</script>'+parts)
+  .replace('<!--LOCAL-->',localModels?'<option value="file">Local ONNX · ≤16 MiB</option><option value="server">Private server</option>':'')
+  .replace('<!--FILE-->',localModels?'<input hidden type="file" id="file" accept=".onnx">':'');
+fs.writeFileSync(out+'/neural.html',lab);

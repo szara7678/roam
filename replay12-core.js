@@ -22,10 +22,7 @@ export function replayOptions12(input = {}) {
   return { area, course, policy, seed: Number(seed) };
 }
 
-function record({ area, course, seed, policy }) {
-  const { sim, step } = scenario12(area, course, seed, policy, { fusion });
-  const tape = [];
-  do {
+export function captureFrame(sim, tape) {
     const people = new Float64Array(sim.people.length * 4);
     for (const p of sim.people) {
       const i = 4 * p.id;
@@ -53,6 +50,13 @@ function record({ area, course, seed, policy }) {
       people,
       route: sim.route.slice(waypoint),
     });
+}
+
+function record({ area, course, seed, policy }) {
+  const { sim, step } = scenario12(area, course, seed, policy, { fusion });
+  const tape = [];
+  do {
+    captureFrame(sim, tape);
     if (sim.result) break;
     step(); // The step returning false still produces the terminal frame.
   } while (true);
@@ -86,7 +90,10 @@ function addOccluder(view, H, { x, z, r, h }) {
 
 export function createReplay12(view, input) {
   const options = replayOptions12(input);
-  const { tape, sim } = record(options);
+  return replayTape(view, options, record(options));
+}
+
+export function replayTape(view, options, { tape, sim }) {
   const { scene, nav } = route12(options.area);
   const { goal, antConfig, result } = sim;
   const H = scene.height;

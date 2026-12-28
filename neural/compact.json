@@ -1,0 +1,25 @@
+{
+  "name": "compact",
+  "widths": [
+    29,
+    128,
+    128,
+    64,
+    2
+  ],
+  "parameters": 28738,
+  "torch": "2.6.0+cpu",
+  "samples": 45132,
+  "augmented": 18000,
+  "epoch_draws": 63132,
+  "validation": 7193,
+  "epochs": 58,
+  "best_epoch": 51,
+  "validation_mae": [
+    0.07650981098413467,
+    0.025036657229065895
+  ],
+  "onnx_bytes": 116083,
+  "sha256": "8308b98e13bad49c0995a724117346a9cba7b0244b2ce8c41903e9cdee3391e2",
+  "parity_max_abs_256": 4.76837158203125e-07
+}

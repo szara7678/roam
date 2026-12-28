@@ -113,7 +113,8 @@ function scan12(s) {
 }
 
 export function scenario12(area, course, seed, policy, { fusion, observe } = {}) {
-  if (!cases12.includes(course) || !policies12.includes(policy) || !Number.isInteger(seed))
+  const external = policy === 'ONNX';
+  if (!cases12.includes(course) || (!external && !policies12.includes(policy)) || !Number.isInteger(seed))
     throw new RangeError('Invalid benchmark condition');
   if (policy === 'ROAM-Fusion' && typeof fusion !== 'function') throw Error('Missing sensor guard');
   const local = route12(area), { center, scene, pt, yaw, walls } = local;
@@ -127,7 +128,7 @@ export function scenario12(area, course, seed, policy, { fusion, observe } = {})
   if (course === 'detour') {
     const side = (random() < .5 ? -1 : 1) * 2.04;
     items.unshift({ ...pt(0, 0), r: .74, h: 1.6 });
-    route.push(pt(side, -2.15), pt(side, 2.15));
+    if (!external) route.push(pt(side, -2.15), pt(side, 2.15));
   }
   route.push(goal);
   const s = { area, course, seed, policy, scene, center, pos, route, goal, items, people, discs: people.concat(items),
@@ -149,9 +150,24 @@ export function scenario12(area, course, seed, policy, { fusion, observe } = {})
     cmd.v = Math.min(cmd.v, s.cap);
     s.cmd = cmd;
   }
-  function step() {
+  // External policies receive only the final goal, robot motion and a fresh
+  // scan. There are no teacher waypoints, braking rules or goal-stop commands.
+  let sampled = -1;
+  function sampleExternal() {
+    if (!external || s.result || s.frame % 6) throw Error('Unexpected observation request');
+    scan12(s);
+    sampled = s.frame;
+  }
+  function step(action) {
     if (s.result) return false;
-    if (s.frame && s.frame % 6 === 0) control();
+    if (external) {
+      if (s.frame % 6 === 0) {
+        if (sampled !== s.frame || action?.length !== 2 ||
+            !Number.isFinite(action[0]) || !Number.isFinite(action[1]))
+          throw Error('Expected a fresh observation and two finite model outputs');
+        s.cmd = {v: clamp(action[0], 0, 2), w: clamp(action[1], -1.1, 1.1)};
+      }
+    } else if (s.frame && s.frame % 6 === 0) control();
     driveAnt(s, s.cmd, scene.grade(pos.x, pos.z, pos.yaw), DT);
     pos.yaw += s.w * DT;
     pos.x -= Math.sin(pos.yaw) * s.v * DT;
@@ -196,8 +212,8 @@ export function scenario12(area, course, seed, policy, { fusion, observe } = {})
       payloadKg: antConfig.payloadKg, endSpeed: Math.abs(s.v), stopTime: stopped * DT };
     return false;
   }
-  control();
-  return { sim: s, step, goal };
+  if (!external) control();
+  return { sim: s, step, goal, sampleExternal };
 }
 
 export function run12(...args) {

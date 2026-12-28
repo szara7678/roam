@@ -1,0 +1,24 @@
+{
+  "name": "wide",
+  "widths": [
+    29,
+    4096,
+    4096,
+    2
+  ],
+  "parameters": 16912386,
+  "torch": "2.6.0+cpu",
+  "samples": 45132,
+  "augmented": 18000,
+  "epoch_draws": 16384,
+  "validation": 7193,
+  "epochs": 8,
+  "best_epoch": 7,
+  "validation_mae": [
+    0.19007283449172974,
+    0.061688005924224854
+  ],
+  "onnx_bytes": 67650472,
+  "sha256": "a1196ccdbc89db64949cc133ea11c053d3bffd7fdc886e88279841cc14bf9407",
+  "parity_max_abs_256": 7.152557373046875e-07
+}
