@@ -581,7 +581,7 @@ function markerList(markers, frame, terrain, absoluteY) {
 
 function instructions(m) {
   const { frame, statistics: s, nav2 } = m;
-  return `# ${m.geo ? '서울 일대' : '가상 물류 실습장'} 시뮬레이션 구역
+  return `# ${m.geo ? (m.name === 'daegu' ? '대구광역시' : m.name === 'seongju' ? '경상북도 성주군' : '서울 일대') : '가상 물류 실습장'} 시뮬레이션 구역
 
 ${m.notice}
 

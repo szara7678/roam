@@ -14,6 +14,8 @@ for(const [id,i,slug] of [['daegu',0,'Dongseong-ro'],['daegu',5,'Suseong'],['seo
  const files=unzipSync(data);
  const m=JSON.parse(strFromU8(files['scene.json']));
  for(const f of ['world.sdf','world.usda','world.obj'])assert(files[f]&&!/\b(?:NaN|Infinity|undefined)\b/.test(strFromU8(files[f])));
+ assert.equal(m.name,id);
+ assert.ok(strFromU8(files['README.md']).includes(id==='daegu'?'대구광역시':'성주군'));
  const [lat,lon]=gps(x,z);
  console.log(slug,data.length,lat,lon,m.geo.center,m.statistics.invalid);
  assert.equal(m.statistics.invalid,0);
