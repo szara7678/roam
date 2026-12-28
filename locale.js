@@ -62,7 +62,7 @@ export function mountLanguage(doc,win) {
   }
   function link(a){
     const href=a.getAttribute('href');
-    if(!/^\.\/(index|demo|results|replay12|lab|splat)\.html(?:[?#]|$)/.test(href))return;
+    if(!/^\.\/(index|demo|results|replay12|lab|splat|neural)\.html(?:[?#]|$)/.test(href))return;
     const url=new URL(href,doc.baseURI);
     if(url.searchParams.get('lang')===lang)return;
     url.searchParams.set('lang',lang);

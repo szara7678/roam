@@ -1,5 +1,5 @@
 import {preload} from '../ground.js';
-import {loadCity} from '../city.js';
+import {loadRegion} from '../city.js';
 import {View} from '../view.js';
 import {replayTape} from '../replay12-core.js';
 import {trial,loadModel} from './run.js';
@@ -10,6 +10,7 @@ const strings={
  ko:['주행 비교','같은 경로에서 기존 제어기와 신경망을 비교합니다. 신경망은 제동 보조 없이 주행합니다.','지역','시드','시나리오','신경망 모델','비교 실행','준비 중…','결과 저장','보행자','사각지대','우회','도착','접촉','시간 초과','기존 제어기','주행 계산 중…','신뢰하는 16 MiB 이하 ONNX 파일을 선택하세요.'],
  ja:['走行比較','同じ経路で制御器とニューラルネットを比較します。モデルはブレーキ補助なしで走行します。','地域','シード','シナリオ','モデル','比較を実行','準備中…','結果を保存','歩行者','死角','迂回','到着','接触','時間切れ','制御器','計算中…','信頼できる16 MiB以下のONNXを選択してください。']
 };
+import {coverCredit,regionalRoutes,areaRegion} from '../regions/runtime.js';
 const params=new URLSearchParams(location.search);
 let lang=params.get('lang')||'en';
 if(!Object.hasOwn(strings,lang))lang='en';
@@ -17,6 +18,11 @@ $('lang').value=document.documentElement.lang=lang;
 const t=strings[lang];
 ['title','intro','region','labelSeed','scenario','model','run','status','export'].forEach((id,i)=>$(id).textContent=t[i]);
 for(const [i,o] of [...$('course').options].entries())o.textContent=i<3?t[9]+' · '+o.value.slice(5):t[i+7];
+for(const [id,[region,en,ko,ja]] of Object.entries(regionalRoutes)){
+ const prefix={daegu:['Daegu','대구','大邱'],seongju:['Seongju','성주','星州']}[region];
+ const i=['en','ko','ja'].indexOf(lang);
+ $('area').add(new Option(prefix[i]+' · '+[en,ko,ja][i],id));
+}
 for(const id of ['area','course','seed','source']){
   if(params.has(id)&&[...($(id).options||[])].some(o=>o.value===params.get(id)))$(id).value=params.get(id);
 }
@@ -58,6 +64,10 @@ async function compare(){
  let session;
  try{
    await new Promise(r=>setTimeout(r,30));
+   await loadRegion(area);
+   $('mapcredit').hidden=areaRegion(area)==='seoul';
+   $('mapcredit').textContent=coverCredit;
+   document.querySelector('header a').href='./?region='+areaRegion(area)+'&lang='+lang;
    let neural,meta,bytes;
    if(LOCAL_MODELS&&source==='server'){
     const response=await fetch('/api/episode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({area,course,seed}),signal:AbortSignal.timeout(190000)});
@@ -103,6 +113,6 @@ async function compare(){
 }
 $('run').onclick=compare;
 (async()=>{
- await Promise.all([preload(),loadCity()]);view=new View($('stage'));
+ await Promise.all([preload(),loadRegion($('area').value)]);view=new View($('stage'));
  requestAnimationFrame(tick);await compare();
 })().catch(err=>{$('status').textContent=err.message;console.error(err)});

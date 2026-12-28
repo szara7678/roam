@@ -2640,7 +2640,7 @@
   "縁石"
  ],
  "건물": [
-  "Building",
+  "Buildings",
   "建物"
  ],
  "나무": [
@@ -2754,5 +2754,225 @@
  "센서": [
   "Sensor",
   "センサー"
+ ],
+ "대구": [
+  "Daegu",
+  "大邱"
+ ],
+ "성주": [
+  "Seongju",
+  "星州"
+ ],
+ "동성로": [
+  "Dongseong-ro",
+  "東城路"
+ ],
+ "동구": [
+  "Dong-gu",
+  "東区"
+ ],
+ "동대구역": [
+  "Dongdaegu Station",
+  "東大邱駅"
+ ],
+ "서구": [
+  "Seo-gu",
+  "西区"
+ ],
+ "서구청": [
+  "Seo-gu Office",
+  "西区庁"
+ ],
+ "남구": [
+  "Nam-gu",
+  "南区"
+ ],
+ "앞산공원": [
+  "Apsan Park",
+  "アプサン公園"
+ ],
+ "북구": [
+  "Buk-gu",
+  "北区"
+ ],
+ "경북대학교": [
+  "Kyungpook National University",
+  "慶北大学校"
+ ],
+ "수성구": [
+  "Suseong-gu",
+  "寿城区"
+ ],
+ "수성못": [
+  "Suseong Lake",
+  "寿城池"
+ ],
+ "달서구": [
+  "Dalseo-gu",
+  "達西区"
+ ],
+ "두류공원": [
+  "Duryu Park",
+  "頭流公園"
+ ],
+ "달성군": [
+  "Dalseong-gun",
+  "達城郡"
+ ],
+ "현풍": [
+  "Hyeonpung",
+  "玄風"
+ ],
+ "군위군": [
+  "Gunwi-gun",
+  "軍威郡"
+ ],
+ "군위읍": [
+  "Gunwi-eup",
+  "軍威邑"
+ ],
+ "성주읍": [
+  "Seongju-eup",
+  "星州邑"
+ ],
+ "성주군청": [
+  "Seongju County Office",
+  "星州郡庁"
+ ],
+ "선남면": [
+  "Seonnam-myeon",
+  "船南面"
+ ],
+ "용암면": [
+  "Yongam-myeon",
+  "龍岩面"
+ ],
+ "수륜면": [
+  "Suryun-myeon",
+  "修倫面"
+ ],
+ "가천면": [
+  "Gacheon-myeon",
+  "伽泉面"
+ ],
+ "금수강산면": [
+  "Geumsugangsan-myeon",
+  "金水江山面"
+ ],
+ "대가면": [
+  "Daega-myeon",
+  "大家面"
+ ],
+ "벽진면": [
+  "Byeokjin-myeon",
+  "碧珍面"
+ ],
+ "초전면": [
+  "Chojeon-myeon",
+  "草田面"
+ ],
+ "월항면": [
+  "Wolhang-myeon",
+  "月恒面"
+ ],
+ "지역을 바꾸면 새 장면을 엽니다.": [
+  "Switching regions opens a new scene.",
+  "地域を変更すると新しいシーンが開きます。"
+ ],
+ "지도에서 시작점 선택": [
+  "Choose a start on the map",
+  "地図で開始地点を選択"
+ ],
+ "좌표를 입력하거나 지도에서 위치를 선택하세요.": [
+  "Enter coordinates or select a point on the map.",
+  "座標を入力するか地図上の地点を選択してください。"
+ ],
+ "건물과 횡단보도 자료가 부족한 구역이 있습니다.": [
+  "Some areas have limited building and crossing data.",
+  "建物や横断歩道のデータが少ない場所があります。"
+ ],
+ "9개 구·군 · 시작 지점 선택": [
+  "9 districts and counties · Choose a start",
+  "9区・郡から開始地点を選択"
+ ],
+ "10개 읍·면 · 시작 지점 선택": [
+  "10 towns and townships · Choose a start",
+  "10邑・面から開始地点を選択"
+ ],
+ "지역, 대표 장소 또는 위도와 경도": [
+  "Area, landmark or coordinates",
+  "地域、名所または座標"
+ ],
+ "지역, 대표 장소 또는 위도, 경도": [
+  "Area, landmark or coordinates",
+  "地域、名所または座標"
+ ],
+ "행정구역": [
+  "Districts",
+  "行政区域"
+ ],
+ "지역 전체 보기": [
+  "Show entire region",
+  "地域全体を表示"
+ ],
+ "지역 경계 안에서 선택해 주세요.": [
+  "Choose a point inside this region.",
+  "地域内の地点を選択してください。"
+ ],
+ "지역 경계 밖의 좌표입니다.": [
+  "Coordinates outside this region.",
+  "地域外の座標です。"
+ ],
+ "지역이나 장소를 검색하세요.": [
+  "Search for an area or a place.",
+  "地域または場所を検索してください。"
+ ],
+ "지역 선택 · 장소 이동": [
+  "Choose a region or location",
+  "地域と場所を選択"
+ ],
+ "지도 불러오는 중": [
+  "Loading map",
+  "地図を読み込み中"
+ ],
+ "3D 지도 준비 중": [
+  "Preparing 3D map",
+  "3D地図を準備中"
+ ],
+ "이동 중": [
+  "Moving",
+  "移動中"
+ ],
+ "야외에서 사용할 수 있습니다.": [
+  "Available outdoors.",
+  "屋外で使用できます。"
+ ],
+ "야외에서 조명을 바꿀 수 있습니다.": [
+  "Change the lighting outdoors.",
+  "屋外で照明を変更できます。"
+ ],
+ "지역 지도. 원하는 지점을 누르거나 화살표 키로 선택하고 더하기와 빼기로 확대 또는 축소하세요.": [
+  "Map. Select a point or use the arrow keys. Zoom with + and −.",
+  "矢印キーまたはクリックで地点を選び、＋と−で拡大縮小します。"
+ ],
+ "왼쪽 위 장소 이름에서 지도를 선택하세요. 수동으로 멀리 이동하면 이웃 구역을 불러옵니다. 자동 주행과 내보내기는 현재 구역에서 가능합니다. 민트색은 보행로, 흰색은 횡단보도입니다.": [
+  "Open the location menu, then map. Manual travel loads adjacent areas. Navigation and exports stay within this area. Mint marks paths and white marks crosswalks.",
+  "左上の場所から地図を選びます。手動移動では隣接区域を読み込みます。自動走行と出力は現在の区域のみ。ミント色は歩道、白は横断歩道です。"
+ ],
+ "OSM 지도와 Copernicus GLO-30 지표면을 사용합니다. 약 25 × 31 m 간격의 자료에서 지면을 추정합니다. 도로와 보도 정보가 연결되는 구간에 가상 경계석과 횡단부를 추가했습니다. 실측 경사로나 교량 높이는 포함되지 않습니다. 보도 폭과 일부 횡단 방향은 추정치입니다. 건물 높이는 태그, 층수 또는 추정값이며 건물 외관과 가로 시설, 인물, 차량은 가상입니다. 실제 안전성 검증용으로 사용할 수 없습니다.": [
+  "Seoul uses OSM and Copernicus GLO-30 elevation samples about 25 × 31 m apart. Curbs and crossings are inferred where roads and sidewalks connect. Slopes are estimates. Ramp and bridge heights are not surveyed. Some sidewalk widths, crossings and building heights are inferred. Facades, props, people and vehicles are synthetic. Do not use for real-world safety validation.",
+  "OSMと約25 × 31 m間隔のCopernicus GLO-30を使用。車道と歩道の接続部に仮想の縁石や横断部を追加しています。勾配は推定値です。 スロープや橋の実測高は含みません。歩道幅、横断方向、建物高の一部は推定。外観、人物、車両は仮想です。実機の安全性検証には使えません。"
+ ],
+ "서울": [
+  "Seoul",
+  "ソウル"
+ ],
+ "지역 지도": [
+  "Region map",
+  "地域地図"
+ ],
+ "도로": [
+  "Roads",
+  "道路"
  ]
 }

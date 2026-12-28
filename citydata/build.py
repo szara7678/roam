@@ -111,9 +111,9 @@ def path(coords):
     a=np.rint(coords*10).astype('int32')
     a[1:]-=a[:-1]
     return a.ravel().tolist()
-def run():
+def run(region=None):
     st=time.monotonic()
-    seoul,regions,districts,timestamp=admin()
+    seoul,regions,districts,timestamp=region["admin"] if region else admin()
     city=seoul.buffer(MARGIN)
     sh.prepare(city)
     sh.prepare(seoul)
@@ -178,7 +178,7 @@ def run():
             if pr['t']=='service':values['service']+=1
             if pr['t'] in ('motorway','trunk','primary') and g.length>150:
                 overview['roads'].append(dict(t=pr['t'],p=[[round(x),round(z)] for x,z in g.simplify(25).coords]))
-            if pr['t'] in ('footway','pedestrian','path','cycleway','living_street','residential') and not pr.get('crossing') and g.length>7 and not pr.get('bridge') and pr.get('access') not in ('no','private') and pr.get('foot')!='no':
+            if (pr['t'] in ('footway','pedestrian','path','cycleway','living_street','residential') or (region and pr['t'] in ('unclassified','service','track','tertiary'))) and not pr.get('crossing') and g.length>7 and not pr.get('bridge') and pr.get('access') not in ('no','private') and pr.get('foot')!='no':
                 candidates.append((g,pr))
             store('r',g,pr)
         elif k=='wall':
@@ -190,6 +190,7 @@ def run():
                 if holes:a['holes']=holes
                 overview[k].append(a)
             pr['t']=k
+            if k=='field':pr['crop']=t.get('landuse','farmland')
             store('a',g,pr)
         counts[k]+=1
     def batch(rows):
@@ -229,7 +230,7 @@ def run():
         gx=regions[d['n']][0]
         seed=Point(d['x'],d['z'])
         choices=[]
-        for i in tree.query(seed.buffer(500)):
+        for i in tree.query(seed.buffer(3500 if region else 500)):
             g,pr=candidates[i]
             p=g.interpolate(max(3,min(g.length-3,g.project(seed))))
             if not gx.contains(p):continue
@@ -257,9 +258,12 @@ def run():
               copyrightURL='https://www.openstreetmap.org/copyright',
               date=timestamp,bufferMetres=MARGIN,
               features=counts,tags=values,tileCount=len(idx))
+    if region:
+        meta.pop('additional')
+        meta.update(region['metadata'])
     dump('metadata.json',meta)
     header=compact(dict(meta,index=idx))
-    with open('seoul.bin','wb') as f:
+    with open('map.bin' if region else 'seoul.bin','wb') as f:
         f.write(b'ROAM2MAP')
         f.write(struct.pack('<I',len(header)))
         f.write(header)

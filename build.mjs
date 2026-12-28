@@ -139,3 +139,10 @@ const lab = fs.readFileSync('neural/page.html','utf8')
   .replace('<!--LOCAL-->',localModels?'<option value="file">Local ONNX · ≤16 MiB</option><option value="server">Private server</option>':'')
   .replace('<!--FILE-->',localModels?'<input hidden type="file" id="file" accept=".onnx">':'');
 fs.writeFileSync(out+'/neural.html',lab);
+
+// Keep non-Seoul data out of the initial bundle.
+for(const region of ['daegu','seongju']){
+  fs.mkdirSync(out+'/'+region,{recursive:true});
+  for(const name of ['map.bin','districts.json','overview.json','metadata.json','terrain.gz','cover.gz'])
+    fs.copyFileSync('regions/'+region+'/'+name,out+'/'+region+'/'+name.replace('.gz','.bin'));
+}

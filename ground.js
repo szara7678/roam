@@ -235,6 +235,7 @@ export function ground(scene, l) {
   const layers = {
     base: ['granite', 7.5, '#d2d6d7'],
     plaza: ['plazaStone', 11.2, '#f5f0e9'],
+    field: ['grass', 3.5, '#c3b773'],
     park: ['grass', 8, '#8da87b'],
     water: [null, 1, '#478398'],
     footway: ['path', 2.9, '#edece7'],
@@ -272,6 +273,7 @@ export function ground(scene, l) {
           plaza: 'sidewalk',
           footway: 'sidewalk',
           base: 'ground',
+          field: 'ground',
           line: 'marking',
           bike: 'sidewalk',
           warning: 'marking',
@@ -314,7 +316,12 @@ export function ground(scene, l) {
       pts.push([mesh.vertices[k], mesh.vertices[k + 2]]);
     }
     const h = mesh.vertices[mesh.faces[i] * 3 + 1];
-    if (mountain && h > 78) fields.get('park').poly(pts, -0.004, '#b6cf79');
+    const cover=l.cover?.((pts[0][0]+pts[1][0]+pts[2][0])/3,(pts[0][1]+pts[1][1]+pts[2][1])/3);
+    if(cover===40)fields.get('field').poly(pts,-.004);
+    else if(cover===10)fields.get('park').poly(pts,-.004,'#779460');
+    else if([20,30,90,95,100].includes(cover))fields.get('park').poly(pts,-.004);
+    else if(cover===80)base.poly(pts,-.004,'#6f9eae');
+    else if (!cover && mountain && h > 78) fields.get('park').poly(pts, -0.004, '#b6cf79');
     else base.poly(pts, -0.004);
   }
   const pigment = new T.Color().setRGB(2.26, 0.55, 0.34);

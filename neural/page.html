@@ -19,6 +19,7 @@ button{cursor:pointer;font-weight:600}button:disabled{opacity:.5;cursor:default}
 footer{position:fixed;bottom:0;left:0;right:0;flex-wrap:wrap}#seek{flex:1;min-width:65px;accent-color:var(--mint)}
 #status{overflow-wrap:anywhere}#metrics{font-variant-numeric:tabular-nums}#scores button{display:block;width:100%;margin-top:6px;text-align:left;font-size:13px}
 @media(max-width:800px),(max-height:610px){header,aside,footer{margin:6px;padding:10px}aside{position:fixed;bottom:76px;width:calc(100% - 12px);max-height:39dvh}#metrics{font-size:12px}nav{gap:6px}header span,footer a{display:none}canvas{top:-14%}label{margin:4px 0}footer{gap:4px;font-size:12px}}
+aside section label:first-child{flex:1.8;min-width:0}aside section label:nth-child(2){min-width:76px;flex:.8}#area{width:100%}
 </style></head>
 <body>
 <canvas id="stage"></canvas>
@@ -36,6 +37,7 @@ footer{position:fixed;bottom:0;left:0;right:0;flex-wrap:wrap}#seek{flex:1;min-wi
 <button id="run" disabled></button>
 <p id="status" role="status"></p><div id="scores"></div>
 <p id="summary"></p><a id="export" hidden download="roam-episode.json"></a>
+<small id="mapcredit" hidden></small>
 </aside>
 <footer><button id="play" disabled>▶</button><input type="range" id="seek" min="0" max="1" value="0" aria-label="Time" disabled>
 <span id="metrics">0.00 s</span><button id="scan">LiDAR</button><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></footer>

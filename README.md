@@ -2,7 +2,11 @@
 
 **[Launch the simulator ↗](https://szara7678.github.io/roam/)**　·　[Watch the 60-second film](https://szara7678.github.io/roam/film.html)　·　[Compare models](https://szara7678.github.io/roam/demo.html)　·　[한국어](README.ko.md)　·　[日本語](README.ja.md)
 
-**Train and test navigation models on real maps of Seoul.** Pick a starting point, choose one of six robot profiles and set up a route. Change the light, wet the pavement or put a barrier in the way. Record simulated sensor data, train a model from your driving and see how it performs when the scene changes. The public demos run in your browser. PyTorch training and private server inference run on your own machine.
+**v1.3.1** · [Daegu ↗](https://szara7678.github.io/roam/?region=daegu&lang=en) · [Seongju ↗](https://szara7678.github.io/roam/?region=seongju&lang=en) · [8 AntBot routes](https://szara7678.github.io/roam/neural.html?area=daegu&lang=en&seed=14500) · [CSV](reports/regions.csv)
+
+[9 districts and counties in Daegu and 10 towns and townships in Seongju. Building and crossing data are sparse in Seongju.](regions/README.md)
+
+**Train and test navigation models on maps of Seoul, Daegu and Seongju.** Pick a starting point, choose one of six robot profiles and set up a route. Change the light, wet the pavement or put a barrier in the way. Record simulated sensor data, train a model from your driving and see how it performs when the scene changes. The public demos run in your browser. PyTorch training and private server inference run on your own machine.
 
 ## v1.3 · Drive with an ONNX policy
 
@@ -44,7 +48,7 @@ For the full simulator, use a desktop with WebGL 2, a keyboard and a mouse. The 
 
 | Step | What to do |
 | --- | --- |
-| 01 · Choose a site | Open **Seoul map** and choose a point on the map. Try Gwanghwamun Plaza in Jongno. |
+| 01 · Choose a site | Open **Region map** and choose a point on the map. Try Gwanghwamun Plaza in Jongno. |
 | 02 · Switch robots | Open **Robots** and choose a rover, delivery robot or humanoid profile. |
 | 03 · Set the scene | Use **Place** to add pedestrians or barriers. Open **Light and weather** to try a different time of day or a wet street. |
 | 04 · Demonstrate | Open **Record** and select **Start recording**. Drive with **W A S D** for at least 20 simulated seconds, including gentle turns. Stop with **Stop recording**. |

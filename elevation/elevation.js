@@ -3,27 +3,39 @@ import { gunzipSync, strToU8 } from 'fflate';
 import encoded from './grid.js';
 import { elevationMetadata as meta } from './attribution.js';
 export { demNotice, elevationMetadata } from './attribution.js';
-const w = meta.columns,
+const original={...meta};
+let w = meta.columns,
   h = meta.rows;
-const x0 = (meta.origin.lon - meta.west) * 3600,
+let x0 = (meta.origin.lon - meta.west) * 3600,
   z0 = (meta.north - meta.origin.lat) * 3600;
-const east = 3600 / meta.metresPerDegree[0],
+let east = 3600 / meta.metresPerDegree[0],
   south = 3600 / meta.metresPerDegree[1];
 let grid;
 
-function decode() {
-  const packed = Uint8Array.fromBase64 ? Uint8Array.fromBase64(encoded) : strToU8(atob(encoded), true);
-  const bytes = gunzipSync(packed),
-    n = w * h;
+export function setTerrain(info,packed) {
+  if(!info && meta.origin===original.origin)return;
+  const restored=info?decode(packed,info.columns*info.rows,info.columns):null;
+  Object.assign(meta,original,info||{});
+  if(!info)delete meta.digests;
+  w=meta.columns; h=meta.rows;
+  x0=(meta.origin.lon-meta.west)*3600;
+  z0=(meta.north-meta.origin.lat)*3600;
+  east=3600/meta.metresPerDegree[0];
+  south=3600/meta.metresPerDegree[1];
+  grid=restored;
+}
+function decode(input,n=w*h,width=w) {
+  const packed = input || (Uint8Array.fromBase64 ? Uint8Array.fromBase64(encoded) : strToU8(atob(encoded), true));
+  const bytes = gunzipSync(packed);
   if (bytes.length !== n * 2) throw Error('서울 고도 데이터 크기를 확인해 주세요.');
   const values = new Int16Array(n);
   // A pair of prefix sums in two dimensions. Integer wrap restores signed
   // little-endian differences; no dependency on the host byte order.
-  for (let j = 0, k = 0; j < h; ++j) {
+  for (let j = 0, k = 0; j * width < n; ++j) {
     let dx = 0;
-    for (let i = 0; i < w; ++i, ++k) {
+    for (let i = 0; i < width; ++i, ++k) {
       dx = (dx + (bytes[k] | (bytes[k + n] << 8))) & 65535;
-      values[k] = dx + (j ? values[k - w] : 0);
+      values[k] = dx + (j ? values[k - width] : 0);
     }
   }
   return values;

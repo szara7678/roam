@@ -1,9 +1,38 @@
 import { decode, metadata } from './citydata/decode.js';
-import { absolute } from './elevation/elevation.js';
+import { absolute, setTerrain } from './elevation/elevation.js';
 import localDEM from './elevation/override.js';
+import {gunzipSync} from 'fflate';
+import { active, activate, areaRegion } from './regions/runtime.js';
 let bytes, loading;
-export function installCity(data) {
-  metadata(data);
+export async function loadRegion(area) {
+  const id=areaRegion(area);
+  if(active.id===id && bytes)return;
+  if(id==='seoul'){
+    bytes=loading=null;
+    return loadCity();
+  }
+  async function fetchAsset(file){
+    const r=await fetch('./'+id+'/'+file);
+    if(!r.ok)throw Error('Map unavailable: '+id+' / '+file);
+    return file.endsWith('json')?r.json():new Uint8Array(await r.arrayBuffer());
+  }
+  installCity(...await Promise.all(['map.bin','terrain.bin','districts.json','overview.json','cover.bin'].map(fetchAsset)));
+}
+export function installCity(data,terrain,districts,overview,cover) {
+  const info=metadata(data);
+  if(info.region && (!terrain || !districts || !overview))throw Error('Missing region assets');
+  let land;
+  if(cover){
+    const [a,b,c,d]=info.bounds.map(n=>Math.floor(n/10));
+    const w=c-a+241,h=d-b+241, cells=gunzipSync(cover);
+    if(cells.length!==w*h)throw Error('Invalid WorldCover dimensions');
+    land=(x,z)=>{
+      const u=Math.floor(x/10)-a+120,v=Math.floor(z/10)-b+120;
+      return u>=0&&v>=0&&u<w&&v<h?cells[v*w+u]:0;
+    };
+  }
+  setTerrain(info.terrain,terrain);
+  activate(info,districts,overview,land);
   bytes = data;
 }
 export async function loadCity(progress = () => {}) {

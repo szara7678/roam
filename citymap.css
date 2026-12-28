@@ -505,3 +505,14 @@
     display: none;
   }
 }
+
+.region-links{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0 6px}
+.region-links a{display:block;padding:10px 2px;text-align:center;border-radius:9px;font-weight:700;font-size:13px;text-decoration:none;background:#223847;color:#e7f4f8}
+.region-links a[aria-current],.region-links a:hover{background:#61f1cc;color:#10262b}
+#land-credit{position:absolute;left:var(--edge);bottom:calc(max(8px, env(safe-area-inset-bottom)) + 19px);background:#12202e99;padding:2px 5px;color:#fff;font-size:11px;border-radius:4px;text-decoration:none}
+#credit[hidden]+#land-credit{display:none}
+
+#panel .region-links a[aria-current],#panel .region-links a:hover,#city-map .region-links a[aria-current]{color:#10262b}
+#city-map .cm-title{flex-wrap:wrap}
+#city-map .cm-title .region-links{flex:0 0 100%;margin:0}
+#city-map .cm-title .region-links a{padding:7px 2px}

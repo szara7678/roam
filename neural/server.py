@@ -30,7 +30,7 @@ info=dict(name=args.model.name,provider=provider,bytes=args.model.stat().st_size
           sha256=hashlib.file_digest(args.model.open('rb'),'sha256').hexdigest())
 slots=threading.BoundedSemaphore(2)
 def episode(cfg):
-    if not isinstance(cfg,dict) or cfg.get('area') not in ('gangnam','hongdae','yeouido','gwanghwamun') or cfg.get('course') not in ('crowd30','crowd60','crowd100','blind','detour') or type(cfg.get('seed')) is not int or not 0<=cfg['seed']<=2147483647:
+    if not isinstance(cfg,dict) or cfg.get('area') not in ('gangnam','hongdae','yeouido','gwanghwamun','daegu','suseong','dongdaegu','knu','duryu','seongju','gacheon','geumsu') or cfg.get('course') not in ('crowd30','crowd60','crowd100','blind','detour') or type(cfg.get('seed')) is not int or not 0<=cfg['seed']<=2147483647:
         raise ValueError()
     cfg['port']=args.port
     data=subprocess.run(['node','neural/worker.mjs'],input=json.dumps(cfg),

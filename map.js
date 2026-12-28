@@ -3,7 +3,7 @@ import { translate } from './locale.js';
 export function makeAtlas(scene) {
   const layer = document.createElement('canvas'),
     [x0, z0, x1, z1] = scene.bounds,
-    k = scene.name === 'seoul' ? 2.4 : 19;
+    k = scene.name === 'factory' ? 19 : 2.4;
   layer.width = (x1 - x0) * k;
   layer.height = (z1 - z0) * k;
   const c = layer.getContext('2d');
@@ -23,6 +23,7 @@ export function makeAtlas(scene) {
       c.stroke();
     }
   };
+  for(const f of scene.polygons)if(f.kind==='field')face(f.points,'#6d754a','#94a067');
   const order = ['plaza', 'park', 'water', 'road', 'footway', 'paint', 'building'],
     colors = ['#435968', '#34645a', '#296589', '#667a87', '#529e94', '#89a1a5', '#192733'];
   for (let i = 0; i < order.length; i++)

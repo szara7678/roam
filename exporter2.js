@@ -646,6 +646,7 @@ ${m.geo ? '건물 윤곽과 도로는 OpenStreetMap을 가공했습니다. 미�
 export function exportWorld({
   name = 'seoul',
   origin = null,
+  metresPerDegree = [88342,110993],
   rect,
   boxes = [],
   polygons = [],
@@ -676,8 +677,8 @@ export function exportWorld({
   const geo = city
     ? {
         origin: { lat, lon },
-        metresPerDegree: [88342, 110993],
-        center: { lat: +(lat - frame.cz / 110993).toFixed(8), lon: +(lon + frame.cx / 88342).toFixed(8) },
+        metresPerDegree,
+        center: { lat: +(lat - frame.cz / metresPerDegree[1]).toFixed(8), lon: +(lon + frame.cx / metresPerDegree[0]).toFixed(8) },
         datum: terrain
           ? 'WGS84, approximate local scale, filtered EGM2008 elevations'
           : 'WGS84, approximate local scale, altitude assumed 0 m',

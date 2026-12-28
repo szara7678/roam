@@ -7,10 +7,6 @@ import { visionLimit, visionRisk } from './policy/vision.js';
 import demo from './policy/demo.json' with { type: 'json' };
 import { fit, examples } from './policy/fit.js';
 let myDemo = null;
-const replay12 =
-  '<a class="labLink" href="./neural.html">ONNX · Neural Lab ↗</a>' +
-  '<a class="labLink" href="./demo.html">RL · Fusion 동시 재생</a>' +
-  '<a class="labLink" href="./results.html" target="_blank" rel="noopener">4개 지역 · 10,000회 시험과 센서 재생 ↗</a>';
 const splatLink =
   '<a class="labLink" href="./splat.html" target="_blank" rel="noopener">실사 거리 · 삿포로 3D Gaussian Splatting ↗</a>';
 import { descriptions } from './joints.js';
@@ -18,7 +14,16 @@ import { fleet } from './fleet.js';
 import { attach, calibration, classes, preview } from './sensors.js';
 import { climates } from './lighting.js';
 import { preload } from './ground.js';
-import { loadCity, districtMap } from './city.js';
+import { coverCredit, active as region, areaRegion, names as regionTitle, regionLinks } from './regions/runtime.js';
+const params14=new URLSearchParams(location.search);
+const regionalId=areaRegion(params14.get('region'));
+const regional=regionalId!=='seoul';
+const neuralLink='./neural.html'+(regional?'?area='+regionalId:'');
+const replay12 =
+  '<a class="labLink" href="' + neuralLink + '">ONNX · Neural Lab ↗</a>' +
+  '<a class="labLink" href="./demo.html">RL · Fusion 동시 재생</a>' +
+  '<a class="labLink" href="./results.html" target="_blank" rel="noopener">4개 지역 · 10,000회 시험과 센서 재생 ↗</a>';
+import { loadCity, loadRegion, districtMap } from './city.js';
 import { openCity } from './citymap.js';
 
 import { demNotice } from './elevation/attribution.js';
@@ -254,7 +259,7 @@ function setup(i, center = null, auto = false, lookout = null) {
             : center.station || center.n || '지도 선택',
         ]
       : (lookout ?? spawns[i]),
-    name = i === 4 ? 'factory' : 'seoul',
+    name = i === 4 ? 'factory' : region.id,
     type = sim?.type || 'walk',
     policy = sim ? sim.policy : base;
   const before = sim;
@@ -319,7 +324,7 @@ function setup(i, center = null, auto = false, lookout = null) {
   lastLookout = lookout;
   local = i;
   zone = center;
-  $('place').textContent = label;
+  $('place').textContent = regional && !sim.factory ? regionTitle[region.id]+' · '+label : label;
   $('credit').hidden = sim.factory;
   crop = null;
   panel('');
@@ -336,10 +341,10 @@ async function changeZone(p, auto = false) {
   if (!auto) {
     clearKeys();
     $('loader').hidden = false;
-    $('loadmsg').textContent = '서울 3D 지도 준비 중';
+    $('loadmsg').textContent = '3D 지도 준비 중';
   }
   try {
-    await loadCity((f) => ($('loadmsg').textContent = '서울 지도 ' + Math.round(f * 100) + '%'));
+    await loadCity((f) => ($('loadmsg').textContent = 'ROAM · ' + Math.round(f * 100) + '%'));
     await new Promise((r) => setTimeout(r, 48));
     if (p.station === '광화문광장' && !auto) setup(0);
     else setup(-1, p, auto);
@@ -360,9 +365,9 @@ async function selectCity() {
   clearKeys();
   panel('');
   $('loader').hidden = false;
-  $('loadmsg').textContent = '서울 지도 불러오는 중';
+  $('loadmsg').textContent = '지도 불러오는 중';
   try {
-    await loadCity((f) => ($('loadmsg').textContent = '서울 지도 ' + Math.round(f * 100) + '%'));
+    await loadCity((f) => ($('loadmsg').textContent = 'ROAM · ' + Math.round(f * 100) + '%'));
     openCity(sim.pos.x, sim.pos.z, (p) => changeZone(p), districtMap);
   } catch (e) {
     msg(e.message);
@@ -705,6 +710,18 @@ function panel(t) {
         sim.profile.name +
         ' 사양 보기 ↗</a></p>';
   } else if (t === 'places') {
+    s+=regionLinks() + '<small>지역을 바꾸면 새 장면을 엽니다.</small>';
+    if(regional){
+      s+=btn('city','지도에서 시작점 선택','map','primary wide') +
+        '<a class="labLink" href="'+neuralLink+'">ONNX · Neural Lab ↗</a>'+
+        '<p>좌표를 입력하거나 지도에서 위치를 선택하세요.</p>';
+      if(!sim.factory)s+='<p>1 × 1.24 km · 도로 '+sim.scene.geo.roads.length+' · 건물 '+sim.scene.geo.buildings.length+'</p>';
+      if(regionalId==='seongju')s+='<p>건물과 횡단보도 자료가 부족한 구역이 있습니다.</p>';
+
+      for(const [i,d] of region.districts.entries())
+        s+=btn('local-'+i,d.n===d.station?d.n:d.n+' · '+d.station,'pin','wide place');
+      s+=btn('spawn4',spawns[4][0],'factory','wide place')+'<p><small>'+coverCredit+'</small></p>';
+    }else{
     s +=
       btn('city', '서울 전역에서 선택', 'map', 'primary wide') +
       '<a class="labLink" href="./film.html" target="_blank" rel="noopener">36초 소개 영상 ↗</a>' +
@@ -731,6 +748,7 @@ function panel(t) {
     });
     s +=
       '<p>시작 위치와 주행 수치가 초기화됩니다. 다른 구역이나 실습장으로 이동하면 배치한 물체도 지워집니다.</p>';
+    }
   }
   if (t === 'nav') {
     s +=
@@ -821,7 +839,7 @@ function panel(t) {
       btn('lab', '주행 테스트', 'route');
   }
   if (t === 'lab') {
-    s += replay12 + btn('trials', 'AntBot · 8개 코스 정책 실험', 'route', 'primary wide');
+    s += replay12 + (regional?'':btn('trials', 'AntBot · 8개 코스 정책 실험', 'route', 'primary wide'));
     s += sim.ant
       ? btn('ant', 'AntBot 적재량 · 센서 설정', 'activity', 'primary wide')
       : btn('antSwitch', 'AntBot으로 주행 시험', 'rover');
@@ -873,7 +891,7 @@ function panel(t) {
       '<p>외부 이동 정책은 roam-v1 형식으로 변환한 5입력·2출력 모델을 지원합니다. 관절 제어는 지원하지 않습니다.</p>';
   }
   if (t === 'light') {
-    if (!view || sim.factory) s += '<p>서울 야외에서 조명을 바꿀 수 있습니다.</p>';
+    if (!view || sim.factory) s += '<p>야외에서 조명을 바꿀 수 있습니다.</p>';
     else {
       s +=
         '<div id="environments">' +
@@ -995,7 +1013,8 @@ function panel(t) {
       btn('compare', '같은 조건에서 정책 비교', 'activity') +
       btn('lab', '주행 테스트로 돌아가기', 'right');
   }
-  if (t === 'compare') {
+  if (t === 'compare' && regional) s+=replay12;
+  if (t === 'compare' && !regional) {
     s +=
       '<p>기본 추종, BC, Demo, DAgger, RL을 같은 초기 상태에서 비교합니다. 카메라 보조는 꺼집니다. 내 정책이나 가져온 정책은 선택하면 함께 실행합니다. 직접 배치한 물체는 제외합니다.</p>';
     if (testing) s += '<strong id="benchTime">비교 시작 중…</strong><p>창을 닫으면 계산이 중단됩니다.</p>';
@@ -1028,7 +1047,7 @@ function panel(t) {
   }
   if (t === 'help')
     s +=
-      '<p>왼쪽 위 장소 이름에서 서울 전역을 선택하세요. 수동으로 멀리 이동하면 이웃 구역을 불러옵니다. 자동 주행과 내보내기는 현재 구역에서 가능합니다. 민트색은 보행로, 흰색은 횡단보도입니다.</p>' +
+      '<p>왼쪽 위 장소 이름에서 지도를 선택하세요. 수동으로 멀리 이동하면 이웃 구역을 불러옵니다. 자동 주행과 내보내기는 현재 구역에서 가능합니다. 민트색은 보행로, 흰색은 횡단보도입니다.</p>' +
       stats([
         ['이동 · 회전', 'WASD / 방향키'],
         ['도보·자전거 가속 / 정지', 'Shift / Space'],
@@ -1039,7 +1058,7 @@ function panel(t) {
       '<p>모바일은 왼쪽 조이스틱으로 이동하고 두 손가락으로 확대합니다. 지면을 한 번 눌러 바로 자동 이동할 수도 있습니다.</p>' +
       btn('restore', '기본 시점 복원', 'focus') +
       btn('lab', '주행 테스트 열기', 'lab') +
-      '<hr><small>ROAM v1.3 · Rapier 3D · 60 Hz<br>서울 OSM 지도와 Copernicus GLO-30 지표면을 사용합니다. 약 25 × 31 m 간격의 자료에서 지면을 추정합니다. 도로와 보도 정보가 연결되는 구간에 가상 경계석과 횡단부를 추가했습니다. 실측 경사로나 교량 높이는 포함되지 않습니다. 보도 폭과 일부 횡단 방향은 추정치입니다. 건물 높이는 태그, 층수 또는 추정값이며 건물 외관과 가로 시설, 인물, 차량은 가상입니다. 실제 안전성 검증용으로 사용할 수 없습니다.</small><p><small>' +
+      '<hr><small>ROAM v1.3.1 · Rapier 3D · 60 Hz<br>OSM 지도와 Copernicus GLO-30 지표면을 사용합니다. 약 25 × 31 m 간격의 자료에서 지면을 추정합니다. 도로와 보도 정보가 연결되는 구간에 가상 경계석과 횡단부를 추가했습니다. 실측 경사로나 교량 높이는 포함되지 않습니다. 보도 폭과 일부 횡단 방향은 추정치입니다. 건물 높이는 태그, 층수 또는 추정값이며 건물 외관과 가로 시설, 인물, 차량은 가상입니다. 실제 안전성 검증용으로 사용할 수 없습니다.</small><p><small>' +
       demNotice +
       '</small><p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a></p>' +
       btn('osm', '가공 지도 JSON 저장', 'download') +
@@ -1153,7 +1172,8 @@ function dataSave(zip, single = false) {
   const metadata = {
     format: 'roam-log-v1',
     frame: 'east x, up y, south z; radians from north, positive CCW',
-    origin: rows[0].scene === 'seoul' ? [37.57245, 126.97688] : null,
+    origin: rows[0].scene === 'factory' ? null : region.origin,
+    metresPerDegree: region.metresPerDegree,
     lidar: '120 rays CCW, index 0 forward, 30 m max, height in laserHeightM for each frame',
     rgb: '320x180 JPEG, vertical FOV 70 deg, pitch down 0.09 rad relative to grade. Virtual robot cameraMountM [forward, up]. See cameraToWorld for pose.',
     profiles: Object.fromEntries(
@@ -1169,7 +1189,7 @@ function dataSave(zip, single = false) {
     coordinates: 'm, rad, s. speed signed; action [m/s, rad/s]',
     elevation: demNotice,
     license:
-      'Seoul map data © OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright',
+      'Map data © OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright',
   };
   save(
     single ? 'ROAM_frame.zip' : 'ROAM_dataset.zip',
@@ -1257,6 +1277,7 @@ async function startTrial11(model) {
   }
 }
 function action(k) {
+  if(k.startsWith('local-'))return changeZone(region.districts[Number(k.slice(6))]);
   if (k.startsWith('guide')) return guidedAction(k);
   if (k === 'trials') {
     panel(k);
@@ -1580,8 +1601,8 @@ function action(k) {
       save('licenses.txt', document.getElementById('licenses').textContent, 'text/plain');
       break;
     case 'osm':
-      if (sim.factory) msg('서울에서 사용할 수 있습니다.');
-      else save('seoul.json', JSON.stringify(sim.scene.geo), 'application/json');
+      if (sim.factory) msg('야외에서 사용할 수 있습니다.');
+      else save(region.id+'.json', JSON.stringify(sim.scene.geo), 'application/json');
       break;
   }
 }
@@ -2200,7 +2221,7 @@ function tick(time) {
       const [a, b, c, d] = sim.scene.bounds,
         { x, z } = sim.pos;
       if (Math.min(x - a, z - b, c - x, d - z) < 64) {
-        changeZone({ x, z, continue: true, n: '서울 · 이동 중' }, true);
+        changeZone({ x, z, continue: true, n: '이동 중' }, true);
       }
     }
     lastRender = time;
@@ -2208,7 +2229,16 @@ function tick(time) {
   schedule();
 }
 async function run() {
-  await Promise.all([init(), preload()]);
+  if(regional)$('loadmsg').textContent=regionTitle[regionalId]+' · 3D';
+  await Promise.all([init(), preload(),regional?loadRegion(regionalId):null]);
+  if(regional){
+    const a=document.createElement('a');
+    a.id='land-credit';a.href='https://esa-worldcover.org/en/data-access';
+    a.target='_blank';a.rel='noopener';a.title=coverCredit;a.textContent='© ESA WorldCover 2021';
+    $('credit').after(a);
+  }
+  const start=regional?(region.districts[Number(params14.get('start'))]||region.districts[0]):null;
+  const launch=()=>start?setup(-1,start):setup(0);
   try {
     view = new View(field);
   } catch (e) {
@@ -2216,7 +2246,7 @@ async function run() {
     view = null;
   }
   try {
-    setup(0);
+    launch();
     if (view) {
       view.sync(sim, false, false);
       view.draw();
@@ -2225,10 +2255,10 @@ async function run() {
     if (!view) throw e;
     console.error(e);
     view = null;
-    setup(0);
+    launch();
     msg('3D 장면 오류 · ' + e.message);
   }
-  if (new URLSearchParams(location.search).get('example') === 'antbot') {
+  if (!regional && new URLSearchParams(location.search).get('example') === 'antbot') {
     resetGuidedScene();
     mode('antbot');
     guide = {step:'ready',results:[]};

@@ -2424,7 +2424,7 @@ export function terrain(scene, l) {
   for (const [x, z, s = 1] of l.trees || [])
     art.tree(x, z, s, r, hypot(x - (l.center?.x || 0), z - (l.center?.z || 0)) < 149);
   streetscape(l, art, height, scene);
-  if (l.center && scene.nav && height(l.center.x, l.center.z) > 80) {
+  if (l.center && scene.nav && (l.cover || height(l.center.x, l.center.z) > 80)) {
     const woodland = rng(2345);
     let planted = 0;
     const { x: X, z: Z } = l.center;
@@ -2433,7 +2433,7 @@ export function terrain(scene, l) {
         d = 10 + woodland() ** 1.35 * 220;
       const x = X + d * cos(a),
         z = Z + d * sin(a);
-      if (height(x, z) < 78 || !['ground', 'park'].includes(scene.nav.surface({ x, z }))) continue;
+      if ((l.cover ? l.cover(x,z)!==10 : height(x, z) < 78) || !['ground', 'park'].includes(scene.nav.surface({ x, z }))) continue;
       const n = scene.nav.idx({ x, z });
       if (scene.nav.base[n]) continue;
       if ([n + 3, n - 3, n + scene.nav.w * 3, n - scene.nav.w * 3].some((i) => scene.nav.surfaces[i] > 1))

@@ -1,15 +1,15 @@
 <!doctype html><html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#101f2b">
 <meta property="og:title" content="ROAM · Open-source robot navigation simulator">
-<meta property="og:description" content="Choose from six robots on real maps of Seoul. Customize the scene, collect simulated sensor data, train a navigation model and test it in your browser.">
+<meta property="og:description" content="Choose from six robots on real maps of Seoul, Daegu and Seongju. Customize the scene, collect simulated sensor data, train a navigation model and test it in your browser.">
 <meta property="og:image" content="https://szara7678.github.io/roam/watch.jpg?fleet=6">
 <meta property="og:image:alt" content="Six simulated robots in Gwanghwamun Plaza, Seoul">
 <meta name="twitter:card" content="summary_large_image">
-<title>ROAM v1.3 · 로봇 시뮬레이터</title>
+<title>ROAM v1.3.1 · 로봇 시뮬레이터</title>
 <style>/*STYLE*/</style></head><body>
 <canvas id="field"></canvas><canvas id="plan" hidden></canvas>
 <header>
- <div class="glass brand"><a style="text-decoration:none" aria-label="ROAM · 정책 비교 데모" class="word" href="./demo.html"><svg viewBox="0 0 38 32" fill="none"><path d="M2 27 14 5H33L28 14H19L12 27Z" fill="currentColor"/><path d="M18 25 22 18H29L35 27H20Z" fill="currentColor"/></svg>ROAM</a><button id="places" title="서울 전역 · 장소 이동"><i data-i="pin"></i><span id="place">광화문광장</span><i data-i="chevron"></i></button></div>
+ <div class="glass brand"><a style="text-decoration:none" aria-label="ROAM · 정책 비교 데모" class="word" href="./demo.html"><svg viewBox="0 0 38 32" fill="none"><path d="M2 27 14 5H33L28 14H19L12 27Z" fill="currentColor"/><path d="M18 25 22 18H29L35 27H20Z" fill="currentColor"/></svg>ROAM</a><button id="places" title="지역 선택 · 장소 이동"><i data-i="pin"></i><span id="place">광화문광장</span><i data-i="chevron"></i></button></div>
  <nav class="glass" id="modes"><button class="on" data-type="walk" aria-label="도보"><i data-i="walk"></i>도보</button><button data-type="bike" aria-label="자전거"><i data-i="bike"></i>자전거</button><button id="fleet" title="로봇 선택" aria-label="로봇 선택"><i data-i="rover"></i><span id="robotName">로봇 선택</span><i data-i="chevron"></i></button><button id="rate" hidden title="시뮬레이션 배속">1×</button></nav>
  <div class="glass tools" id="sim-tools"><button id="camera" title="카메라 전환 (C)" aria-label="시점 전환"><i data-i="camera"></i><span>3인칭</span></button><button id="light" data-tab="light" title="빛과 날씨" aria-label="빛과 날씨"><i data-i="day"></i></button><button id="pause" title="일시정지 (P)" aria-label="일시정지"><i data-i="pause"></i></button><button id="help" title="사용 방법" aria-label="사용 방법"><i data-i="help"></i></button></div>
 </header>
@@ -27,7 +27,7 @@
 <div id="miniTools"><button id="expand" title="전체 지도" aria-label="전체 지도"><i data-i="expand"></i></button><button id="plus" aria-label="확대">+</button><button id="minus" aria-label="축소">−</button></div>
 <div id="coord"></div></div>
 <a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
-<footer class="glass" id="tips"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동</span><span><i data-i="mouse"></i> 드래그로 시점 회전</span><button id="changeCity"><i data-i="map"></i>서울 전역</button></footer>
+<footer class="glass" id="tips"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동</span><span><i data-i="mouse"></i> 드래그로 시점 회전</span><button id="changeCity"><i data-i="map"></i>지역 지도</button></footer>
 <div id="tele" class="glass">
 <div class="row"><span id="status">수동 주행</span><i data-i="activity"></i></div><div class="speed"><b id="speed">0.0</b> m/s</div>
 <div class="meter"><div id="meter"></div></div>
@@ -35,7 +35,7 @@
 <button id="brake" hidden><i data-i="stop"></i> 정지</button>
 <div id="stick"><div id="nub"></div></div><button id="gas" class="glass"><i data-i="fast"></i>가속</button>
 <div id="toast" hidden></div>
-<div id="loader"><span class="word">ROAM</span><div id="loadmsg">서울 지도를 불러오는 중</div><progress></progress><a href="./demo.html" style="color:inherit">Quick demo · 설치 없이 주행 비교</a></div>
+<div id="loader"><span class="word">ROAM</span><div id="loadmsg">지도 불러오는 중</div><progress></progress><a href="./demo.html" style="color:inherit">Quick demo · 설치 없이 주행 비교</a></div>
 <input type="file" accept=".json,application/json" id="import" hidden>
 <script>/*APP*/</script></body></html>
 

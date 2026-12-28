@@ -2,7 +2,11 @@
 
 **[시뮬레이터 바로 실행 ↗](https://szara7678.github.io/roam/?lang=ko)** · [60초 소개 영상](https://szara7678.github.io/roam/film.html) · [모델별 주행 비교](https://szara7678.github.io/roam/demo.html?lang=ko) · [English](README.md) · [日本語](README.ja.md)
 
-서울 25개 자치구의 실제 지도에서 출발점을 고르고 로봇 6종 중 하나를 선택하세요. 보행자와 장애물을 배치하고 조명이나 노면 상태를 바꿀 수 있습니다. 브라우저에서 센서 데이터를 수집하고 직접 시범 주행한 기록으로 모델을 학습한 뒤 목적지 도착 여부와 주행 시간, 접촉 횟수를 비교하세요.
+**v1.3.1** · [대구 ↗](https://szara7678.github.io/roam/?region=daegu&lang=ko) · [성주 ↗](https://szara7678.github.io/roam/?region=seongju&lang=ko) · [AntBot 8개 코스](https://szara7678.github.io/roam/neural.html?area=daegu&lang=ko&seed=14500) · [CSV](reports/regions.csv)
+
+[대구 9개 구·군과 성주 10개 읍·면에서 시작점을 고를 수 있습니다. 성주 일부 지역은 건물과 횡단보도 자료가 부족합니다.](regions/README.md)
+
+서울·대구·성주의 실제 지도에서 출발점을 고르고 로봇 6종 중 하나를 선택하세요. 보행자와 장애물을 배치하고 조명이나 노면 상태를 바꿀 수 있습니다. 브라우저에서 센서 데이터를 수집하고 직접 시범 주행한 기록으로 모델을 학습한 뒤 목적지 도착 여부와 주행 시간, 접촉 횟수를 비교하세요.
 
 [![광화문광장에 모아 놓은 로봇 6종. 클릭하면 소개 영상을 볼 수 있습니다.](docs/watch.jpg)](https://szara7678.github.io/roam/film.html)
 

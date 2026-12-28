@@ -1,8 +1,9 @@
 import { addCurbs } from './elevation/curbs.js';
 import { districtMap, topography } from './city.js';
 import baseGeo from './mapdata/map.json' with { type: 'json' };
-export const origin = { lat: baseGeo.origin[0], lon: baseGeo.origin[1] };
-export const gps = (x, z) => [+(origin.lat - z / 110993).toFixed(7), +(origin.lon + x / 88342).toFixed(7)];
+import { active } from './regions/runtime.js';
+export { gps } from './regions/runtime.js';
+export const origin = {get lat(){return active.origin[0]}, get lon(){return active.origin[1]}};
 export const clamp = (x, a, b) => Math.min(Math.max(x, a), b);
 export const len = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export function rng(n) {
@@ -58,12 +59,14 @@ export function layout(name = 'seoul', center = null) {
     b('tree', '#716451', x, z, 0.34 * r, 4 * r, 0.34 * r);
   };
   const out = {
-    name,
+    name: factory ? name : active.id,
+    metresPerDegree:active.metresPerDegree,
+    cover:factory?null:active.cover,
     central,
     center,
     height: () => 0,
     grade: () => 0,
-    origin: factory ? null : origin,
+    origin: factory ? null : {...origin},
     bounds: factory ? [-25, -22, 25, 22] : geo.bounds,
     boxes,
     polygons,
@@ -107,7 +110,7 @@ export function layout(name = 'seoul', center = null) {
     const k = f.t === 'green' ? 'park' : f.t;
     flat(
       k,
-      { park: '#94b669', plaza: '#d6cbb7', water: '#65afc6' }[k] || '#c4c7b3',
+      { park: '#94b669', field: '#acaf6e', plaza: '#d6cbb7', water: '#65afc6' }[k] || '#c4c7b3',
       f.p,
       k === 'park' ? 0.018 : k === 'water' ? 0.022 : 0.008,
     );

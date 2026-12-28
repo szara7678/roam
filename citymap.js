@@ -1,4 +1,4 @@
-// Region selector for the offline Seoul archive. Global coordinates, x east, z south.
+// Region selector for the active offline archive. Global coordinates, x east, z south.
 import {
   createElement,
   X,
@@ -13,13 +13,14 @@ import {
   Check,
 } from 'lucide';
 import { translate, matchLocation } from './locale.js';
-import districts from './citydata/districts.json' with { type: 'json' };
-import overview from './citydata/overview.json' with { type: 'json' };
+import seoulDistricts from './citydata/districts.json' with { type: 'json' };
+import seoulOverview from './citydata/overview.json' with { type: 'json' };
+import {regionLinks, active, gps, project, names as regionTitle} from './regions/runtime.js';
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const geo = (x, z) => ({ lat: +(37.57245 - z / 110993).toFixed(7), lon: +(126.97688 + x / 88342).toFixed(7) });
+const geo = (x,z)=>{const [lat,lon]=gps(x,z);return {lat,lon}};
 const ico = (node) => createElement(node).outerHTML;
 const color = '#46f2cc';
-const HOME = { x: -245, z: 826 };
+
 let current;
 export function closeCity() {
   if (current?.open) current.close();
@@ -34,6 +35,7 @@ function trace(path, points, close = true) {
 function polygon(f) {
   const path = new Path2D();
   trace(path, f.p);
+  for(const part of f.extra||[]) trace(path,part);
   for (const ring of f.holes || []) trace(path, ring);
   return path;
 }
@@ -61,6 +63,7 @@ function roadPaths(features, rank) {
   return result;
 }
 function prepareOverview() {
+  const districts=active.districts||seoulDistricts, overview=active.overview||seoulOverview;
   const districts2 = districts.map((d) => ({ ...d, path: polygon(d), c: centroid(d.p) }));
   // Keep the Jongno and Jung-gu labels clear of the Gwanghwamun starting marker.
   const nudges = {
@@ -87,7 +90,9 @@ let atlas;
 export function openCity(x, z, choose, preview) {
   closeCity();
   if (current) current.remove();
-  atlas ??= prepareOverview();
+  atlas = prepareOverview();
+  const [west,north,east,south]=active.bounds, otherRegion=active.id!=='seoul';
+  const HOME={x:(west+east)/2,z:(north+south)/2};
   const dialog = document.createElement('dialog');
   current = dialog;
   dialog.id = 'city-map';
@@ -95,20 +100,21 @@ export function openCity(x, z, choose, preview) {
   dialog.innerHTML = `
     <div class="cm-title">
       <div class="cm-titleicon">${ico(MapIcon)}</div>
-      <div><h2 id="cm-heading">서울 전역</h2><div class="cm-sub">25개 자치구 · 시작 지점 선택</div></div>
+      <div><h2 id="cm-heading">${otherRegion?regionTitle[active.id]:"서울 전역"}</h2><div class="cm-sub">${otherRegion?(active.id==='daegu'?'9개 구·군 · 시작 지점 선택':'10개 읍·면 · 시작 지점 선택'):'25개 자치구 · 시작 지점 선택'}</div></div>
       <button type="button" id="cm-close" aria-label="닫기" title="닫기 (Esc)" autofocus>${ico(X)}</button>
+      ${regionLinks()}
     </div>
     <div class="cm-search">
-      ${ico(Search)}<input id="cm-input" type="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="구 이름, 대표 장소 또는 위도와 경도" placeholder="구 이름, 대표 장소 또는 위도, 경도">
+      ${ico(Search)}<input id="cm-input" type="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="지역, 대표 장소 또는 위도와 경도" placeholder="지역, 대표 장소 또는 위도, 경도">
     </div>
-    <div class="cm-list" aria-label="서울 자치구"></div>
+    <div class="cm-list" aria-label="행정구역"></div>
     <div class="cm-map">
-      <canvas tabindex="0" aria-label="서울 지도. 원하는 지점을 누르거나 화살표 키로 선택하고 더하기와 빼기로 확대 또는 축소하세요."></canvas>
+      <canvas tabindex="0" aria-label="지역 지도. 원하는 지점을 누르거나 화살표 키로 선택하고 더하기와 빼기로 확대 또는 축소하세요."></canvas>
       <div class="cm-hint"><span>지도를 눌러 시작점을 지정하세요</span><b>1 × 1.24 km</b></div>
       <div class="cm-north" aria-hidden="true">N<svg viewBox="0 0 18 19"><path fill="#d7edf3" d="M9 0 0 19 9 15Z"/><path fill="#79a6b6" d="M9 0 9 15 18 19Z"/></svg></div>
       <div class="cm-controls">
         <button id="cm-focus" aria-label="선택한 구역 확대" title="선택한 구역 확대">${ico(LocateFixed)}</button>
-        <button id="cm-fit" aria-label="서울 전체 보기" title="서울 전체 보기">${ico(Scan)}</button>
+        <button id="cm-fit" aria-label="지역 전체 보기" title="지역 전체 보기">${ico(Scan)}</button>
         <button id="cm-in" aria-label="확대" title="확대">${ico(Plus)}</button>
         <button id="cm-out" aria-label="축소" title="축소">${ico(Minus)}</button>
       </div>
@@ -129,7 +135,7 @@ export function openCity(x, z, choose, preview) {
     input = $('#cm-input'),
     info = $('.cm-note');
   const districtAt = (x, z) => atlas.districts.find((d) => hit.isPointInPath(d.path, x, z));
-  const seed = atlas.districts.find((d) => d.n === '종로구');
+  const seed = atlas.districts.find((d) => d.n === '종로구') || atlas.districts[0];
   const initial = districtAt(x, z);
   let selected,
     hover = null,
@@ -163,7 +169,7 @@ export function openCity(x, z, choose, preview) {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
-    fit = Math.min((w - (w > 560 ? 88 : 30)) / 37050, (h - (h > 390 ? 84 : 58)) / 30300);
+    fit = Math.min((w - (w > 560 ? 88 : 30)) / (east-west), (h - (h > 390 ? 84 : 58)) / (south-north));
     fit = Math.max(0.001, fit);
     drawSoon();
   }
@@ -248,6 +254,7 @@ export function openCity(x, z, choose, preview) {
       for (const [k, c] of [
         ['plaza', '#536775'],
         ['green', '#265747'],
+          ['field','#6d754a'],
         ['water', '#206895'],
         ['building', '#42596a'],
       ]) {
@@ -312,17 +319,17 @@ export function openCity(x, z, choose, preview) {
     label.textContent = metres >= 1000 ? metres / 1000 + ' km' : metres + ' m';
     label.style.width = metres * scale + 'px';
     $('#cm-out').disabled = zoom <= 1;
-    $('#cm-in').disabled = zoom >= 44;
+    $('#cm-in').disabled = zoom >= 156;
   }
   function setView(a, b, k) {
-    zoom = clamp(k, 1, 44);
-    cx = zoom === 1 ? HOME.x : clamp(a, -18768, 18277);
-    cz = zoom === 1 ? HOME.z : clamp(b, -14321, 15973);
+    zoom = clamp(k, 1, 156);
+    cx = zoom === 1 ? HOME.x : clamp(a, west,east);
+    cz = zoom === 1 ? HOME.z : clamp(b,north,south);
     loadDetail();
     drawSoon();
   }
   function zoomAt(k, u, v, anchor = world(u, v)) {
-    k = clamp(k, 1, 44);
+    k = clamp(k, 1, 156);
     setView(anchor[0] - (u - w / 2) / (fit * k), anchor[1] - (v - h / 2) / (fit * k), k);
   }
   function focus() {
@@ -331,7 +338,7 @@ export function openCity(x, z, choose, preview) {
   }
   function updateSelection(a, b, area, station, go = false) {
     if (!area) {
-      flash('서울시 경계 안에서 선택해 주세요.');
+      flash('지역 경계 안에서 선택해 주세요.');
       return;
     }
     clearTimeout(previewTimer);
@@ -370,8 +377,7 @@ export function openCity(x, z, choose, preview) {
       list.append(button);
     }
     if (coord) {
-      const a = (+coord[2] - 126.97688) * 88342,
-        b = (37.57245 - +coord[1]) * 110993,
+      const [a,b]=project(+coord[1],+coord[2]),
         area = districtAt(a, b);
       if (area)
         row(area.n, '입력한 좌표', area, () => {
@@ -390,8 +396,8 @@ export function openCity(x, z, choose, preview) {
       const box = document.createElement('div');
       box.className = 'cm-empty';
       box.textContent = coord
-        ? '서울시 경계 밖의 좌표입니다.'
-        : '구 이름이나 대표 장소를 검색하세요. 예시 37.57245, 126.97688';
+        ? '지역 경계 밖의 좌표입니다.'
+        : '지역이나 장소를 검색하세요.';
       list.append(box);
     }
     list.scrollTop = 0;

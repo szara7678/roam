@@ -1,3 +1,4 @@
+import {active,areaRegion} from '../regions/runtime.js';
 // Deterministic local AntBot replay. Browser and CLI use the same stepper.
 // installCity(...) once before running. All coordinates are in the scene's
 // projected metre frame, so a replay can be rendered without registration.
@@ -14,6 +15,64 @@ const anchors = {
   hongdae: [-4507.7, 1582, -4553.46, 1514.74, 1.1089],
   yeouido: [-4630.6, 5589.3, -4671.4, 5541.1, .6442],
 };
+const extraRoutes={
+  "daegu": [
+    -431.6,
+    1221.3,
+    -400.95,
+    1201.3000000000002,
+    2.8444561189808506
+  ],
+  "suseong": [
+    1796.8,
+    5715.8,
+    1846.9,
+    5698.15,
+    -0.10716730245658025
+  ],
+  "dongdaegu": [
+    2486.3,
+    153.1,
+    2474.05,
+    156.3,
+    1.826310998513305
+  ],
+  "knu": [
+    962.1,
+    -967.7,
+    969.5,
+    -966.55,
+    1.422131731294261
+  ],
+  "duryu": [
+    -3717.6,
+    3272.7,
+    -3716.45,
+    3284.1,
+    -1.3909428270024184
+  ],
+  "seongju": [
+    4767,
+    88.3,
+    4443.35,
+    414.6,
+    0.8172345368245315
+  ],
+  "gacheon": [
+    -5677.3,
+    3991.7,
+    -5638.25,
+    3937.6499999999996,
+    -2.5223693345120592
+  ],
+  "geumsu": [
+    -4987,
+    287.8,
+    -4978.75,
+    270.6,
+    2.4254920910660047
+  ]
+};
 const models = { P: null, 'ROAM-BC': base, 'ROAM-DAgger': dagger, 'ROAM-RL': rl, 'ROAM-Fusion': rl };
 const densities = { crowd30: 30, crowd60: 60, crowd100: 100, blind: 45, detour: 60 };
 export const areas12 = Object.keys(anchors), cases12 = Object.keys(densities), policies12 = Object.keys(models);
@@ -23,9 +82,10 @@ const cos = Float64Array.from({ length: 120 }, (_, i) => Math.cos(i / bins));
 const cache = new Map();
 
 export function route12(area) {
-  if (!areas12.includes(area)) throw new RangeError('Area ' + area);
+  if (areaRegion(area)!==active.id)throw Error('Load the requested region first');
+  if (!areas12.includes(area) && !Object.hasOwn(extraRoutes,area)) throw new RangeError('Area ' + area);
   if (cache.has(area)) return cache.get(area);
-  const [X, Z, x, z, yaw] = anchors[area];
+  const [X, Z, x, z, yaw] = anchors[area] || extraRoutes[area];
   const center = area === 'gwanghwamun' ? null : { x: X, z: Z };
   const scene = layout('seoul', center), nav = new Planner(scene);
   const c = Math.cos(yaw), s = Math.sin(yaw);
@@ -118,7 +178,7 @@ export function scenario12(area, course, seed, policy, { fusion, observe } = {})
     throw new RangeError('Invalid benchmark condition');
   if (policy === 'ROAM-Fusion' && typeof fusion !== 'function') throw Error('Missing sensor guard');
   const local = route12(area), { center, scene, pt, yaw, walls } = local;
-  const random = rng(Math.imul(seed, 7919) + cases12.indexOf(course) * 6179 + areas12.indexOf(area) * 79193);
+  const random = rng(Math.imul(seed, 7919) + cases12.indexOf(course) * 6179 + [...areas12,...Object.keys(extraRoutes)].indexOf(area) * 79193);
   const pos = { ...pt(.8 * (random() - .5), -8), yaw: yaw + random() * 1.2 - .6 };
   pos.y = scene.height(pos.x, pos.z);
   const goal = pt(.8 * (random() - .5), 8);

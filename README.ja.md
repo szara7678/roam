@@ -2,7 +2,11 @@
 
 **[シミュレーターを開く ↗](https://szara7678.github.io/roam/?lang=ja)** · [60秒の紹介動画](https://szara7678.github.io/roam/film.html) · [走行モデルの比較](https://szara7678.github.io/roam/demo.html?lang=ja) · [English](README.md) · [한국어](README.ko.md)
 
-ソウル全25区の地図から出発地点を選び、6種類のロボットのうち1台を操作できます。歩行者や障害物を配置し、時間帯や路面の状態を変えてみましょう。ブラウザー上でセンサーデータを収集し、自分の走行記録からモデルを学習させ、目的地までの所要時間や接触回数を比較できます。
+**v1.3.1** · [大邱 ↗](https://szara7678.github.io/roam/?region=daegu&lang=ja) · [星州 ↗](https://szara7678.github.io/roam/?region=seongju&lang=ja) · [AntBot 全8コース](https://szara7678.github.io/roam/neural.html?area=daegu&lang=ja&seed=14500) · [CSV](reports/regions.csv)
+
+[大邱の9区・郡と星州の10邑・面から出発地点を選べます。星州では建物や横断歩道のデータが少ない地域があります。](regions/README.md)
+
+ソウル・大邱・星州の地図から出発地点を選び、6種類のロボットのうち1台を操作できます。歩行者や障害物を配置し、時間帯や路面の状態を変えてみましょう。ブラウザー上でセンサーデータを収集し、自分の走行記録からモデルを学習させ、目的地までの所要時間や接触回数を比較できます。
 
 [![光化門広場に並ぶ6種類のロボット。クリックして紹介動画を再生](docs/watch.jpg)](https://szara7678.github.io/roam/film.html)
 
