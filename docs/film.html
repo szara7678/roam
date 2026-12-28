@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ROAM · Train and test robot navigation models</title>
 <meta property="og:title" content="ROAM · Train and test robot navigation models">
-<meta property="og:description" content="Record a drive in Seoul, train a model in your browser and compare how different models handle the same simulated route.">
+<meta property="og:description" content="Ride through Gwanghwamun Plaza with AntBot and see its synchronized RGB, depth, semantic and LiDAR data.">
 <meta property="og:image" content="https://szara7678.github.io/roam/watch.jpg">
 <meta property="og:image:alt" content="A delivery robot in a simulation of Gwanghwamun Plaza in Seoul">
 <meta name="twitter:card" content="summary_large_image">
@@ -9,14 +9,14 @@
 *{box-sizing:border-box}body{background:#08131b;color:#f1f7fa;font:17px/1.55 system-ui;max-width:1100px;padding:20px;margin:auto}header,nav{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}header{margin-bottom:20px;font-size:20px}a{color:#81f8d7}header a{padding:.6em 1.1em;background:#81f8d7;color:#071725;font-size:16px;text-decoration:none;border-radius:50px;font-weight:700}video{width:100%;max-height:72vh;display:block;background:black;border-radius:14px}h1{font-size:clamp(27px,4vw,42px);line-height:1.16;margin-bottom:.4em}p{color:#cadae3;max-width:78ch}nav{justify-content:flex-start;margin:1.7em 0 3em}details{font-size:15px;color:#cadbe2}summary{cursor:pointer}
 </style>
 <header><strong>ROAM</strong><a href="./">Try the simulator ↗</a></header>
-<video controls playsinline preload="metadata" src="./roam-en.mp4?cut=plaza2" aria-label="ROAM promotional film with on-screen English text" poster="./watch.jpg"></video>
-<h1>Train and test robot navigation models</h1>
-<p>Pick a starting point in Seoul, choose a robot and add pedestrians or obstacles. Train a model from your demonstration, then test different models under the same conditions.</p>
-<nav><a href="./demo.html?seed=12156">Compare models</a><a href="./tour.html">Watch the tutorial</a><a href="https://github.com/szara7678/roam">View on GitHub</a></nav>
-<details><summary>Film transcript · 36 seconds</summary>
-<p>Could your robot cross Gwanghwamun Plaza? On the Seoul map, choose a starting point. Select the ROBOTIS AI AntBot and add a pedestrian and a cone. Start recording and drive the route yourself. ROAM records speed, steering and LiDAR scans.</p>
-<p>Train a model from your drive in the browser. In this example, 366 recorded frames yield 257 training samples. A separate replay compares two models on the same route. RL makes contact while Fusion reaches the goal. Try ROAM in English, Korean or Japanese.</p></details>
+<video controls playsinline preload="metadata" src="./roam-en.mp4?cut=sensor49" aria-label="ROAM promotional film with on-screen English text" poster="./watch.jpg"></video>
+<h1>See Seoul through a robot’s sensors</h1>
+<p>Train a navigation model from a demonstration and watch it drive through Gwanghwamun Plaza. At 00:32, compare the front camera, optical depth, semantic labels and LiDAR from the same simulated run.</p>
+<nav><a href="./?lang=en">Try ROAM</a><a href="https://github.com/szara7678/roam/tree/main/examples/sensor-drive">Reproduce the run</a><a href="./tour.html">Watch the tutorial</a></nav>
+<details><summary>Film transcript · 49 seconds</summary>
+<p>Seoul, South Korea. An aerial view of Gwanghwamun Plaza gives way to the statue of King Sejong and reflections on Sejong-daero after rain. Pick a starting point, choose AntBot, add pedestrians and obstacles, and record a drive.</p>
+<p>A 22-second steering demonstration yields 209 training examples from 220 records. ROAM-MyDrive uses local goal and LiDAR features. Watch the trained policy drive toward a target while the display tracks the nearest return, commanded speed and IMU yaw rate. The simulated robot reaches the goal after 15.82 m in 14.8 seconds with no contacts.</p></details>
 <details><summary>About the footage and results</summary>
-<p>This edit combines captures of the English demo, animated pointer highlights and tracking shots rendered with the simulator. The speed chart comes from a recorded AntBot demonstration. In the 3D browser lab, a 36.6-second drive produced 257 usable examples from 366 frames for ROAM-MyDrive.</p>
-<p>The separate split-screen replay shows ROAM-RL and ROAM-Fusion on a selected trial with 60 simulated pedestrians, wet pavement and a 9 kg payload. ROAM-RL made contact at 6.83 seconds. ROAM-Fusion reached the goal at 11.82 seconds. The outcomes reverse in <a href="./demo.html?seed=12106">another trial</a>. See <a href="./results.html">all 10,000 simulated runs</a>. These tests do not establish safety on physical robots.</p>
+<p>ROAM renders an approximation of Seoul using map data. This edit combines cinematic simulator views, browser captures with pointer highlights and a scripted demonstration. The separate goal test runs in the same scene with route planning and speed limits active. The sunset view is a closing shot.</p>
+<p>All robot measurements are simulated. The offline render pairs the 320 × 180 camera outputs with 120 LiDAR rays at each of 444 time steps. RGB, depth and labels are auxiliary observations. One same-scene run does not establish generalization or real-world safety.</p>
 <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p></details></html>
