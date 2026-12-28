@@ -1,10 +1,26 @@
-# ROAM · 実際の地図を使ったロボット走行シミュレーター
+# ROAM · 実際の地図で試せるオープンソースのロボット走行シミュレーター
 
-**[3D シミュレーターを開く](https://szara7678.github.io/roam/?lang=ja)** · [操作動画を見る](https://szara7678.github.io/roam/tour.html) · [English](README.md) · [한국어](README.ko.md)
+**[シミュレーターを開く ↗](https://szara7678.github.io/roam/?lang=ja)** · [60秒の紹介動画](https://szara7678.github.io/roam/film.html) · [走行モデルの比較](https://szara7678.github.io/roam/demo.html?lang=ja) · [English](README.md) · [한국어](README.ko.md)
+
+ソウル全25区の地図から出発地点を選び、6種類のロボットのうち1台を操作できます。歩行者や障害物を配置し、時間帯や路面の状態を変えてみましょう。ブラウザー上でセンサーデータを収集し、自分の走行記録からモデルを学習させ、目的地までの所要時間や接触回数を比較できます。
+
+[![光化門広場に並ぶ6種類のロボット。クリックして紹介動画を再生](docs/watch.jpg)](https://szara7678.github.io/roam/film.html)
+
+**対応ロボット**　Leo Rover 1.7 · TurtleBot3 Burger · TurtleBot3 Waffle Pi · ToddlerBot 2.0 · Unitree G1 · ROBOTIS AI AntBot
+
+ヒューマノイドでは移動経路を検証できます。関節ごとの歩行制御は対象外です。
+
+- **データ収集**　位置、速度、操舵、LiDARの記録に加え、RGB画像、深度画像、セマンティックラベルも保存できます。
+- **モデル学習**　目標地点とLiDARの距離情報から速度と旋回を学習し、モデルをJSON形式で保存できます。
+- **性能評価**　条件を変えて再走行するか、[ソウル4地点でのシミュレーション1万回の結果](https://szara7678.github.io/roam/results.html?lang=ja)を確認できます。
+
+[実習例 · AntBotの22秒の走行データで学習とテストを試す](https://szara7678.github.io/roam/?example=antbot&lang=ja)
+
+## 自分で走行して学習する
+
+[操作動画を見る](https://szara7678.github.io/roam/tour.html)
 
 初期表示は英語です。上部の言語メニューで日本語・英語・韓国語を選べます。走行や記録を続けながら切り替えられます。ブラウザーの保存機能が使える場合は選択を記憶します。
-
-[![地図での場所選びから走行テストまで](docs/live.webp)](https://szara7678.github.io/roam/tour.html)
 
 ソウルの地図で出発地点を選び、ロボットを切り替えて歩行者や障害物を配置します。WASD で走行を記録し、そのデータで学習したモデルに目的地を指定できます。
 

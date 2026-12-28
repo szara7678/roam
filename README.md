@@ -1,22 +1,24 @@
-# ROAM · Train and test robot navigation models
+# ROAM · Open-source robot navigation simulator
 
-**[Train and test AntBot in your browser ↗](https://szara7678.github.io/roam/?example=antbot)**　 ·　 **[Launch the simulator ↗](https://szara7678.github.io/roam/)**　 ·　 [Watch the 60-second film](https://szara7678.github.io/roam/film.html?cut=learn60)　 ·　 [Follow the tutorial](https://szara7678.github.io/roam/tour.html)　 ·　 [한국어](README.ko.md)　 ·　 [日本語](README.ja.md)
+**[Launch the simulator ↗](https://szara7678.github.io/roam/)**　·　[Watch the 60-second film](https://szara7678.github.io/roam/film.html)　·　[Compare models](https://szara7678.github.io/roam/demo.html)　·　[한국어](README.ko.md)　·　[日本語](README.ja.md)
 
-[![Collect data, train a model and test it in Seoul. Watch the 60-second ROAM film.](docs/sensor-drive.jpg)](https://szara7678.github.io/roam/film.html?cut=learn60)
+**Train and test navigation models on real maps of Seoul.** Pick a starting point, choose one of six robot profiles and set up a route. Change the light, wet the pavement or put a barrier in the way. Record simulated sensor data, train a model from your driving and see how it performs when the scene changes. Everything runs in your browser.
 
-### [Try the experiment from the film](https://szara7678.github.io/roam/?example=antbot)
+[![Six simulated robot profiles in Gwanghwamun Plaza. Watch the ROAM film.](docs/watch.jpg)](https://szara7678.github.io/roam/film.html)
 
-1. **Record a demonstration.** Let AntBot drive for 22 simulated seconds. Save 220 frames of controls, poses and LiDAR readings as JSONL.
-2. **Train ROAM-MyDrive.** Fit a navigation model in your browser using the 209 usable samples. Download the learned weights as JSON.
-3. **Test ROAM-MyDrive.** Run the policy from the original start. Then choose **Test ROAM-RL on this route** to reset the scene and compare both results.
+*The lineup shows the six available profiles together. You drive one robot at a time.*
 
-[Reproduce the filmed test in Node](examples/sensor-drive). This scripted example uses the same simulated scene for training and testing. It demonstrates the workflow without measuring generalization to new environments or physical robots.
+## Build your own experiment
 
-**Teach a robot to navigate a city, then see how different models handle the same route.** ROAM is an open-source simulator built on real maps of Seoul. Choose a robot, place obstacles, add pedestrians and drive a demonstration. Train a navigation model from that drive in your browser.
+| Set the scene | Collect data and train | Test performance |
+| --- | --- | --- |
+| [![Aerial view of Gwanghwamun Plaza](docs/plaza.jpg)](https://szara7678.github.io/roam/) | [![Recording a demonstration among obstacles](docs/record.jpg)](https://szara7678.github.io/roam/tour.html) | [![Synchronized sensors and live telemetry](docs/sensor-drive.jpg)](https://szara7678.github.io/roam/results.html) |
+| Explore Seoul’s 25 districts. Place pedestrians and obstacles, adjust crowd density or change traffic in Gwanghwamun. | Record poses, steering, speed and LiDAR. Capture RGB, depth and semantic labels. Train a navigation model and export its weights. | Set a goal and check arrival time, distance and contacts. Explore 10,000 recorded trials across four locations and five policies. |
+| [Open the map](https://szara7678.github.io/roam/) | [Watch the tutorial](https://szara7678.github.io/roam/tour.html) | [Explore the results](https://szara7678.github.io/roam/results.html) |
 
-- **[Run your own experiment](https://szara7678.github.io/roam/)** · Record a route, fit a model and send your robot to a destination.
-- **[Compare two models](https://szara7678.github.io/roam/demo.html?seed=12156)** · Watch ROAM-RL and ROAM-Fusion face the same 60 pedestrians on wet pavement. Switch trials to see how the outcome changes.
-- **[Explore 10,000 simulated runs](https://szara7678.github.io/roam/results.html)** · Compare five policies across four locations and five scenarios.
+**Choose a robot**　Leo Rover 1.7 · TurtleBot3 Burger · TurtleBot3 Waffle Pi · ToddlerBot 2.0 · Unitree G1 · ROBOTIS AI AntBot
+
+Each profile has its own dimensions, motion limits and sensor positions. The humanoid profiles simulate navigation at the base level. They do not train joint-level walking policies.
 
 **Open in [English](https://szara7678.github.io/roam/?lang=en) · [한국어](https://szara7678.github.io/roam/?lang=ko) · [日本語](https://szara7678.github.io/roam/?lang=ja)**
 
@@ -24,18 +26,26 @@ English is the default. Use the language menu in the header to switch without in
 
 For the full simulator, use a desktop with WebGL 2, a keyboard and a mouse. The tutorial shows the original Korean interface.
 
-## Your first drive
+## Drive and train your own model
 
 | Step | What to do |
 | --- | --- |
 | 01 · Choose a site | Open **Seoul map** and choose a point on the map. Try Gwanghwamun Plaza in Jongno. |
-| 02 · Switch robots | Open **Robots** and choose **ROBOTIS AI AntBot**. Compare the view with a rover or a humanoid. |
-| 03 · Set the scene | Place a pedestrian or a barrier by clicking the ground. Leave room to steer. |
+| 02 · Switch robots | Open **Robots** and choose a rover, delivery robot or humanoid profile. |
+| 03 · Set the scene | Use **Place** to add pedestrians or barriers. Open **Light and weather** to try a different time of day or a wet street. |
 | 04 · Demonstrate | Open **Record** and select **Start recording**. Drive with **W A S D** for at least 20 simulated seconds, including gentle turns. Stop with **Stop recording**. |
 | 05 · Train | Click **Train on this recording**. ROAM fits a small behavioral clone to the recorded commands and selects it for navigation. |
 | 06 · Test | Choose a destination on the ground. Check the outcome, change one obstacle and repeat. |
 
 The clone uses local goal and LiDAR features. Camera frames are optional sensor data. Keep the tab open or export your data before reloading. Robot motion and city geometry are approximations. A simulated arrival does not establish field performance.
+
+### [Example · Train and test AntBot in the browser](https://szara7678.github.io/roam/?example=antbot)
+
+1. **Record a demonstration.** Let AntBot drive for 22 simulated seconds. Save 220 frames of controls, poses and LiDAR readings as JSONL.
+2. **Train ROAM-MyDrive.** Fit a navigation model in your browser using the 209 usable samples. Download the learned weights as JSON.
+3. **Test ROAM-MyDrive.** Run the policy from the original start. Then choose **Test ROAM-RL on this route** to reset the scene and compare both results.
+
+[Reproduce the filmed test in Node](examples/sensor-drive). This scripted example uses the same simulated scene for training and testing. It demonstrates the workflow without measuring generalization to new environments or physical robots.
 
 ### [Watch the 59-second browser tutorial](https://szara7678.github.io/roam/tour.html)
 

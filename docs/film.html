@@ -1,22 +1,130 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ROAM · Train and test robot navigation models</title>
-<meta property="og:title" content="ROAM · Train and test robot navigation models">
-<meta property="og:description" content="Ride through Gwanghwamun Plaza with AntBot and see its synchronized RGB, depth, semantic and LiDAR data.">
-<meta property="og:image" content="https://szara7678.github.io/roam/watch.jpg">
-<meta property="og:image:alt" content="A delivery robot in a simulation of Gwanghwamun Plaza in Seoul">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROAM · Robot navigation on real city maps</title>
+<meta name="description" content="Explore Seoul with six simulated robots. Set up a route, record sensor data, train a model and compare navigation performance in your browser.">
+<meta property="og:title" content="ROAM · Train and test robots on real city maps">
+<meta property="og:description" content="Choose a robot, change the conditions and see how your model handles a route through Seoul. Open source and ready to run in your browser.">
+<meta property="og:image" content="https://szara7678.github.io/roam/watch.jpg?fleet=6">
+<meta property="og:image:alt" content="The six robot profiles in a simulated Gwanghwamun Plaza">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-*{box-sizing:border-box}body{background:#08131b;color:#f1f7fa;font:17px/1.55 system-ui;max-width:1100px;padding:20px;margin:auto}header,nav{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}header{margin-bottom:20px;font-size:20px}a{color:#81f8d7}header a{padding:.6em 1.1em;background:#81f8d7;color:#071725;font-size:16px;text-decoration:none;border-radius:50px;font-weight:700}video{width:100%;max-height:72vh;display:block;background:black;border-radius:14px}h1{font-size:clamp(27px,4vw,42px);line-height:1.16;margin-bottom:.4em}p{color:#cadae3;max-width:78ch}nav{justify-content:flex-start;margin:1.7em 0 3em}details{font-size:15px;color:#cadbe2}summary{cursor:pointer}
-nav{gap:14px;flex-wrap:wrap}.steps{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 28px}button{background:#142737;border:1px solid #345265;color:#d3f9f4;border-radius:8px;padding:10px 14px;cursor:pointer;font:inherit;font-size:15px}button:hover,button:focus{border-color:#70ffcf}a.run{background:#70ffcf;color:#08131b;border-radius:8px;padding:12px 20px;font-weight:700}
+:root{--bg:#08131b;--text:#f4f9fb;--mint:#79f5d2;--muted:#b7cbd4;--rule:#29404b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse 68% 30% at 82% 6%,#10333c,transparent),var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}
+main,header,footer{width:min(1256px,91%);margin:auto}
+a{color:var(--mint);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #ffd180;outline-offset:4px}
+header,nav,.actions,.mark,.caption,footer{display:flex;align-items:center;flex-wrap:wrap;gap:22px}
+header,footer,.caption{justify-content:space-between}
+header{padding:22px 0;border-bottom:1px solid var(--rule)}
+.mark{font-size:27px;text-transform:uppercase;font-weight:850;letter-spacing:-1px;color:var(--text);gap:8px}
+nav a{color:#d6e7ef;font-size:14px;font-weight:600}
+.intro{display:grid;grid-template-columns:40fr 60fr;gap:5%;align-items:center;margin:clamp(40px,5vw,80px) 0}
+.eyebrow,.count{color:var(--mint);font:600 12px/1.4 ui-monospace,monospace;letter-spacing:1.4px;text-transform:uppercase}
+h1,h2,h3{line-height:1.08;letter-spacing:-.048em;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,4.3vw,67px);margin:16px 0 20px}
+h1 em{font-style:normal;color:var(--mint)}
+p{color:var(--muted);margin:13px 0 20px}
+.lead{font-size:clamp(17px,1.25vw,19px);max-width:48ch}
+.actions{gap:17px;font-size:15px;font-weight:650;margin:28px 0 14px}
+.primary{display:inline-flex;gap:18px;align-items:center;justify-content:center;color:#06201e;background:var(--mint);padding:14px 21px;border-radius:9px;font-weight:720}
+.primary:hover{background:#b0ffe7;text-decoration:none}
+.note,.caption{font-size:13px;color:var(--muted)}
+.media{min-width:0}
+.screen{position:relative;background:black;border-radius:16px;overflow:hidden;border:1px solid #45636d}
+video{display:block;width:100%;aspect-ratio:16/9}
+button{font:inherit;cursor:pointer}
+#play{position:absolute;inset:0;display:none;background:linear-gradient(0deg,#03111edb,transparent 22%);border:0;color:white;width:100%;align-items:end;justify-content:space-between;padding:0 4% 2%;font-size:14px;font-weight:650}
+#play span{display:inline-flex;gap:10px;align-items:center}
+#play svg{color:var(--mint)}
+#play:focus-visible{outline-offset:-5px}
+.caption{margin-top:11px;gap:5px}
+.steps{display:flex;flex-wrap:wrap;margin-top:16px;gap:6px}
+.steps button{flex:auto;text-align:left;display:grid;gap:4px;color:#e8f3fb;background:#132633;border:1px solid #304956;border-radius:8px;padding:10px 12px;font-size:14px;font-weight:550}
+.steps time{font:12px ui-monospace,monospace;color:var(--mint)}
+.steps button:hover,.steps button[aria-current]{background:#1c3e44;border-color:var(--mint)}
+section{padding:42px 0;border-top:1px solid var(--rule)}
+h2{font-size:clamp(30px,3vw,43px);margin-bottom:29px}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.6%}
+article{display:flex;flex-direction:column}article a{margin-top:auto}article img{width:100%;display:block;aspect-ratio:16/9;border-radius:12px;object-fit:cover;margin-bottom:22px;border:1px solid var(--rule)}
+h3{font-size:24px;letter-spacing:-.025em;margin-top:10px}
+article p{font-size:16px}
+article a,.example a{font-weight:630;font-size:15px}
+.fleet{display:grid;grid-template-columns:1fr 1.3fr;gap:6%}
+.fleet p,.example p{margin-bottom:0;max-width:56ch}
+ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}
+li{font-weight:650;font-size:16px;padding:4px 0 12px;border-bottom:1px solid var(--rule)}
+li small{display:block;color:var(--muted);font-size:13px;font-weight:400}
+.example{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:32px 4%;background:#112a34;border:1px solid #2d5056;border-radius:14px;margin:0 0 30px}
+.example .actions{margin:0;flex-shrink:0;display:grid}
+details{border-top:1px solid var(--rule);padding:18px 0;color:var(--muted);font-size:15px}
+summary{cursor:pointer;color:var(--text);font-weight:600}
+footer{padding:24px 0 36px;font-size:14px;border-top:1px solid var(--rule)}
+@media(max-width:970px){.intro,.fleet{grid-template-columns:1fr;gap:28px}.lead{max-width:69ch}.intro{margin:35px 0}h1{font-size:clamp(38px,6vw,58px)}.flow{gap:18px}h3{font-size:21px}}
+@media(max-width:700px){header{padding:15px 0;gap:12px}.mark{font-size:22px}.mark svg{width:25px}nav{gap:14px}nav a{font-size:13px}nav a:first-child{display:none}.flow{grid-template-columns:1fr;gap:38px}section{padding:32px 0}.steps{gap:4px}.steps button{padding:9px 6px;font-size:12px}.steps time{font-size:11px}.actions{margin-top:18px;font-size:14px;gap:13px}.primary{padding:13px;gap:8px}.example{display:block;padding:22px}.example .actions{margin-top:22px}.caption{font-size:12px}.intro{gap:21px;margin:28px 0 32px}.screen{border-radius:10px}#play{font-size:12px}.fleet{gap:15px}li{font-size:14px}footer{gap:10px}}
 </style>
-<header><strong>ROAM</strong><a href="./">Try the simulator ↗</a></header>
-<video controls playsinline preload="metadata" src="./roam-en.mp4?cut=learn60" aria-label="ROAM promotional film with on-screen English text" poster="./watch.jpg"></video>
-<h1>Collect data. Train a model. Test it.</h1>
-<div class="steps" aria-label="Jump to a chapter">
-<button data-start="17.3">00:17　Collect</button><button data-start="25">00:25　Train</button><button data-start="29.4">00:29　Test</button><button data-start="36">00:36　Sensors</button><button data-start="48.3">00:48　Compare</button>
+</head>
+<body>
+<header>
+<a class="mark" href="./" aria-label="ROAM simulator"><svg width="32" height="28" viewBox="0 0 36 32" fill="#79f5d2" aria-hidden="true"><path d="M2 27 14 5H33L28 14H19L12 27ZM18 25 22 18H29L35 27H20Z"/></svg>ROAM</a>
+<nav aria-label="Resources"><a href="#robots">Robots</a><a href="./results.html">Results</a><a href="https://github.com/szara7678/roam">GitHub <svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="vertical-align:-1px"><path d="M3 13 13 3M4 3H13V12"/></svg></a></nav>
+</header>
+<main>
+<div class="intro">
+<div>
+<div class="eyebrow">Open-source robot simulator</div>
+<h1>Train and test robots on <em>real city maps.</em></h1>
+<p class="lead">Choose one of six robots and a starting point in Seoul. Add pedestrians, change the weather and collect sensor data. Train a navigation model, then test it on a new route.</p>
+<div class="actions"><a class="primary" href="./">Launch simulator <span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="vertical-align:-1px"><path d="M3 13 13 3M4 3H13V12"/></svg></span></a><a href="./demo.html">Compare models →</a></div>
+<div class="note">Runs in your browser · English, 한국어, 日本語</div>
 </div>
-<p>Record a guided drive in Gwanghwamun Plaza, train ROAM-MyDrive in your browser and compare it with ROAM-RL on the same route. You can export both the drive log and the model.</p>
-<nav><a class="run" href="./?example=antbot">Run the experiment ↗</a><a href="https://github.com/szara7678/roam/tree/main/examples/sensor-drive">Reproduce in Node</a><a href="./tour.html">Manual driving tutorial</a></nav>
+<div class="media">
+<div class="screen">
+<video controls playsinline preload="metadata" src="./roam-en.mp4?cut=learn60" poster="./watch.jpg?fleet=6" aria-label="ROAM platform film with English titles"></video>
+<button id="play" aria-label="Play the 60-second ROAM film"><span><svg aria-hidden="true" width="16" height="18" viewBox="0 0 16 18"><path fill="currentColor" d="M1 0v18l15-9z"/></svg>Watch the film</span>01:00</button>
+</div>
+<div class="caption"><span>Gwanghwamun Plaza, Seoul</span><span>Simulator render</span></div>
+<div class="steps" role="group" aria-label="Jump to a chapter">
+<button data-start="17.3"><time>00:17</time>Collect</button><button data-start="25"><time>00:25</time>Train</button><button data-start="29.4"><time>00:29</time>Test</button><button data-start="36"><time>00:36</time>Sensors</button><button data-start="48.3"><time>00:48</time>Compare</button>
+</div>
+</div>
+</div>
+<section>
+<h2>Build your own experiment</h2>
+<div class="flow">
+<article><img src="./plaza.jpg" alt="An aerial view of Gwanghwamun Plaza and traffic on Sejong-daero"><div class="count">01 / Environment</div>
+<h3>Set up a route</h3>
+<p>Explore Seoul’s 25 districts. Place barriers and pedestrians, change the light or try wet pavement. At Gwanghwamun, you can also adjust traffic.</p>
+<a href="./">Explore Seoul <svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="vertical-align:-1px"><path d="M3 13 13 3M4 3H13V12"/></svg></a></article>
+<article><img src="./record.jpg" alt="AntBot steering around a barrier during a recorded demonstration"><div class="count">02 / Training</div>
+<h3>Learn from a drive</h3>
+<p>Record steering, speed and LiDAR as you drive. Train a model to steer and set its speed using a local goal and LiDAR ranges. Export the log and learned weights.</p>
+<a href="./tour.html">Watch the driving tutorial →</a></article>
+<article><img src="./sensor-drive.jpg" alt="Synchronized RGB, depth, semantic labels and LiDAR from a simulated drive"><div class="count">03 / Evaluation</div>
+<h3>Compare performance</h3>
+<p>Inspect camera, depth and LiDAR data. Check time to goal and contacts, or compare five navigation policies across 10,000 simulated trials at four Seoul locations.</p>
+<a href="./results.html">Explore trial results →</a></article>
+</div>
+</section>
+<section class="fleet" id="robots">
+<div><h2>Six robot profiles</h2><p>Try the same corner with a different turning radius or camera height. Select one robot at a time. Humanoid profiles simulate navigation without training individual joint movements.</p></div>
+<ul>
+<li>Leo Rover 1.7<small>Four-wheel rover</small></li>
+<li>ROBOTIS AI AntBot<small>Delivery robot</small></li>
+<li>TurtleBot3 Burger<small>Mobile base</small></li>
+<li>TurtleBot3 Waffle Pi<small>Mobile base</small></li>
+<li>ToddlerBot 2.0<small>Humanoid</small></li>
+<li>Unitree G1<small>Humanoid</small></li>
+</ul>
+</section>
+<aside class="example">
+<div><div class="eyebrow">Guided example</div><h3>Try the AntBot run from the film</h3><p>Record a 22-second scripted drive, train ROAM-MyDrive and compare it with ROAM-RL on the same route. Both tests start with the same scene and seed.</p></div>
+<div class="actions"><a href="./?example=antbot">Start the example <svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="vertical-align:-1px"><path d="M3 13 13 3M4 3H13V12"/></svg></a><a href="https://github.com/szara7678/roam/tree/main/examples/sensor-drive">Reproduce in Node <svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="vertical-align:-1px"><path d="M3 13 13 3M4 3H13V12"/></svg></a></div>
+</aside>
 <details><summary>Film transcript · 60 seconds</summary>
 <p>Gwanghwamun Plaza, Seoul. Choose a starting point and a robot. Add people and obstacles. Start the guided AntBot demonstration to record steering, speed and LiDAR. A 22-second drive produces 220 frames and 209 training examples.</p>
 <p>Train ROAM-MyDrive from the log. Test it on the same route. Compare the RGB image, depth map, semantic labels and LiDAR readings as the robot drives. ROAM-MyDrive reaches the goal in 14.80 seconds. A separate ROAM-RL test reaches it in 9.30 seconds. Both report zero contacts. Try the experiment in your browser.</p></details>
@@ -24,10 +132,28 @@ nav{gap:14px;flex-wrap:wrap}.steps{display:flex;flex-wrap:wrap;gap:10px;margin:1
 <p>ROAM renders a simulated Seoul from map data. The film combines cinematic views, crops of working simulator controls with pointer highlights, and actual logs from the simulator. Scene editing illustrates free exploration. The guided exercise uses a fixed scene, 12 pedestrians and seed 890. The recorded example is scripted. The first model’s 14.8-second test runs at real-time playback speed. The comparison shows the second run’s result.</p>
 <p>The learned controller uses a local goal and LiDAR ranges with route planning and speed limits. Camera, depth and semantic images are synchronized observations for inspection. These are simulation results from one run per model on the same course. They do not establish generalization or real-world safety.</p>
 <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p></details>
+</main>
+<footer><a href="./">Launch simulator <svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="vertical-align:-1px"><path d="M3 13 13 3M4 3H13V12"/></svg></a><a href="https://github.com/szara7678/roam">Source on GitHub <svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="vertical-align:-1px"><path d="M3 13 13 3M4 3H13V12"/></svg></a><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></footer>
 <script>
 const film = document.querySelector('video');
-for(const b of document.querySelectorAll('[data-start]')) b.onclick=()=>{
-  film.currentTime = Number(b.dataset.start);
-  film.play().catch(()=>film.focus());
+const play = document.querySelector('#play');
+const chapters = Array.from(document.querySelectorAll('[data-start]'));
+film.controls = false;
+play.style.display = 'flex';
+function start(at) {
+  play.style.display = 'none';
+  film.controls = true;
+  if (Number.isFinite(at)) film.currentTime = at;
+  film.play().catch(() => film.focus());
+}
+play.onclick = () => start(0);
+chapters.forEach(b => b.onclick = () => start(Number(b.dataset.start)));
+film.ontimeupdate = () => {
+  const active = chapters.filter(b => film.currentTime >= Number(b.dataset.start)).pop();
+  for (const b of chapters) {
+    if (active === b) b.setAttribute('aria-current', 'true');
+    else b.removeAttribute('aria-current');
+  }
 };
-</script></html>
+</script>
+</body></html>

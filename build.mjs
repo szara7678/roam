@@ -118,7 +118,7 @@ for (const file of ['index.html','demo.html','results.html','replay12.html','lab
   fs.writeFileSync(target, html);
 }
 
-for (const name of ['live.mp4', 'tour.html', 'live-result.json', 'film.html', 'watch.jpg', 'roam-en.mp4']) {
+for (const name of ['live.mp4', 'tour.html', 'live-result.json', 'film.html', 'watch.jpg', 'plaza.jpg', 'record.jpg', 'sensor-drive.jpg', 'roam-en.mp4']) {
   fs.copyFileSync('docs/' + name, out + '/' + name);
 }
 

@@ -1,10 +1,26 @@
-# ROAM · 도시 지도에서 로봇을 학습시키고 주행을 시험하세요
+# ROAM · 실제 지도 기반 오픈소스 로봇 주행 시뮬레이터
 
-**[3D 시뮬레이터 실행](https://szara7678.github.io/roam/?lang=ko)** · [59초 사용 영상](https://szara7678.github.io/roam/tour.html) · [English](README.md) · [日本語](README.ja.md)
+**[시뮬레이터 바로 실행 ↗](https://szara7678.github.io/roam/?lang=ko)** · [60초 소개 영상](https://szara7678.github.io/roam/film.html) · [모델별 주행 비교](https://szara7678.github.io/roam/demo.html?lang=ko) · [English](README.md) · [日本語](README.ja.md)
+
+서울 25개 자치구의 실제 지도에서 출발점을 고르고 로봇 6종 중 하나를 선택하세요. 보행자와 장애물을 배치하고 조명이나 노면 상태를 바꿀 수 있습니다. 브라우저에서 센서 데이터를 수집하고 직접 시범 주행한 기록으로 모델을 학습한 뒤 목적지 도착 여부와 주행 시간, 접촉 횟수를 비교하세요.
+
+[![광화문광장에 모아 놓은 로봇 6종. 클릭하면 소개 영상을 볼 수 있습니다.](docs/watch.jpg)](https://szara7678.github.io/roam/film.html)
+
+**로봇 6종**　Leo Rover 1.7 · TurtleBot3 Burger · TurtleBot3 Waffle Pi · ToddlerBot 2.0 · Unitree G1 · ROBOTIS AI AntBot
+
+한 번에 한 대를 조작합니다. 휴머노이드는 이동 경로를 시험하며 관절별 보행 제어는 지원하지 않습니다.
+
+- **데이터 수집**　위치, 속도, 조향, LiDAR를 기록합니다. RGB, 깊이, 물체 분류 영상도 저장할 수 있습니다.
+- **모델 학습**　목표 지점과 LiDAR 거리 정보를 이용해 속도와 회전을 학습하고 모델을 JSON으로 저장합니다.
+- **성능 비교**　조건을 바꿔 주행을 반복하거나 [서울 4개 지역의 시뮬레이션 10,000회 결과](https://szara7678.github.io/roam/results.html?lang=ko)를 살펴보세요.
+
+[예제 · AntBot의 22초 시범 주행으로 모델 학습과 테스트 해보기](https://szara7678.github.io/roam/?example=antbot&lang=ko)
+
+## 직접 주행하고 학습하기
+
+[59초 조작 안내 영상](https://szara7678.github.io/roam/tour.html)
 
 처음에는 영어로 열립니다. 상단 언어 메뉴에서 한국어·영어·일본어를 선택하면 주행과 기록을 유지한 채 화면 언어가 바뀝니다. 브라우저 저장소를 사용할 수 있으면 선택한 언어를 기억합니다.
-
-[![광화문광장 선택부터 시범 학습과 자동 주행까지](docs/live.webp)](https://szara7678.github.io/roam/tour.html)
 
 WebGL 2를 지원하는 PC 브라우저에서 마우스와 키보드로 시작하세요. 처음 열면 서울 지도와 3D 데이터를 불러옵니다.
 
@@ -27,7 +43,7 @@ npm run build
 npm test
 ```
 
-- **소개 영상**은 `dist/film12.html`에서 챕터별로 볼 수 있습니다. 20초에 등장하는 광화문 접촉 사례를 같은 페이지 아래에서 직접 재생할 수 있습니다.
+- **이전 버전 소개 영상**은 `dist/film12.html`에서 챕터별로 볼 수 있습니다. 20초에 등장하는 광화문 접촉 사례를 같은 페이지 아래에서 직접 재생할 수 있습니다.
 - **테스트 → 4개 지역 · 10,000회 시험과 센서 재생**에서 지역, 상황, 시드와 정책을 고릅니다. `dist/results.html`로 바로 들어가도 됩니다. **3D로 재생**을 누르면 같은 궤적을 추적·로봇·상공 시점에서 볼 수 있습니다.
 - **테스트 → AntBot 적재량 · 센서 설정**에서 Fusion을 켜면 자동 주행 중 전방 RGB-D와 LiDAR가 5 Hz로 속도를 제한합니다. 기존 제어기와 LiDAR 제동도 유지됩니다. 이 실험 기능은 320×180 소프트웨어 카메라를 쓰며 저사양 기기에서 느릴 수 있습니다.
 - 자유 주행에서는 보행자를 100명까지, 광화문에서는 버스와 택시를 총 27대까지 배치할 수 있습니다. 가상 인물의 보행과 의복, 네 가지 가로수 수형, 상가 유리와 출입구를 다듬었습니다. 실제 수종이나 입점 상가를 조사한 모델은 아닙니다.
